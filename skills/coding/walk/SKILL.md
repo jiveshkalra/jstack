@@ -5,48 +5,47 @@ description: Use only when Jivesh says "walk", "walk this" or "walk the PR". Sig
 
 # Walk
 
-A walk opens pages the way a customer does and fails if one breaks. Every page is opened two ways: by typing its address, and by clicking its menu link from another page. The second way catches crashes that only happen on client-side navigation.
+A walk opens pages the way a customer does and fails if one breaks. Each page is opened two ways: by typing its address, and by clicking its menu link from another page. The second way catches crashes that only happen on client-side navigation.
 
 ## Rules
 
-- Run it only when Jivesh asks. Never automatically, never in CI, never as part of "ship".
-- Run it only against a local server, before production. Never against production.
-- It is read-only. It navigates and clicks menu links. It clicks no save, send or write button.
-- Rule zero is built in. If the served sign-in page carries `pk_live`, it stops before signing in.
+- Only when Jivesh asks. Never automatically, never in CI, never as part of "ship".
+- Only against a local server, before production. Never against production.
+- Read-only: it navigates and clicks menu links. It clicks no save, send or write button.
+- Rule zero is built in: a served `pk_live` key stops it before sign-in.
 
 ## Steps
 
-1. Confirm the worktree (a `locus feature` worktree, never the shared checkout) and the product: `reach`, `locus` or `visibility`.
-2. Make sure the worktree has a sandbox database for that product: `locus feature db add <slug> --product <reach|locus|keywords> --env-sync`. Visibility uses `keywords`. Then `pnpm check:dev-env <app> -- check-local-dev-env` where the app has one.
-3. Make sure one memory-capped dev server runs for the worktree. Check `free -g` first and wait while under 6 GB is free. Start it as a systemd user unit with `MemoryMax=6G`, from the app folder, with every worker URL set to `http://127.0.0.1:9` so nothing local can reach Google, Ads, email or messaging. At most one dev server at a time.
-4. Run the walk from the worktree:
+Products: `reach` (`reach-web`, sandbox `--product reach`), `locus` (`locus-web`, `--product locus`), `visibility` (`locus-visibility`, `--product keywords`).
 
-   ```sh
-   node ~/.agents/skills/walk/walk.mjs --product reach --base http://localhost:3001 --repo "$PWD"
-   node ~/.agents/skills/walk/walk.mjs --product reach --base http://localhost:3001 --repo "$PWD" --changed
-   ```
-
-   `--changed` adds the pages this branch touched (from `git diff origin/main...HEAD`) to the must-never-break list. `--pages /a,/b` walks only those pages. `--mobile` adds a phone-size shot per page.
-5. Read the summary. It is one line per page. Open a screenshot only for a page that failed; the gallery path is the last line.
-6. On a failure, fix the cause and walk again. At most 3 rounds. After the third, stop and report what still fails.
-7. Stop the dev server (`systemctl --user stop <unit>`). Hand Jivesh the gallery path.
+1. Work in a `locus feature` worktree, never the shared checkout. Give it a sandbox: `locus feature db add <slug> --product <p> --env-sync`.
+   - Visibility also needs its dev Clerk keys in the worktree root `.env` (`LOCUS_VISIBILITY_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `LOCUS_VISIBILITY_CLERK_SECRET_KEY`), then `pnpm env:sync locus-visibility`. See `docs/agents/access.md`.
+   - Check: `pnpm check:dev-env reach-web -- check-local-dev-env` (or `locus-visibility`).
+2. Start the server: `~/.agents/skills/walk/serve.sh start <product> "$PWD"`. It checks free memory (6 GB), caps the server at 6 GB, points every worker URL at a dead address, and checks rule zero. One server at a time.
+3. Set up the test user, once per fresh sandbox (and again after anything re-runs the demo seed):
+   `node ~/.agents/skills/walk/setup-sandbox.mjs --product <p> --repo "$PWD" --base http://localhost:<port>`
+   Ports: reach 3001, locus 4500, visibility 3007. It refuses to run unless the sandbox marker is set and the database is not a production endpoint. Without this step the test user lands on onboarding.
+4. Walk: `node ~/.agents/skills/walk/walk.mjs --product <p> --base http://localhost:<port> --repo "$PWD"`
+   Add `--changed` for the pages this branch touched, `--pages /a,/b` for only those, `--mobile` for phone shots.
+5. Read the summary (one line per page). Open a screenshot only for a failed page; the gallery path is the last line.
+6. On a failure, fix the cause and walk again. At most 3 rounds, then stop and report what still fails.
+7. Stop the server: `serve.sh stop <product> "$PWD"`. Hand Jivesh the gallery path. Retire the worktree and sandbox with `locus feature cleanup <slug>` when it is no longer needed.
 
 ## Reading a result
 
-- `ok` means no uncaught error, no error screen, no blank main area, no 500 and no loader stuck for 15 seconds.
-- `FAIL` shows the first reason. The full list is in `result.json` next to the gallery.
-- `n/a` under CLICK means no menu link points to that page. It is not a failure.
-- A page that failed once and passed on retry is listed as `flaky` in `result.json`. A real crash fails twice.
-- Console errors are warnings only.
+- `ok`: no uncaught error, no error screen, no blank main area, no 500, no loader stuck past the limit (15 s; Visibility 45 s).
+- `FAIL` shows the first reason; `result.json` beside the gallery has all of them.
+- `n/a` under CLICK: no menu link points there. Not a failure.
+- A page that failed once and passed on retry is `flaky` in `result.json`. A real crash fails twice.
+- Console errors and error banners are warnings only.
 
 ## Known limits
 
-- The first walk after a server start is slow: a dev server compiles each page on its first visit. A warm walk of 8 pages takes about two minutes.
-- Workers are dead on purpose, so anything that waits on a worker never finishes. Those states are not counted as stuck loaders; calls that need a worker are listed in `expectedHttp` in `products.json`.
-- The sign-in is cached in `~/.cache/walk` (a session cookie file, mode 600). `--fresh` signs in again.
-- A test user with no business or no organisation lands on onboarding, not on the pages. See `products.json` for the user per product.
+- A cold dev server compiles each page on first visit, so the first walk is slow. A warm walk of 8 pages takes 1 to 4 minutes.
+- Workers are dead on purpose, so work that waits on a worker never finishes. `expectedHttp` in `products.json` lists those calls.
+- `setup-sandbox.mjs` repairs two defects in the Reach demo seed (hours as strings, no Google link row). Each repair is commented so it can be deleted once the seed is fixed.
+- Sign-in is cached in `~/.cache/walk` (cookie file, mode 600). `--fresh` signs in again.
 
 ## Files
 
-- `walk.mjs`: the walk.
-- `products.json`: per product, the sign-in fields, menu selector, loader selector and the must-never-break pages.
+`walk.mjs` (the walk), `setup-sandbox.mjs` (test user setup), `serve.sh` (dev server), `products.json` (sign-in fields, menu, must-never-break pages per product).

@@ -31,11 +31,12 @@ const { values: a } = parseArgs({
     mobile: { type: "boolean", default: false },
     fresh: { type: "boolean", default: false },
     var: { type: "string", multiple: true, default: [] },
-    "loader-ms": { type: "string", default: "15000" },
+    "loader-ms": { type: "string" },
     "max-changed": { type: "string", default: "12" },
     title: { type: "string" },
     parallel: { type: "string", default: "3" },
     since: { type: "string", default: "origin/main" },
+    "signin-only": { type: "boolean", default: false },
   },
 });
 
@@ -57,6 +58,8 @@ if (!(["localhost", "127.0.0.1", "locus-devbox"].includes(host) || host.endsWith
 const email = a.email ?? cfg.email;
 if (!email.includes("+clerk_test")) die(`test user must be a +clerk_test address (code 424242); got ${email}`);
 const repo = resolve(a.repo);
+// How long a page may show a loader or skeleton before it counts as stuck; a product can set its own in products.json ("loaderMs").
+const LOADER_MS = Number(a["loader-ms"] ?? cfg.loaderMs ?? 15000);
 const vars = Object.fromEntries(a.var.map((kv) => kv.split(/=(.*)/s).slice(0, 2)));
 const fill = (p) => p.replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
 
@@ -114,12 +117,18 @@ async function signIn(browser) {
   try {
     await page.goto(base + s.path, { waitUntil: "domcontentloaded", timeout: 90_000 });
     await page.locator(s.emailInput).first().fill(email, { timeout: 30_000 });
-    await page.locator(s.emailSubmit).first().click();
-    if (s.codeChoice) {
-      const choice = page.locator(s.codeChoice).first();
+    if (s.emailSubmit === "Enter") await page.keyboard.press("Enter");
+    else await page.locator(s.emailSubmit).first().click();
+    // codeChoice: a selector, or a list of clicks in order, that lead from the first step to the email-code step (may be empty).
+    for (const sel of [].concat(s.codeChoice || [])) {
+      const choice = page.locator(sel).first();
       await choice.waitFor({ state: "visible", timeout: 8000 }).then(() => choice.click()).catch(() => {});
     }
-    await page.locator(s.codeInput).first().fill("424242", { timeout: 30_000 });
+    const code = page.locator(s.codeInput).first();
+    await code.waitFor({ state: "visible", timeout: 30_000 });
+    // Clerk's one-time-code box can be several inputs: type the digits instead of filling one field.
+    await code.click();
+    await page.keyboard.type("424242", { delay: 60 });
     await page.keyboard.press("Enter");
     await page.waitForURL((u) => !u.pathname.startsWith(s.path), { timeout: 60_000 });
     mkdirSync(dirname(sessionFile), { recursive: true });
@@ -166,16 +175,23 @@ async function settle(page, idleMs = 4000) {
     await page.waitForFunction(
       (sel) => ![...document.querySelectorAll(sel)].some((e) => e.offsetParent !== null),
       cfg.loader,
-      { timeout: Number(a["loader-ms"]) },
+      { timeout: LOADER_MS },
     );
   } catch {
     stuck = true;
   }
+  // Skeletons have no text: give real content up to the same limit to arrive before the main area is called blank.
+  await page
+    .waitForFunction(() => {
+      const m = document.querySelector("main, [role=main]") || document.body;
+      return (m.innerText || "").trim().length > 0 || !!m.querySelector("img,canvas,video,table,input");
+    }, undefined, { timeout: LOADER_MS })
+    .catch(() => {});
   await sleep(400);
   return stuck;
 }
 
-const BOUNDARY = /Application error|Something went wrong|This page couldn.t load|Unhandled Runtime Error|Internal Server Error|a client-side exception has occurred/i;
+const BOUNDARY = /This page (could not|couldn.t|didn.t|did not) load|Application error|Something went wrong|This page couldn.t load|Unhandled Runtime Error|Internal Server Error|a client-side exception has occurred/i;
 
 async function judge(page, bucket, stuck, expectPath) {
   const fails = [];
@@ -208,11 +224,14 @@ async function judge(page, bucket, stuck, expectPath) {
   if (boundary) fails.push(`error screen: "${boundary}"`);
   if (info?.overlay) fails.push("Next error overlay is showing");
   if (info && info.textLen === 0 && !info.media) fails.push("main area is blank");
-  if (stuck) fails.push(`loader still showing after ${Number(a["loader-ms"]) / 1000}s`);
+  if (stuck) fails.push(`loader still showing after ${LOADER_MS / 1000}s`);
   if (info) {
     const p = new URL(info.path, base).pathname;
     for (const bad of cfg.badRedirects) if (p.startsWith(bad) && !expectPath.startsWith(bad)) fails.push(`bounced to ${p}`);
   }
+  const alertText = await page.locator("[role=alert]:visible:not(#__next-route-announcer__)").first().innerText({ timeout: 800 }).catch(() => "");
+  if (alertText.trim()) warns.push(`alert on page: "${alertText.replace(/\s+/g, " ").slice(0, 80)}"`);
+  if (bucket.dismissed) warns.push(`closed a dialog before clicking (${bucket.dismissed})`);
   const dlg = await page.locator("[role=dialog]:visible, [aria-modal=true]:visible").first().innerText({ timeout: 800 }).catch(() => "");
   if (dlg) warns.push(`dialog open: "${dlg.replace(/\s+/g, " ").slice(0, 60)}"`);
   for (const c of bucket.console.slice(0, 5)) warns.push(`console: ${c}`);
@@ -266,7 +285,14 @@ async function byClick(browser, from, to, outDir) {
   }
   await settle(page, 2000);
   // Tag the menu link that points at the target (exact path and query, else the same path).
-  const found = await page.evaluate(
+  // The menu can fill in after the page (permissions, cold compile): poll up to 20 s before saying there is no link.
+  let found = null;
+  for (let waited = 0; waited < 20_000 && !found; waited += 1000) {
+    if (waited) await sleep(1000);
+    found = await findLink();
+  }
+  async function findLink() {
+    return page.evaluate(
     ({ sel, pathname, search }) => {
       const links = [...document.querySelectorAll(sel)].map((el) => ({ el, u: new URL(el.href, location.href) }));
       const hit = links.find((l) => l.u.pathname === pathname && l.u.search === search) ?? links.find((l) => l.u.pathname === pathname);
@@ -276,12 +302,22 @@ async function byClick(browser, from, to, outDir) {
       return hit.u.pathname + hit.u.search;
     },
     { sel: cfg.menu, pathname: toUrl.pathname, search: toUrl.search },
-  );
+    );
+  }
   if (!found) {
     await ctx.close();
     return { status: "n/a", fails: [], warns: [], note: "no menu link points here" };
   }
-  // A nag dialog (passkey, tour) covers the menu. Close it with Escape: a key press, never a button click.
+  // A nag dialog (passkey, first-visit tour) covers the menu. Products.json "dismiss" names a skip button to press when one is
+  // showing (a tour is not always marked as a dialog); otherwise Escape, a key press, never a write.
+  for (const sel of cfg.dismiss ?? []) {
+    const b = page.locator(sel).first();
+    if (await b.isVisible().catch(() => false)) {
+      await b.click({ timeout: 3000 }).catch(() => {});
+      bucket.dismissed = sel;
+      await sleep(500);
+    }
+  }
   for (let i = 0; i < 2; i++) {
     if (!(await page.locator("[role=dialog]:visible, [aria-modal=true]:visible").first().isVisible().catch(() => false))) break;
     await page.keyboard.press("Escape");
@@ -295,9 +331,9 @@ async function byClick(browser, from, to, outDir) {
   }
   Object.assign(bucket, newBucket()); // count only what happens from the click on
   const fromPath = new URL(from, base).pathname;
-  await link.click({ timeout: 10_000 }).catch(async () => {
+  await link.click({ timeout: 20_000 }).catch(async () => {
     const cover = await page.locator("[role=dialog]:visible, [aria-modal=true]:visible").first().innerText({ timeout: 1000 }).catch(() => "");
-    bucket.own.push(`menu link could not be clicked in 10s${cover ? ` (a dialog covers it: "${cover.replace(/\s+/g, " ").slice(0, 50)}")` : ""}`);
+    bucket.own.push(`menu link could not be clicked in 20s${cover ? ` (a dialog covers it: "${cover.replace(/\s+/g, " ").slice(0, 50)}")` : ""}`);
   });
   await page.waitForURL((u) => u.pathname !== fromPath || u.search !== new URL(from, base).search, { timeout: 20_000 }).catch(() => {});
   const stuck = await settle(page);
@@ -472,6 +508,16 @@ if (!(await signedIn(browser, cfg.mustNeverBreak.map(fill)[0] ?? pageList[0]))) 
   session = "new sign-in";
   await signIn(browser);
 }
+if (a["signin-only"]) {
+  // Used by setup-sandbox.mjs: sign in once and open the landing page so the app creates this user's rows.
+  const ctx = await ctxFor(browser, false);
+  const pg = await ctx.newPage();
+  await pg.goto(base + (cfg.mustNeverBreak.map(fill)[0] ?? "/"), { waitUntil: "domcontentloaded", timeout: 90_000 }).catch(() => {});
+  await settle(pg, 2000);
+  out(`signed in as ${email} (${session}); landed on ${new URL(pg.url()).pathname}`);
+  await browser.close();
+  process.exit(0);
+}
 
 // A dev server recompiles under the walk and can blank a page once; a real crash repeats. Fail only on two fails in a row.
 async function twice(run) {
@@ -488,7 +534,8 @@ async function worker() {
   while (next < pageList.length) {
     const i = next++;
     const path = pageList[i];
-    const from = pageList[(i + pageList.length - 1) % pageList.length];
+    // Some menu links only exist inside their own section; products.json "clickFrom" names the page to start from.
+    const from = fill(cfg.clickFrom?.[path] ?? pageList[(i + pageList.length - 1) % pageList.length]);
     const t1 = Date.now();
     const addr = await twice(() => byAddress(browser, path, outDir, false));
     addr.ms = Date.now() - t1;

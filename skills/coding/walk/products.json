@@ -53,29 +53,38 @@
     ],
     "params": {},
     "mustNeverBreak": [
-      "/dashboard/listings-audit",
       "/dashboard/intelligence",
+      "/dashboard/actions",
       "/dashboard/analytics",
       "/dashboard/keywords",
-      "/dashboard/posts",
-      "/dashboard/reputation/management",
       "/dashboard/listing-health",
-      "/dashboard/maps"
+      "/dashboard/listings-audit",
+      "/dashboard/posts",
+      "/dashboard/google-ads"
     ],
     "appRoutes": [
       "/dashboard"
     ],
-    "note": "UNVERIFIED signed in: list is from components/dashboard/nav-config.ts. No existing test user has DAU Agency access, so the walk lands on /onboarding."
+    "note": "Menu checked signed in as brand-qa-dau (manager, one listing grant). Location Fixes (listings-audit) is the Fixes link inside the Locations section.",
+    "clickFrom": {
+      "/dashboard/listings-audit": "/dashboard/listing-health"
+    },
+    "dismiss": [
+      "button:has-text('Skip guided tour')"
+    ]
   },
   "visibility": {
     "appDir": "apps/locus-visibility",
-    "email": "qa+clerk_test@dauagency.com",
+    "email": "vis-browser-allowed+clerk_test@dauagency.com",
     "signIn": {
       "path": "/sign-in",
-      "emailInput": "input[type=email]",
-      "emailSubmit": "button[type=submit]",
-      "codeChoice": "button:has-text('6-digit code')",
-      "codeInput": "input[name=code]",
+      "emailInput": "input[name=identifier]",
+      "emailSubmit": "Enter",
+      "codeChoice": [
+        "text=Use another method",
+        "text=Email code to"
+      ],
+      "codeInput": "input[name=code], input[autocomplete='one-time-code']",
       "codeSubmit": "button[type=submit]"
     },
     "menu": "nav a[href^='/v2'], aside a[href^='/v2']",
@@ -89,17 +98,18 @@
     "params": {},
     "mustNeverBreak": [
       "/v2/overview",
-      "/v2/actions",
-      "/v2/surfaces",
       "/v2/competitors",
+      "/v2/sources",
+      "/v2/surfaces/maps",
+      "/v2/surfaces/ai",
+      "/v2/actions",
       "/v2/community",
-      "/v2/prompts",
-      "/v2/reports",
-      "/v2/alerts"
+      "/v2/brand"
     ],
     "appRoutes": [
       "/v2"
     ],
-    "note": "UNVERIFIED: list is from the app-v2 route folders. Blocked: no dev Clerk keys for the Visibility app on this machine (needs a logged-in clerk CLI), so the app cannot start."
+    "note": "Menu checked signed in as vis-browser-allowed (editor on the Locus Intelligence account, added by setup-sandbox.mjs).",
+    "loaderMs": 45000
   }
 }
