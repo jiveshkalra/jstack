@@ -45,6 +45,7 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 - `ship`
 - `terra-loop`
 - `ui-council`
+- `walk`
 
 ### design
 

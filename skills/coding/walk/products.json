@@ -1,0 +1,105 @@
+{
+  "reach": {
+    "appDir": "apps/reach-web",
+    "email": "qa+clerk_test@dauagency.com",
+    "signIn": {
+      "path": "/sign-in",
+      "emailInput": "input[type=email]",
+      "emailSubmit": "button[type=submit]",
+      "codeChoice": "button:has-text('6-digit code')",
+      "codeInput": "input[name=code]",
+      "codeSubmit": "button[type=submit]"
+    },
+    "menu": "nav a[href^='/dashboard']",
+    "loader": "main [aria-busy='true']:not([data-slot='state-card']):not([data-slot='state-card'] *), main [role='progressbar']:not([aria-valuenow]), main .animate-spin:not([data-slot='state-card'] *)",
+    "badRedirects": [
+      "/sign-in",
+      "/onboarding"
+    ],
+    "params": {},
+    "mustNeverBreak": [
+      "/dashboard",
+      "/dashboard/profile",
+      "/dashboard/posts",
+      "/dashboard/reviews",
+      "/dashboard/insights",
+      "/dashboard/localseo",
+      "/dashboard/bookings",
+      "/dashboard/settings"
+    ],
+    "expectedHttp": [
+      "intelligence\\.prewarm"
+    ],
+    "appRoutes": [
+      "/dashboard"
+    ]
+  },
+  "locus": {
+    "appDir": "apps/locus-web",
+    "email": "brand-qa-dau+clerk_test@dauagency.com",
+    "signIn": {
+      "path": "/sign-in",
+      "emailInput": "input[type=email]",
+      "emailSubmit": "button[type=submit]",
+      "codeChoice": "",
+      "codeInput": "input[type=text]",
+      "codeSubmit": "button[type=submit]"
+    },
+    "menu": "nav a[href^='/dashboard'], aside a[href^='/dashboard']",
+    "loader": "main [aria-busy='true'], main [role='progressbar']:not([aria-valuenow]), main .animate-spin",
+    "badRedirects": [
+      "/sign-in",
+      "/onboarding"
+    ],
+    "params": {},
+    "mustNeverBreak": [
+      "/dashboard/listings-audit",
+      "/dashboard/intelligence",
+      "/dashboard/analytics",
+      "/dashboard/keywords",
+      "/dashboard/posts",
+      "/dashboard/reputation/management",
+      "/dashboard/listing-health",
+      "/dashboard/maps"
+    ],
+    "appRoutes": [
+      "/dashboard"
+    ],
+    "note": "UNVERIFIED signed in: list is from components/dashboard/nav-config.ts. No existing test user has DAU Agency access, so the walk lands on /onboarding."
+  },
+  "visibility": {
+    "appDir": "apps/locus-visibility",
+    "email": "qa+clerk_test@dauagency.com",
+    "signIn": {
+      "path": "/sign-in",
+      "emailInput": "input[type=email]",
+      "emailSubmit": "button[type=submit]",
+      "codeChoice": "button:has-text('6-digit code')",
+      "codeInput": "input[name=code]",
+      "codeSubmit": "button[type=submit]"
+    },
+    "menu": "nav a[href^='/v2'], aside a[href^='/v2']",
+    "loader": "main [aria-busy='true'], main [role='progressbar']:not([aria-valuenow]), main .animate-spin",
+    "badRedirects": [
+      "/sign-in",
+      "/onboarding",
+      "/no-access",
+      "/forbidden"
+    ],
+    "params": {},
+    "mustNeverBreak": [
+      "/v2/overview",
+      "/v2/actions",
+      "/v2/surfaces",
+      "/v2/competitors",
+      "/v2/community",
+      "/v2/prompts",
+      "/v2/reports",
+      "/v2/alerts"
+    ],
+    "appRoutes": [
+      "/v2"
+    ],
+    "note": "UNVERIFIED: list is from the app-v2 route folders. Blocked: no dev Clerk keys for the Visibility app on this machine (needs a logged-in clerk CLI), so the app cannot start."
+  }
+}
