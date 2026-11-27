@@ -71,6 +71,12 @@ the point (a time chart, a before and after, the thing drawn), and build the pag
 tables and cards are for content that really is tabular or parallel. Number things only when they
 are a sequence.
 
+`parts.css` (beside this file) holds layout pieces from earlier pages: a serif reading column, a
+time chart, a numbered ladder, before and after rows, a proof list, side-by-side panels. Paste
+only the ones a page needs after the template's styles, and write new ones when the content
+calls for a picture that is not there. It is a parts bin, not a layout to repeat: two pages in a
+row should not look the same.
+
 Only these are fixed:
 - **The short version first:** a few sentences a reader can stop after, ending with "N calls need
   you" linked to them, or "No calls need you; work proceeds."
