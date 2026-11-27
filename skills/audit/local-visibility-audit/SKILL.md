@@ -95,6 +95,9 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
 - Name competitors when the data shows them winning (Jivesh's default, Somany 2026-11).
 - As little text as possible: no paragraphs, no essays. If a slide needs explaining, the visual is
   wrong.
+- Review rounds happen in the HTML (`deck/index.html`); never open the PDF for him during review.
+  Export the PDF once, at the end. When he wants to compare looks, put both versions of the slide
+  in the HTML one after the other, labelled Version A and B, and delete the loser after his pick.
 - PDF: headless Chrome `--print-to-pdf` with `@page { size: 1920px 1080px; margin: 0 }`; one slide
   per page. Open the PDF yourself and check every page before handing it over.
 
