@@ -88,6 +88,10 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   → how AI is changing local discovery (and that Locus tracks every AI platform) → AI answers →
   scorecard → recommendations → how Locus helps (collect, understand, act and track, show) → plan
   and pilot → close (brand only, no pricing unless asked).
+- Measured data only. No revenue, investor-presentation or annual-report slides, quotes or callouts:
+  the client knows its own business (Jivesh, Somany 2026-11). A number they report may appear as a
+  plain bar label, without naming the document.
+- Source lines are one short phrase ("Google Maps, 27 Nov 2026"); method detail stays in the data files.
 - Name competitors when the data shows them winning (Jivesh's default, Somany 2026-11).
 - As little text as possible: no paragraphs, no essays. If a slide needs explaining, the visual is
   wrong.
