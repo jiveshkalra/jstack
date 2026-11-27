@@ -98,6 +98,18 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
 - PDF: headless Chrome `--print-to-pdf` with `@page { size: 1920px 1080px; margin: 0 }`; one slide
   per page. Open the PDF yourself and check every page before handing it over.
 
+## Lessons from Somany (2026-11)
+
+- Google hides review details from signed-out browsers. Scouts collect the listing URL, name,
+  phone, website and screenshot; review freshness, owner replies, photos and claim status come
+  from DataForSEO `my_business_info/live` plus `reviews` (task_post), about $0.006 per listing.
+  The listing id (cid) is the second hex in the Maps URL (`0x...:0x<cid>`).
+- Store pages often embed the brand's dealer code (`store_code`); match pages to the locator by it.
+- Check structured data as microdata too, not only JSON-LD.
+- Verify every scout number yourself before a slide uses it; two of ten failed the inspector here.
+- Slides: titles of about 8 words, one point; a visual (dot chart, checklist, table) instead of
+  stat grids; no gradients, no coloured-stripe cards.
+
 ## Cost record
 
 Write the real DataForSEO spend (from the response `cost` fields) and the number of scout lanes in
