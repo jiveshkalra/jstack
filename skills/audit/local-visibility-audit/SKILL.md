@@ -106,6 +106,11 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   The listing id (cid) is the second hex in the Maps URL (`0x...:0x<cid>`).
 - Store pages often embed the brand's dealer code (`store_code`); match pages to the locator by it.
 - Check structured data as microdata too, not only JSON-LD.
+- Every slide carries the deck's argument. A narrow check that passes (schema fields exist) is
+  never a slide verdict like "built right"; it was wrong at Somany because the same pages were
+  copied, unlinked and slow (Jivesh, 2026-11-27). On store pages, also measure: share of sentences
+  copied across pages, identical titles and descriptions, links from the brand's locator, opening
+  hours in the markup, and what the first screen shows.
 - Verify every scout number yourself before a slide uses it; two of ten failed the inspector here.
 - Slides: titles of about 8 words, one point; a visual (dot chart, checklist, table) instead of
   stat grids; no gradients, no coloured-stripe cards.
