@@ -48,29 +48,12 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 
 ### design
 
-- `articulate`
-- `blueprint`
 - `codex-imagegen`
-- `evaluate`
-- `fortify`
-- `include`
-- `intent`
-- `investigate`
-- `journey`
 - `landing-page`
 - `launch-creatives`
-- `localize`
-- `measure`
-- `organize`
-- `present`
 - `sit-ui`
-- `specify`
 - `stack-diagram`
-- `storytelling`
-- `strategize`
 - `thinking-jobs-to-be-done`
-- `transpose`
-- `wireframe`
 
 ### general
 
@@ -83,7 +66,6 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 - `handoff`
 - `how`
 - `html`
-- `philosopher`
 - `reddit-automation`
 - `reddit-leads`
 - `restate`
@@ -98,3 +80,7 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 
 - `ego-browser` is copied from `~/.local/share/ego/ego-skills`, and `codex-imagegen` from `~/.codex/skills`. Both are also maintained elsewhere, so the live copy may move ahead of this one.
 - Not included: `~/.claude/skills/synced` (managed by Claude, not authored here), `.trash`, `.DS_Store`, `*.bak-*` files.
+
+## Archive
+
+`archive/ux-skills-2026-11-27/` holds the 18 general UX skills (the Intent set), archived on 2026-11-27 and linked nowhere. To bring one back, move its folder into `skills/design/` and link it.
