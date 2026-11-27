@@ -1,0 +1,324 @@
+<!doctype html>
+<!--
+  html skill parts bin. Not a structure to fill in.
+  - keep the :root palette and, when the page has calls, the .call block, the answer bar and the script;
+  - everything else here is optional: use a part when it fits the content, write new layout CSS when it does not;
+  - lay the page out for what it has to explain (SKILL.md, "What goes on a page"); no numbered headings unless it is a sequence;
+  - no double-curly placeholder may survive into the delivered page; delete this comment.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{Topic}}: {{one-line state}} ({{YYYY-MM-DD}})</title>
+<style>
+:root{
+  --bg:#f5efe3; --panel:#fbf7ee; --panel2:#f1e9d8;
+  --ink:#2e2a22; --muted:#6f6656; --line:#e2d8c2;
+  --accent:#b05f2e; --accent-soft:#f3e2d3;
+  --olive:#6b6a3f; --olive-soft:#e9e8d2;
+  --red:#a33c2f; --red-soft:#f2ddd6;
+  --green:#4f6b46; --green-soft:#e2ead9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{background:var(--bg);color:var(--ink);font:15px/1.65 "Avenir Next","Segoe UI",system-ui,sans-serif;padding:44px 22px 70px}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.22}
+/* Editorial hero: eyebrow, big serif title, one lead paragraph, jump pills */
+.hero{padding:10px 0 22px}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(32px,5.5vw,52px);max-width:850px;margin:14px 0 10px}
+.hero .lead{font-size:19px;line-height:1.6;max-width:780px}
+.sub{color:var(--muted);font-size:14px;margin:6px 0 4px}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px}
+nav.jump a{padding:6px 12px;border:1px solid var(--line);border-radius:30px;font-size:13px;text-decoration:none;background:var(--panel);color:var(--ink)}
+nav.jump a:hover{border-color:var(--accent);color:var(--accent)}
+h2{font-size:28px;margin:54px 0 12px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+h2 .no{color:var(--accent);margin-right:12px;font-size:15px;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;font-weight:800;letter-spacing:.08em;vertical-align:middle}
+h3{font-size:21px;margin:22px 0 8px}
+h4{font-size:17px}
+p{margin:9px 0;max-width:78ch}
+a{color:var(--accent);text-underline-offset:3px}
+code{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font:12.5px/1.4 "SF Mono",Menlo,monospace;overflow-wrap:anywhere}
+ul,ol{margin:8px 0 8px 22px} li{margin:6px 0;max-width:78ch}
+/* TL;DR */
+.tldr{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:20px 24px;margin:18px 0}
+.tldr.good{border-left-color:var(--green)}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);border-radius:20px;padding:2px 10px;margin-bottom:6px}
+.tldr.good .tag{background:var(--green-soft);color:var(--green)}
+.lead{font-size:16.5px;line-height:1.6}
+/* Stat tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0}
+.stat{background:var(--panel2);border-radius:10px;padding:18px}
+.stat b{display:block;font:500 30px/1.1 Georgia,serif;color:var(--accent);margin-bottom:4px}
+.stat span{color:var(--muted);font-size:13px}
+/* Architecture lanes: one card per semantic handoff, separate lane per direction */
+.flow-shell{overflow-x:auto;padding:2px 0 8px}
+.flow-title{font:600 14px Georgia,serif;margin:16px 0 0}
+.flow-lane{display:flex;align-items:stretch;gap:36px;min-width:max-content;margin:12px 0 26px}
+.flow-node{position:relative;width:210px;min-height:130px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px}
+.flow-node:not(:last-child)::after{content:"→";position:absolute;right:-27px;top:43%;color:var(--accent);font-size:22px}
+.flow-node .kicker{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.flow-node strong{display:block;margin:8px 0 6px;font-size:14px}
+.flow-node p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+.flow-node.good{background:#f2f7ee;border-color:#b9c9ad}
+.flow-node.partial{background:#f9f5e8;border-color:#d9c894}
+.flow-node.broken{background:#fbefea;border-color:#d6a99f}
+.flow-node.new{border-style:dashed;border-color:var(--accent)}
+.flow-legend{display:flex;flex-wrap:wrap;gap:14px;color:var(--muted);font-size:11px}
+/* Pipeline strip: who does each step */
+.pipe{display:flex;gap:10px;overflow-x:auto;padding:4px 0 10px;margin:14px 0}
+.stage{flex:1 0 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 13px}
+.stage.opt{border-style:dashed}
+.who{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;border-radius:12px;padding:2px 8px;margin-bottom:6px}
+.who.you{background:var(--accent-soft);color:var(--accent)}.who.ai{background:var(--olive-soft);color:var(--olive)}.who.mach{background:var(--panel2);color:var(--muted)}
+.stage strong{display:block;font-size:14px;margin-bottom:3px}
+.stage p{font-size:12px;color:var(--muted);margin:0;line-height:1.4}
+/* Tables and status pills */
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:18px 0;background:var(--panel)}
+/* On a phone a wide table scrolls inside its box; squeezing it split code chips letter by letter */
+@media (max-width:700px){.tablebox table{min-width:620px}.tablebox code{overflow-wrap:normal}}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--panel2);text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;text-align:left;padding:11px 12px;color:var(--muted);white-space:nowrap}
+td{padding:12px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600}
+td.num{font:12.5px/1.4 "SF Mono",Menlo,monospace;white-space:nowrap}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:12px;padding:2px 9px;white-space:nowrap}
+.p-done{background:var(--green-soft);color:var(--green)}
+.p-run{background:var(--olive-soft);color:var(--olive)}
+.p-soft{background:var(--accent-soft);color:var(--accent)}
+.p-bad{background:var(--red-soft);color:var(--red)}
+.p-idle{background:var(--panel2);color:var(--muted)}
+/* Cards, option cards, notes */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative;min-width:0}
+.card h4{font-size:17px;margin-bottom:6px}
+.card p,.card li{font-size:14px}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:700px){.cards.two{grid-template-columns:1fr}}
+.card.bad{border-top:4px solid var(--red)}.card.warn{border-top:4px solid var(--accent)}.card.good{border-top:4px solid var(--green)}.card.idea{border-top:4px solid var(--olive)}
+/* Numbered stages (a build order, a sequence) and a dotted timeline (week by week) */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;counter-reset:stage;margin:20px 0}
+.step{background:var(--panel2);padding:16px;border-radius:10px;min-width:0}
+.step::before{counter-increment:stage;content:counter(stage,decimal-leading-zero);font:22px Georgia,serif;color:var(--accent)}
+.step strong{display:block;margin:7px 0 4px}
+.step p{font-size:12.5px;color:var(--muted);margin:0}
+.timeline{border-left:2px solid var(--line);padding-left:22px;margin:22px 0}
+.week{position:relative;margin-bottom:20px}
+.week::before{content:"";position:absolute;width:10px;height:10px;background:var(--accent);border-radius:50%;left:-28px;top:7px}
+.week p{font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.opt{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.opt .l{display:inline-block;width:24px;height:24px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font:700 12px/20px Georgia,serif;text-align:center;margin-right:6px}
+.opt h4{display:inline;font-size:15px}
+.opt p{font-size:13.5px}
+.opt .trade{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:12.5px;color:var(--muted)}
+.opt.rec{border:2px solid var(--green)}
+.badge{position:absolute;top:-9px;right:12px;background:var(--green);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;border-radius:10px;padding:2px 8px}
+.note{background:var(--olive-soft);border:1px solid var(--line);border-left:5px solid var(--olive);border-radius:10px;padding:16px 22px;margin:18px 0;font-size:14.5px}
+ol.act{counter-reset:a;list-style:none;margin:12px 0 0}
+ol.act>li{counter-increment:a;position:relative;padding-left:40px;margin:12px 0}
+ol.act>li::before{content:counter(a);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font:700 13px/22px Georgia,serif;text-align:center}
+ol.act>li span{display:block;color:var(--muted);font-size:13.5px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:10px 0}
+summary{cursor:pointer;padding:15px 18px;font-weight:650}
+details>div{padding:0 18px 16px}
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.5 "SF Mono",Menlo,monospace}
+/* Drawn screen for a UI call: a schematic of the page the user lands on, real content */
+.screen{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;margin:10px 0}
+.screen .bar{background:var(--panel2);border-bottom:1px solid var(--line);padding:6px 10px;font:11px "SF Mono",Menlo,monospace;color:var(--muted)}
+.screen .body{padding:14px}
+/* Your calls */
+.call{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:16px 18px;margin:12px 0}
+.call[data-verdict=agree]{border-left-color:var(--green)}
+.call[data-verdict=drop]{border-left-color:var(--red)}
+.call h4{font-size:16px}
+.call h4 .n{color:var(--accent);margin-right:8px}
+.call p{font-size:14px}
+.call .def{font-size:13.5px;margin-top:6px}
+.call .def b{color:var(--green)}
+.vrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.vb{font:600 13px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer}
+.vb:focus-visible,.copy:focus-visible,.call textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vb[data-v=agree].on{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+.vb[data-v=adjust].on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.vb[data-v=drop].on{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.call textarea{display:block;width:100%;margin-top:10px;min-height:44px;resize:vertical;font:13.5px/1.45 "Avenir Next","Segoe UI",system-ui,sans-serif;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.call[data-verdict=adjust] textarea:placeholder-shown{border-color:var(--accent)}
+.answerbar{position:sticky;bottom:12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;margin-top:20px;box-shadow:0 6px 20px rgba(46,42,34,.18)}
+.answerbar .prog{font-size:13.5px;flex:1 1 200px}
+.copy{font:700 13.5px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#answers-out[hidden]{display:none}
+#answers-out{display:block;width:100%;min-height:150px;margin-top:12px;font:12.5px/1.5 "SF Mono",Menlo,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px}
+footer{margin-top:50px;color:var(--muted);font-size:12px;border-top:2px solid var(--line);padding-top:18px}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (max-width:700px){body{padding:24px 16px 50px}h2{font-size:24px}.hero .lead{font-size:17px}.tldr{padding:17px}.card{padding:17px}nav.jump a{font-size:12px}}
+@media print{body{padding:0;background:#fff;font-size:11px}nav.jump,.vrow,.answerbar,.copy{display:none}h2{break-after:avoid}.card,.week,tr,.call{break-inside:avoid}.tablebox{overflow:visible}a{color:inherit}}
+@media (prefers-reduced-motion:no-preference){.vb,.call{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body><div class="wrap">
+
+<!-- HERO: eyebrow (product · page type), the title as the outcome, one lead sentence, then jump pills to each section. -->
+<header class="hero">
+<div class="eyebrow">{{Product}} · {{page type: plan, brief, findings, decision sheet}}</div>
+<h1>{{Topic}}: {{the outcome in plain words}}</h1>
+<p class="lead">{{One sentence: what this page settles and for whom.}}</p>
+<div class="sub">{{YYYY-MM-DD, HH:MM IST}} · {{scope: what this page covers}} · {{Notion: <a href="...">project page</a>, or omit}}</div>
+<nav class="jump"><a href="#s1">{{Section 1}}</a><a href="#s2">{{Section 2}}</a><a href="#calls">Your calls</a></nav>
+</header>
+
+<!-- TL;DR: always. 3-4 sentences; a reader who stops here leaves correct. Last line says how many calls need him, or that work proceeds. Use class="tldr good" for shipped/good news. -->
+<div class="tldr">
+<span class="tag">TL;DR</span>
+<p class="lead">{{Outcome first. Then where it stands. Then what happens next.}}</p>
+<p class="lead"><b>{{N}} calls need you</b> (<a href="#calls">jump</a>). Everything else has a default and is proceeding.</p>
+</div>
+
+<!-- OVERVIEW: when something gets built or changed. What gets made (cards or table), then how it connects.
+     HOW IT CONNECTS IS A STACK DIAGRAM BY DEFAULT: the `stack-diagram` skill's look (logo tiles on a grid, grouped boxes,
+     labelled arrows), and every tile clickable to see what that step does. Do not use flow-lane cards for anything that
+     has systems, services, data or steps behind it.
+       1. Follow the `stack-diagram` skill to draw and build the diagram (its scripts/build.py output is one HTML file).
+          A step that is our own code and has no logo uses a generic or Lucide icon; name the tile by what it is.
+       2. Write details.json: for every tile, keyed by its exact name: "what" (one or two plain sentences), "steps"
+          (what happens inside, in order), and for our own code "code" (path:line). Optional "in" and "out" lists.
+       3. python3 ~/.claude/skills/html/stack_embed.py built.html details.json     (fails and names any tile without details)
+       4. Paste its output in place of the STACK DIAGRAM line below. Today and target are two diagrams, one after the other.
+     Only when a map is too dense for tiles (dozens of boxes that each need lines of routes and tables): arch_diagram.py
+     build map.json draws the swimlane map instead. Flow-lane cards are only for a plan with no systems at all. -->
+<h2 id="s1"><span class="no">01</span>What gets built and how it connects</h2>
+{{STACK DIAGRAM: paste the output of `stack_embed.py built.html details.json` here}}
+
+<!-- STATUS: when work has happened. Every row: done+verified / done, unverified / running / failed, with the proof. Then the single next step. -->
+<h2 id="s2"><span class="no">02</span>Where it stands</h2>
+<div class="tablebox"><table>
+<tr><th>What</th><th>State</th><th>Proof</th></tr>
+<tr><td>{{item}}</td><td><span class="pill p-done">Verified</span></td><td>{{PR #, commit, command output, readback}}</td></tr>
+</table></div>
+<ol class="act"><li><b>Next: {{one action}}</b><span>{{why it is next and what done looks like}}</span></li></ol>
+
+<!-- FINDINGS: when something was investigated. Conclusion first; severity cards or a table with file paths. -->
+<h2><span class="no">03</span>Findings</h2>
+<div class="cards"><div class="card bad"><h4>{{finding}}</h4><p>{{evidence and effect}}</p></div></div>
+
+<!-- OPTIONS: only when there is a real fork worth showing. Mark the recommendation. The choice itself goes in Your calls if it needs him. -->
+<h2><span class="no">04</span>Options</h2>
+<div class="opts">
+  <div class="opt rec"><span class="badge">RECOMMENDED</span><span class="l">A</span><h4>{{option}}</h4><p>{{what it is}}</p><div class="trade">{{trade-off}}</div></div>
+  <div class="opt"><span class="l">B</span><h4>{{option}}</h4><p>{{what it is}}</p><div class="trade">{{trade-off}}</div></div>
+</div>
+
+<!-- YOUR CALLS: only high-impact items. If none, delete this section and keep the TL;DR line "No calls need you; work proceeds with the defaults below." Each .call needs a unique data-id and a plain-text data-default. Keep the <section> wrapper: it scopes the sticky answer bar to this section, so on a long page it never covers diagrams above. -->
+<section class="calls-section">
+<h2 id="calls"><span class="no">05</span>Your calls</h2>
+<p>Pick Agree, Adjust or Drop on each, add a note if you like, then press <b>Copy all answers</b> and paste it into chat. A blank call is not a yes: nothing it covers starts until you answer it.</p>
+<div class="call" data-id="c1" data-default="{{default in plain words}}">
+  <h4><span class="n">1</span>{{The decision, as a question or proposal}}</h4>
+  <p>{{What changes depending on the answer. For UI, add a .screen with the page drawn.}}</p>
+  <div class="def">Proposed: <b>{{default in plain words}}</b></div>
+  <div class="vrow"><button class="vb" data-v="agree">Agree</button><button class="vb" data-v="adjust">Adjust</button><button class="vb" data-v="drop">Drop</button></div>
+  <textarea placeholder="Note (optional; required for Adjust)"></textarea>
+</div>
+<div class="answerbar"><span class="prog" id="answers-prog"></span><button class="copy" id="answers-copy">Copy all answers</button></div>
+<textarea id="answers-out" hidden readonly></textarea>
+</section>
+
+<footer>{{YYYY-MM-DD}} · Sources: {{paths, PRs, queries}} · The record is {{Notion project page or "this chat"}}; this page is for reading and answering.</footer>
+</div>
+<script>
+// Your calls: one verdict per .call, persisted per page, copied back as plain text.
+(function () {
+  var calls = Array.prototype.slice.call(document.querySelectorAll('.call'));
+  if (!calls.length) return;
+  var KEY = 'html-calls:' + location.pathname;
+  var LABEL = { agree: 'AGREE', adjust: 'ADJUST', drop: 'DROP' };
+  var saved = {};
+  // localStorage can be disabled for file:// pages; answers then live only until the tab closes.
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  var state = {};
+  var prog = document.getElementById('answers-prog');
+  var out = document.getElementById('answers-out');
+  var copyBtn = document.getElementById('answers-copy');
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable, see above */ }
+  }
+  function title(el) {
+    var h = el.querySelector('h4').cloneNode(true);
+    var n = h.querySelector('.n'); if (n) n.remove();
+    return h.textContent.trim();
+  }
+  function paint(el) {
+    var s = state[el.dataset.id];
+    if (s.verdict) el.dataset.verdict = s.verdict; else delete el.dataset.verdict;
+    el.querySelectorAll('.vb').forEach(function (b) {
+      var on = b.dataset.v === s.verdict;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    el.querySelector('textarea').placeholder = s.verdict === 'adjust'
+      ? 'Say what to change (needed for Adjust)' : 'Note (optional; required for Adjust)';
+  }
+  function progress() {
+    var answered = 0, missing = 0;
+    calls.forEach(function (el) {
+      var s = state[el.dataset.id];
+      if (s.verdict) answered++;
+      if (s.verdict === 'adjust' && !s.note.trim()) missing++;
+    });
+    prog.textContent = answered + ' of ' + calls.length + ' answered'
+      + (answered < calls.length ? ' · blanks are not approval' : '')
+      + (missing ? ' · ' + missing + ' Adjust without a note' : '');
+  }
+  function digest() {
+    var lines = ['Answers for: ' + document.title, 'Page: ' + decodeURIComponent(location.pathname.split('/').pop()), ''];
+    calls.forEach(function (el, i) {
+      var s = state[el.dataset.id];
+      var head = (i + 1) + '. ' + title(el) + ': ';
+      var note = s.note.trim();
+      if (!s.verdict) head += 'UNANSWERED (proposed default, not approved: ' + el.dataset.default + ')';
+      else if (s.verdict === 'adjust') head += 'ADJUST: ' + (note || '(no note given)');
+      else head += LABEL[s.verdict];
+      lines.push(head);
+      if (note && s.verdict !== 'adjust') lines.push('   Note: ' + note);
+    });
+    return lines.join('\n');
+  }
+
+  calls.forEach(function (el) {
+    var id = el.dataset.id;
+    var prev = saved[id] || {};
+    state[id] = { verdict: LABEL[prev.verdict] ? prev.verdict : null, note: typeof prev.note === 'string' ? prev.note : '' };
+    var ta = el.querySelector('textarea');
+    ta.value = state[id].note;
+    el.querySelectorAll('.vb').forEach(function (b) {
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        // Clicking the selected verdict again clears it back to unanswered.
+        state[id].verdict = state[id].verdict === b.dataset.v ? null : b.dataset.v;
+        paint(el); save(); progress();
+        if (state[id].verdict === 'adjust') ta.focus();
+      });
+    });
+    ta.addEventListener('input', function () { state[id].note = ta.value; save(); progress(); });
+    paint(el);
+  });
+  progress();
+
+  copyBtn.addEventListener('click', function () {
+    var text = digest();
+    out.value = text;
+    out.hidden = false;
+    function done(msg) { copyBtn.textContent = msg; setTimeout(function () { copyBtn.textContent = 'Copy all answers'; }, 2200); }
+    function manual() { out.focus(); out.select(); done('Text selected below: press Cmd+C'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done('Copied. Paste it into chat'); }, manual);
+    } else {
+      manual();
+    }
+  });
+})();
+</script>
+</body></html>

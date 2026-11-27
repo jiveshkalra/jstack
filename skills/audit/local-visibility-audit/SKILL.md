@@ -1,0 +1,96 @@
+---
+name: local-visibility-audit
+description: Use when Jivesh asks for a local SEO, GBP, store-locator, microsite, NAP or AI-visibility audit of a multi-location brand (a prospect or client), or a pitch deck built from one. Runs the cheapest evidence-first audit (free sources and the Ego browser first, a capped DataForSEO budget only for rankings and AI answers) and turns it into a short, visual HTML deck that exports to PDF.
+---
+
+# Local visibility audit of a multi-location brand
+
+The output is a pitch or review deck that says: "We audited you end to end. This is exactly what is
+wrong, this is what we recommend, and this is how Locus does it." Every number in it is measured,
+every claim has a screenshot or a data file behind it, and the deck has almost no prose.
+
+Worked example: the Somany Ceramics audit, November 2026, in `references/somany-2026-11/`
+(the briefs that were sent to each scout). Copy those briefs and change the brand, URLs and cities.
+
+## Rules (from Jivesh)
+
+- **Sit on it first.** Understand the brand before measuring it: what they sell, their scale, how
+  the dealer or store network is grouped (formats, franchise vs dealer vs company store), and how
+  they describe it themselves. Confirm his first impressions with data; never repeat them as fact.
+- **Cheapest source that is true.** Order: the brand's own website and its locator API (free) →
+  Ego browser scouts on Google and Maps (free) → DataForSEO (paid, capped).
+- **DataForSEO only for what the browser cannot do well:** local and organic rankings across cities,
+  and AI-answer checks (ChatGPT, Gemini). Budget is set per audit (Somany: US$1 total, scouts
+  capped at $0.80). Make one call per endpoint first, read the real `cost`, project, then run.
+- **Only run checks you will show.** Pick the keywords, cities and prompts before spending, each one
+  chosen because it will appear on a slide. Never run 20 keywords to show 5.
+- **Consistent, not bulk.** A fixed sample with the same fields for every location, so it can be shown
+  as numbers and charts. Stratify: every company-owned store, a few of every franchise format, a few
+  plain dealers, spread across states.
+- **Screenshot everything.** Every Google listing, every PageSpeed run, every mismatch, every SERP or
+  AI answer we may quote. Store under `evidence/<area>/` with the location id in the file name.
+- **Read only.** Scouts never sign in, claim, edit, review or suggest edits on a listing.
+- **Use cheap models for scouting.** Codex `gpt-6-luna` (medium) for browser and research scouts;
+  Claude Sonnet for the DataForSEO lane because it handles credentials and spend. Run them in
+  parallel through `delegate_task`; each scout gets its own Ego task space and output file.
+
+## Steps
+
+1. **Map the network (you, 10 minutes, free).**
+   - Fetch the brand's store locator. Find its data feed in the page's network requests (Ego:
+     `performance.getEntriesByType("resource")`); Somany's was `/api/dealers/<category>`. Save the
+     full roster as `roster.csv` (code, name, format, category, city, state, PIN, phone, address).
+   - Fetch the store-page domain's `sitemap.xml` and count store pages (`.../home` URLs at Somany).
+   - From the roster alone, note data hygiene: duplicate state spellings, non-mobile phones,
+     personal email domains, locator page vs feed disagreements (Somany: 5 experience centres on
+     the page, 16 in the feed).
+2. **Build the sample.** `sample_all.csv`, split into two halves for two GBP scouts. Mark which
+   sample stores have a store page.
+3. **Launch the scouts in parallel** (briefs in `references/somany-2026-11/`):
+   - `BRIEF-gbp.md` ×2: Google Maps listing per sampled store: found, name pattern, category,
+     rating, reviews, newest review age, owner replies in the newest 5, photos, website link and its
+     kind, phone and address vs roster, hours, status, posts, products, services, Q&A, attributes,
+     "Claim this business" visible, duplicates. One screenshot each, plus a detail screenshot of
+     anything striking.
+   - `BRIEF-nap.md`: NAP consistency across three sources per store: locator feed, the brand's
+     store page (and flagship pages), the Google listing. Name, phone, address, PIN, hours, where
+     the Google website button goes, whether the store page links to the right listing. Side-by-side
+     screenshots of every mismatch. Toll-free numbers count as "central number", not a mismatch.
+   - `BRIEF-microsites.md`: crawl every official store page (title, meta, H1, canonical, noindex,
+     JSON-LD LocalBusiness fields, NAP on page, map, reviews, word count, alt text), find
+     third-party store sites (grexa.site, business.site, wixsite and similar), and run Google
+     PageSpeed Insights in the Ego browser (pagespeed.web.dev; the API is rate-limited without a
+     key) on the brand home, locator, flagship store pages, sample store pages, third-party sites
+     and one competitor store page, with score screenshots.
+   - `BRIEF-research.md`: the business: brands, revenue, capacity, distribution as they describe it,
+     management quotes on digital and retail, competitors' size and how competitors run store pages.
+     Every fact with source and date.
+   - `BRIEF-dataforseo.md`: Maps results (4 keywords × 8 cities, zoom 14, depth 20), organic (2
+     keywords × 8 cities, AI Overview presence), AI answers (8 prompts × ChatGPT and Gemini).
+     Credentials pass process-to-process from Secret Manager; never printed. Spend log per call.
+4. **Check lanes every 40 minutes** with a `schedule_task` interval timer; switch it off when done.
+5. **Verify before using.** Open a sample of each scout's screenshots and re-check 2–3 records
+   yourself before a number goes on a slide. Numbers come from the data files through the deck's
+   build script, never typed by hand.
+6. **Build the deck** (see below), render, look at every page, fix, export the PDF.
+
+## The deck
+
+- One `deck/build.py` reads the data files and writes `deck/index.html`: 1920×1080 slides, one
+  finding per slide, the headline is the finding in one sentence, the rest is a visual (SVG chart,
+  dot grid, heatmap, screenshot pair). A small source line on every data slide.
+- Structure: cover (Locus Intelligence × brand logo on burgundy `#4a0e1a`) → contents → the brand
+  today → method and sample → store pages → Google profiles → store data consistency → local search
+  → how AI is changing local discovery (and that Locus tracks every AI platform) → AI answers →
+  scorecard → recommendations → how Locus helps (collect, understand, act and track, show) → plan
+  and pilot → close (brand only, no pricing unless asked).
+- Name competitors when the data shows them winning (Jivesh's default, Somany 2026-11).
+- As little text as possible: no paragraphs, no essays. If a slide needs explaining, the visual is
+  wrong.
+- PDF: headless Chrome `--print-to-pdf` with `@page { size: 1920px 1080px; margin: 0 }`; one slide
+  per page. Open the PDF yourself and check every page before handing it over.
+
+## Cost record
+
+Write the real DataForSEO spend (from the response `cost` fields) and the number of scout lanes in
+the audit folder's `README.md`, so the next audit can be budgeted from real numbers.

@@ -1,0 +1,57 @@
+---
+name: ui-council
+description: Use ONLY when Jivesh says "ui council" or "ui council <number>" in his own words. Never start it on your own. The agent captures every screen and state into a gallery, the council looks at the screenshots one by one and scores them, the agent fixes what they found and repeats, on its own, until the screens pass or the round cap is reached.
+argument-hint: "the screen or flow, and optionally the target score (default 8)"
+---
+
+# ui council
+
+The council judging screens from the gallery, so the agent can improve a UI on its own before he
+looks. Everything about the council itself (the two cheap reviewers, blind briefs, the round cap,
+turning findings into actions, the optional final round on Opus or Sol) is in the `council` skill.
+Read it and follow it; this file only adds what is specific to screens.
+
+## The loop
+
+1. **Capture.** Open a preview server, screenshot every screen and every state with demo data
+   (desktop 1440 and phone 390, light; dark only if he asked), stop the server, and build the
+   gallery: `~/.agents/bin/ui-gallery <folder> --title "<screen>"`. Each shot gets an id (A1, B3).
+2. **Judge.** Both reviewers, blind, read the screenshot files in gallery order and judge them one
+   by one. They look at pictures; they do not run the app. That keeps a round cheap.
+3. **Act.** Turn the findings into the action list (`council` skill). For screens, findings on one
+   screen usually point at one thing wrong with its design: fix that, not each remark.
+4. **Recapture into a new folder** (`round-2`, `round-3`) and build its gallery, so each round's
+   screens stay comparable. Run the next round on the new gallery.
+5. **Stop** on a pass or at the cap, exactly as the `council` skill says. Then give him the final
+   gallery, the scores per round and the action list.
+
+## What the reviewers are told
+
+No checklist and no style to match. They are told what the screen is for and asked to look.
+
+```
+Review only. Do not edit, commit, push or start subagents. Do not run the app.
+These are screenshots of <product> <screen>. Who uses it: <...>. What they come to do: <...>.
+Open each image in this folder, in this order, and look at it properly before the next one:
+<absolute folder path>
+<A1 file name: what state it shows>
+<A2 ...>
+Judge each as a new product shown to a stranger, not against the rest of this app.
+For each shot: in one line, what a first-time user would understand and do; then what is weak, if
+anything (at most two points, each naming the exact place on the screen).
+Then, at most 7 findings for the screen as a whole, most important first:
+SCORE: x/10 (halves allowed)
+F1 [blocker|should|nit] <shot id, where on it>: <what is wrong>. Fix: <suggestion>
+```
+
+## What a screenshot cannot show
+
+Hover, focus, motion, loading and anything that needs a click are not judged here. Say so in the
+report. If he wants those judged, he asks for a live council and the reviewers drive the running
+page instead; that costs several times more.
+
+## Report
+
+The final gallery path, then per round: Sonnet and Terra scores and the actions with their states.
+Name the shots that are still the weakest by id. Do not call the UI good because it passed; say
+what you would still change.
