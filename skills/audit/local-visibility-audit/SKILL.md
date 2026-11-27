@@ -132,6 +132,11 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   "never first") (Jivesh, 2026-11-27).
 - Before a slide claims a listing belongs to another brand, match it by phone and address, not by name;
   say what the customer sees ("Somany's store details lead to a Kajaria listing").
+- Stay inside the deck palette (ink, burgundy, status green/amber/red). New accent colours (mustard,
+  blue pills) read as off; mark a differing value with a burgundy wash and a "≠", not a new colour.
+- Sample sizes go in a starred footnote, never in headers or body. Compare like with like (leave the
+  brand's own Experience Centres out of dealer comparisons). Prefer a story the client can act on: a
+  brand search where Somany ranks low beats a generic search where it never appears.
 - Slides: titles of about 8 words, one point; a visual (dot chart, checklist, table) instead of
   stat grids; no gradients, no coloured-stripe cards.
 
