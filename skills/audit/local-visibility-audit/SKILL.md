@@ -114,6 +114,10 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   copied, unlinked and slow (Jivesh, 2026-11-27). On store pages, also measure: share of sentences
   copied across pages, identical titles and descriptions, links from the brand's locator, opening
   hours in the markup, and what the first screen shows.
+- Frame template store pages as "not personalised", not "copies": chart, per page section, how many
+  pages carry that store's own content (photos, products, about text, hours, services) and lead with
+  the share of words about the store (Somany: 1 in 5; `scripts/personalisation.py`). Speed is "slow",
+  phone and computer side by side, with one line on why it hurts local ranking (Jivesh, 2026-11-27).
 - Verify every scout number yourself before a slide uses it; two of ten failed the inspector here.
 - Slides: titles of about 8 words, one point; a visual (dot chart, checklist, table) instead of
   stat grids; no gradients, no coloured-stripe cards.
