@@ -118,6 +118,14 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   pages carry that store's own content (photos, products, about text, hours, services) and lead with
   the share of words about the store (Somany: 1 in 5; `scripts/personalisation.py`). Speed is "slow",
   phone and computer side by side, with one line on why it hurts local ranking (Jivesh, 2026-11-27).
+- Every listing a slide uses must be proven to be the brand's store: phone matches the locator, or
+  name plus PIN. Write the grades to `data/gbp-match.json` (`scripts/gbp_match.py`) and have the deck
+  read only `verified` rows. Somany: 7 of 52 failed, including a non-store and a pump company.
+- AI checks: leave out questions that name the brand; they always return it.
+- Sample results as percentages, with the sample size only in the source line. Speed is the phone
+  score only. Rival brands, not directories, are the competitors on a search slide.
+- Back each data-consistency slide with cropped, outlined screenshots of the exact values in each
+  source, and add an appendix listing every search, question and listing checked.
 - Verify every scout number yourself before a slide uses it; two of ten failed the inspector here.
 - "X of Y" only where a chart shows the count (dots, bars, a table you can count). A standalone big
   number like "5 of 51" or "6 of 8" reads as random text: say it in plain words instead ("most cities",
