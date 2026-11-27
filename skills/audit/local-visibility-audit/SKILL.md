@@ -29,6 +29,10 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   plain dealers, spread across states.
 - **Screenshot everything.** Every Google listing, every PageSpeed run, every mismatch, every SERP or
   AI answer we may quote. Store under `evidence/<area>/` with the location id in the file name.
+- **Judge the brand's own system, not one-offs.** The store-page findings are about the brand's
+  official store-page domain (coverage, speed, schema, NAP agreement). A single dealer's own site
+  (Grexa, UENI and similar) is a one-off, not a finding (Jivesh, Somany 2026-11). Count store pages by
+  unique store id: sitemaps repeat URLs (Somany listed 125 stores as 154 URLs).
 - **Read only.** Scouts never sign in, claim, edit, review or suggest edits on a listing.
 - **Use cheap models for scouting.** Codex `gpt-6-luna` (medium) for browser and research scouts;
   Claude Sonnet for the DataForSEO lane because it handles credentials and spend. Run them in
