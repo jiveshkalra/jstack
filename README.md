@@ -4,7 +4,17 @@ jstack is the one home for Jivesh's agent skills. Private, because skills carry 
 
 ## Rule
 
-A new skill is written here first, in the right folder, then linked into `~/.agents/skills/<name>` and `~/.claude/skills/<name>`.
+jstack is the one source. Your live skill folders (`~/.agents/skills`, `~/.claude/skills`, and the
+Codex skills that exist in `~/.codex/skills`) are links into it, so an edit here is live everywhere.
+
+- **New or changed skill:** edit it here, in the right folder, then run `bin/install` (links any new
+  skill; never overwrites a copy that differs). `install.skip` lists links it must never make.
+- **Check:** `bin/check` before every commit. It fails on a bad frontmatter, a stray `.bak` file
+  (git history is the backup), or personal text in a shared skill, and says how to fix each.
+- **Personal parts of a shared skill** go in a `local.md` next to its `SKILL.md`. The skill reads it
+  if it exists; export leaves it out.
+- **Sharing:** add the name to `share.txt`, run `bin/check`, then `bin/export [folder]` for a clean
+  copy with a README and credits. Skills not in `share.txt` stay private.
 
 ## Layout
 
