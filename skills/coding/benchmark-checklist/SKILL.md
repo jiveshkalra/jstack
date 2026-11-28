@@ -3,6 +3,8 @@ name: benchmark-checklist
 description: "Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured."
 ---
 
+If a `local.md` sits next to this file, read it and follow it: it holds this setup's own additions.
+
 # Benchmark checklist
 
 Use this when you produce a performance number: a PR's before and after, a regression claim, a hillclimb harness, or a library or config choice. A number you cannot explain (what limited it, whether the work happened) is not evidence. Answer each question below with evidence from a run, not from a guess about the code.
@@ -30,7 +32,7 @@ For a quick ballpark the user asked for, one run is enough. Still check question
 - Lead with the verdict: faster, slower, no measurable difference, or inconclusive.
 - Give the number with its unit, the run count, the range, and the limiter. For example, "p50 41 ms → 33 ms, median of 7 runs per side, range 32 to 35 ms after, bound by JSON parsing on one core."
 - Call the verdict inconclusive when you claim a difference but cannot name the limiter, when a side ran untuned, or when you could not check questions 4 and 7. Name the gap.
-- Keep a PR body to one primary number. Put the runs, the range, and the limiter evidence in a Reports line on the Notion project page or a linked artifact, not a new progress file in the repo.
+- Keep a PR body to one primary number. Put the runs, the range, and the limiter evidence in the project's plan doc or a linked artifact, not a new progress file in the repo.
 
 ## How this fits other perf work
 

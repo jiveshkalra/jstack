@@ -4,6 +4,8 @@ description: "Find what a change could break somewhere else before it ships, bey
 disable-model-invocation: true
 ---
 
+If a `local.md` sits next to this file, read it and follow it: it holds this setup's own additions.
+
 # Blast radius
 
 Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
@@ -35,7 +37,7 @@ Step 4 is usually one small script that imports the same library the app ships a
 3. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream.
 4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Be honest, not alarmist. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
 5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what happened.
-6. For a big or wide change, ask several models the same question and merge the answers. Different models catch different real bugs. Pick the lanes from `~/.claude/models.md`: for example a Codex `gpt-6-luna` lane and a Claude lane on the `reviewer` role. Launch each with T3 `delegate_task` (rules: `~/.claude/models.md` "Launch"): `target: {providerInstanceId: "codex", model: "gpt-6-luna"}` (or `"claudeAgent"` with the role's model from the Roles table), `mode: "async"`, a stable `clientRequestId`, and the first brief line `Role: read and follow ~/.claude/agents/reviewer.md`. Completion wakes this thread, so end the turn instead of polling. Never leave `model` unset.
+6. For a big or wide change, ask several models the same question and merge the answers. Different models catch different real bugs. Use at least two different model families as read-only reviewers, give each the same brief, and wait for their results instead of polling.
 
 ## What to hand back
 

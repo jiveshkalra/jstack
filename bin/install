@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Makes jstack the one source: every skill in ~/.agents/skills and ~/.claude/skills becomes a link
+# into jstack, and Codex skills that already exist get relinked the same way.
+# A real folder is replaced only when it matches jstack now or at its last commit (ignoring *.bak*
+# files); it goes to the Trash. Anything else is reported for a hand merge.
+# Links into other tools (for example a vendor's own skill folder) are left alone.
+set -uo pipefail
+J="$(cd "$(dirname "$0")/.." && pwd)"
+DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
+# The last committed version too: right after an edit in jstack, live copies still hold that one.
+HEAD_COPY="$(mktemp -d)"; trap 'rm -rf "$HEAD_COPY"' EXIT
+git -C "$J" archive HEAD skills | tar -x -C "$HEAD_COPY"
+same() { diff -rq -x '*.bak*' -x '.DS_Store' -x local.md "$1" "$2" >/dev/null 2>&1; }
+do_() { if [ $DRY -eq 1 ]; then echo "  would: $*"; else "$@"; fi; }
+
+link_into() { # <target-name> <target-dir> <only-existing: 0|1>
+  local key="$1" T="$2" only="$3"; mkdir -p "$T"
+  for d in "$J"/skills/*/*/; do
+    d="${d%/}"; n="$(basename "$d")"; t="$T/$n"
+    grep -qxF "$key:$n" "$J/install.skip" 2>/dev/null && continue
+    if [ -L "$t" ]; then
+      r="$(readlink "$t")"
+      [ "$r" = "$d" ] && continue
+      case "$r" in
+        "$J"/*|*/.agents/skills/*|*/.codex/skills/*|../*) do_ ln -sfn "$d" "$t"; echo "relinked $t";;
+        *) echo "left alone (points outside jstack): $t -> $r";;
+      esac
+    elif [ -d "$t" ]; then
+      if same "$t" "$d" || same "$t" "$HEAD_COPY/${d#$J/}"; then
+        do_ /usr/bin/trash "$t" && do_ ln -s "$d" "$t" && echo "replaced copy with link: $t"
+      else
+        echo "SKIPPED (differs from jstack, merge by hand): $t"
+      fi
+    elif [ "$only" = 0 ]; then
+      do_ ln -s "$d" "$t"; echo "linked $t"
+    fi
+  done
+}
+link_into agents "$HOME/.agents/skills" 0
+link_into claude "$HOME/.claude/skills" 0
+link_into codex "$HOME/.codex/skills" 1

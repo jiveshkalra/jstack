@@ -1,0 +1,19 @@
+# Skills that can be handed to other people with `bin/export`.
+# `bin/check` fails if any of these holds personal or Locus text outside its local.md.
+# One skill name per line.
+sit
+sit-ui
+restate
+teach
+how
+why
+sharpen
+check-in
+wait-what
+ste
+file-pr
+thinking-jobs-to-be-done
+blast-radius
+benchmark-checklist
+brainstorming
+stack-diagram

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Checks every skill in jstack (--shared: only the skills in share.txt). Exits non-zero with a fix for each problem.
+set -uo pipefail
+J="$(cd "$(dirname "$0")/.." && pwd)"
+fail=0
+SHARED_ONLY=0; [ "${1:-}" = "--shared" ] && SHARED_ONLY=1   # used by bin/export
+shared="$(grep -vE '^(#|$)' "$J/share.txt")"
+err() { echo "FAIL $1"; echo "     fix: $2"; fail=1; }
+
+# Personal or setup-specific text that must not appear in a shared skill (local.md is exempt).
+PERSONAL='Jivesh|Locus|locus-|Reach|Ozone|DAU|devbox|Notion|~/\.agents|~/\.claude/(models|agents)|/Users/|delegate_task|gpt-6|\b(he|him|his)\b'
+
+names=()
+for d in "$J"/skills/*/*/; do
+  d="${d%/}"; n="$(basename "$d")"; names+=("$n")
+  [ $SHARED_ONLY -eq 1 ] && ! grep -qxF "$n" <<<"$shared" && continue
+  f="$d/SKILL.md"
+  [ -f "$f" ] || { err "$n: no SKILL.md" "add $f with name and description frontmatter"; continue; }
+  head -1 "$f" | grep -q '^---$' || err "$n: SKILL.md has no frontmatter" "start the file with --- / name: $n / description: ... / ---"
+  grep -qE "^name: ['\"]?$n['\"]?\$" "$f" || err "$n: frontmatter name is not '$n'" "set 'name: $n' or rename the folder"
+  grep -qE '^description: (.{20,}|[>|]-?)$' "$f" || err "$n: missing or short description" "write a description that says when to use the skill"
+  while IFS= read -r b; do err "$n: stray backup file ${b#$J/}" "delete it; git history is the backup"; done < <(find "$d" -name '*.bak*')
+done
+
+dupes="$(printf '%s\n' "${names[@]}" | sort | uniq -d)"
+[ -z "$dupes" ] || err "skill in two categories: $dupes" "keep one folder per skill name"
+
+while IFS= read -r n; do
+  [[ -z "$n" || "$n" == \#* ]] && continue
+  d="$(ls -d "$J"/skills/*/"$n" 2>/dev/null | head -1)"
+  [ -n "$d" ] || { err "share.txt names '$n' but no skill has that name" "fix the name in share.txt"; continue; }
+  hits="$(grep -rnIE "$PERSONAL" "$d" --exclude=local.md --exclude=LICENSE --exclude=NOTICE | head -5)"
+  [ -z "$hits" ] || err "shared skill '$n' has personal text:
+$(echo "$hits" | sed "s|$J/||; s|^|       |")" "move these lines to $d/local.md, or remove '$n' from share.txt"
+done < "$J/share.txt"
+
+[ $fail -eq 0 ] && echo "ok: ${#names[@]} skills, $(grep -cvE '^(#|$)' "$J/share.txt") shared"
+exit $fail

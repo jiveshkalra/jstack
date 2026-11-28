@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Builds a clean copy of the shared skills (share.txt) to hand to other people.
+# Usage: bin/export [out-dir]   (default ~/Downloads/jstack-share)
+set -euo pipefail
+J="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$HOME/Downloads/jstack-share}"
+"$J/bin/check" --shared >/dev/null || { "$J/bin/check" --shared; echo "export stopped: fix the check first"; exit 1; }
+[ -e "$OUT" ] && { echo "$OUT already exists; move it away or pass another folder"; exit 1; }
+mkdir -p "$OUT/skills"
+list=""
+while IFS= read -r n; do
+  [[ -z "$n" || "$n" == \#* ]] && continue
+  d="$(ls -d "$J"/skills/*/"$n")"
+  rsync -a --exclude local.md --exclude '.DS_Store' "$d/" "$OUT/skills/$n/"
+  desc="$(grep -m1 '^description:' "$d/SKILL.md" | sed -E "s/^description: *['\"]?//; s/['\"]?$//" | cut -c1-140)"
+  list+="- **$n**: $desc"$'\n'
+done < "$J/share.txt"
+cat > "$OUT/README.md" <<MD
+# Skills
+
+Agent skills for Claude Code, Codex and other agents that read \`SKILL.md\` folders.
+
+## Install
+
+Copy or link each folder in \`skills/\` into \`~/.claude/skills/\` (Claude Code) or
+\`~/.codex/skills/\` (Codex). A skill may refer to another by name in backticks; when that one is
+not installed, the agent does the step by hand.
+
+To add your own setup to a skill (your project tool, scripts, house rules), put a \`local.md\` next
+to its \`SKILL.md\`. The skill reads it if it exists.
+
+## Skills
+
+$list
+## Credits
+
+how, why, teach, restate, sharpen and sit build on Lauren Tan's pstack. brainstorming is adapted
+from obra/superpowers (MIT). stack-diagram is by caru-ini (MIT, licence in its folder).
+MD
+echo "exported $(ls "$OUT/skills" | wc -l | tr -d ' ') skills to $OUT"

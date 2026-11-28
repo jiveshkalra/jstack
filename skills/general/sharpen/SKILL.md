@@ -1,6 +1,6 @@
 ---
 name: sharpen
-description: 'Use when Jivesh says "sharpen" or "sharpen this": make a task deeper, not bigger, then rewrite its prompt so experiments settle what they can and only taste and product choices are left to him.'
+description: 'Use when the user says "sharpen" or "sharpen this": make a task deeper, not bigger, then rewrite its prompt so experiments settle what they can and only taste and product choices are left to the user.'
 ---
 
 Adapted from pstack's `sharpen` (Lauren Tan).
