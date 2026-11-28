@@ -10,7 +10,6 @@ why
 sharpen
 check-in
 wait-what
-ste
 file-pr
 thinking-jobs-to-be-done
 blast-radius

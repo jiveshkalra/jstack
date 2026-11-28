@@ -229,7 +229,7 @@ status, PRs and blockers. No Notion page means no mirror; never create one just 
   internal ids (row ids like e1/u1, task ids, agent names) without saying what they are.
 - No people's names, no "X should", no key-person or ownership risk. The page may be shared.
 - No optimism inflation: failed, skipped and abandoned steps appear as such.
-- Short sentences, one idea each, concrete nouns (`~/.codex/skills/ste/SKILL.md` for long prose).
+- Short sentences, one idea each, concrete nouns.
   Tables for enumerable facts, prose for reasoning, `<code>` for every path, command and identifier.
 - No emoji in headings. Title: `<Topic>: <state> (<YYYY-MM-DD>)`.
 

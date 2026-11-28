@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 An email is one person interrupting another. It earns the open only if it is about the reader:
 what they did, what changed for them, what they can do next. Every rule below comes from emails
-Jivesh rejected or approved. Use `ste` for sentence-level prose.
+Jivesh rejected or approved.
 
 ## The loop
 

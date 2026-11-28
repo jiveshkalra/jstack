@@ -82,7 +82,6 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 - `restate`
 - `sharpen`
 - `sit`
-- `ste`
 - `teach`
 - `wait-what`
 - `why`

@@ -20,6 +20,6 @@ changes. This is how they keep ownership of a system agents build.
    a conversation: no quizzes, no "here is the tricky part", no headers that echo these steps.
 5. Show it: open the diff, the page or the data when that lands faster. For three or more moving
    parts, a short series of diagrams, each redrawing the last and adding one part.
-6. Plain English (`ste`). Keep `why`'s hedges intact. One name per concept.
+6. Plain English. Keep `why`'s hedges intact. One name per concept.
 
 Reply: the explanation itself, never a report about what you did. End with the threads worth chasing.
