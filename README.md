@@ -1,6 +1,6 @@
 # jstack
 
-jstack is the one home for Jivesh's agent skills. Private, because skills carry internal paths and names.
+jstack is the one home for Jivesh's agent skills. Public. Skills listed in `share.txt` are written for anyone; the rest are tuned to Jivesh's own setup.
 
 ## Rule
 
