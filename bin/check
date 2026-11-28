@@ -17,6 +17,8 @@ for d in "$J"/skills/*/*/; do
   f="$d/SKILL.md"
   [ -f "$f" ] || { err "$n: no SKILL.md" "add $f with name and description frontmatter"; continue; }
   head -1 "$f" | grep -q '^---$' || err "$n: SKILL.md has no frontmatter" "start the file with --- / name: $n / description: ... / ---"
+  ruby -ryaml -e 'f=File.read(ARGV[0]); y=YAML.safe_load(f[/\A---\n(.*?)\n---/m, 1].to_s); exit(y.is_a?(Hash) ? 0 : 1)' "$f" 2>/dev/null \
+    || err "$n: frontmatter is not valid YAML" "quote the value (a ': ' inside an unquoted description breaks it); skills.sh and agents skip the skill"
   grep -qE "^name: ['\"]?$n['\"]?\$" "$f" || err "$n: frontmatter name is not '$n'" "set 'name: $n' or rename the folder"
   grep -qE '^description: (.{20,}|[>|]-?)$' "$f" || err "$n: missing or short description" "write a description that says when to use the skill"
   while IFS= read -r b; do err "$n: stray backup file ${b#$J/}" "delete it; git history is the backup"; done < <(find "$d" -name '*.bak*')

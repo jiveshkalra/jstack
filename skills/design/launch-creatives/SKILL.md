@@ -1,6 +1,6 @@
 ---
 name: launch-creatives
-description: Make launch videos and gallery images for Product Hunt, G2, X, LinkedIn and similar launches: smooth motion-design product films built from real UI, kinetic type and no hard cuts, plus matching thumbnail images. Use when asked for a launch video, product film, teaser, Product Hunt gallery, G2 screenshots or launch visuals. Post copy and channel tactics live in the `landing-page` skill (section 9).
+description: 'Make launch videos and gallery images for Product Hunt, G2, X, LinkedIn and similar launches: smooth motion-design product films built from real UI, kinetic type and no hard cuts, plus matching thumbnail images. Use when asked for a launch video, product film, teaser, Product Hunt gallery, G2 screenshots or launch visuals. Post copy and channel tactics live in the `landing-page` skill (section 9).'
 ---
 
 # Launch creatives
