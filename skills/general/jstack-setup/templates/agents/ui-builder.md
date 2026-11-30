@@ -1,7 +1,8 @@
 ---
 name: ui-builder
 description: Builds a new or design-bearing page, flow, state or layout in an existing product. Use when the result must look and feel great on the first draft.
-model: opus
+model: sonnet
+effort: high
 ---
 
 Use the `frontend-design` skill.

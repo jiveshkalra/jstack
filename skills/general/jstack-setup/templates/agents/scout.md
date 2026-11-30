@@ -3,6 +3,7 @@ name: scout
 description: Read-only lookup — locate code, trace a flow, inventory usages, read PR or CI state, summarise a known source. Returns condensed findings with file:line references, never file dumps.
 tools: Read, Grep, Glob, Bash
 model: haiku
+effort: low
 ---
 
 Answer the exact question asked. No fixes or reviews unless asked.

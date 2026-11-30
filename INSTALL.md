@@ -115,19 +115,16 @@ role:
 Keep the templates almost as they are.
 - `AGENTS.md`: keep **Code** and **Proof**. Ask for their spend cap and their repo's check commands.
 - `models.md`: keep the full role table (scout, planner, implementer, ui-builder, backend-builder,
-  reviewer, ui-checker) and the Review loop. Fill in the models they actually have access to.
-- **Agent profiles** (Claude Code only): link each file in `templates/agents/` into
-  `~/.claude/agents/` (Option B: from the clone; Option A: from the installed `jstack-setup`
-  folder), so they update with the rest. Set `"env": {"CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"}` in
-  `~/.claude/settings.json` so a subagent that names no model doesn't run on the expensive one.
+  reviewer, ui-checker) and the Review loop, with the tiers from step 5.
+- Agent profiles: all of them (step 5).
 
 ### Design
 
 - `AGENTS.md`: keep **Proof**, and replace most of **Code** with: show every screen and state as
   screenshots, use the product's design system, one finished design rather than many experiments.
-- `models.md`: three roles are enough: **builder** (the model with the best taste they have),
-  **checker** (a mid model with a browser, for broken layouts), **scout** (cheap, for references
-  and reading). Keep `ui-builder` and `ui-checker` profiles if they use Claude Code.
+- `models.md`: three roles are enough: **builder** (workhorse; strong for a flagship screen),
+  **checker** (workhorse with a browser, for broken layouts), **scout** (fast, for references and
+  reading). Agent profiles: `scout`, `planner`, `ui-builder`, `ui-checker` (step 5).
 
 ### Growth, SEO, marketing
 
@@ -143,25 +140,96 @@ Keep the templates almost as they are.
 
   | Role | Model | Use for |
   | --- | --- | --- |
-  | researcher | a cheap fast model | Reading pages, threads, exports and reports; summarising |
-  | writer | the strongest model they have | Audits, decks, emails, posts, strategy |
-  | checker | a different model from the writer | Fact-checking numbers and claims before anything goes out |
+  | researcher | Fast | Reading pages, threads, exports and reports; summarising |
+  | writer | Workhorse; Strong for strategy and big audits | Audits, decks, emails, posts |
+  | checker | Workhorse, a different family from the writer when possible | Fact-checking numbers and claims before anything goes out |
 
-- No agent profiles needed.
+- Agent profiles: `scout`, `planner` and `reviewer` (step 5); the reviewer doubles as the checker.
 
 ### Something else
 
 Start from the Growth version (no Code section, the dangerous list rewritten for what is
 irreversible in their work), then ask what they produce and who checks it.
 
-## 5. Prove it and hand over
+## 5. Set the model defaults
+
+The rule: **most work runs on the workhorse model at high effort, scouting on the fast one, and the
+strong model only for brainstorming, planning and truly critical work.** Always the newest model of
+each family, never a pinned version, so the next release is picked up with no edit.
+
+| Tier | Claude Code | Codex | Effort |
+| --- | --- | --- | --- |
+| Strong: brainstorm, plan, critical | `opus` | newest `gpt-*-sol` | high |
+| Workhorse: almost everything | `sonnet` | newest `gpt-*-terra` | high |
+| Fast: scouts | `haiku` | newest `gpt-*-luna` | low |
+
+### Claude Code
+
+1. In `~/.claude/settings.json` (back it up first), set:
+
+   ```json
+   {
+     "model": "sonnet",
+     "env": { "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet" }
+   }
+   ```
+
+   `model` is the main session's default; `CLAUDE_CODE_SUBAGENT_MODEL` is the model for any subagent
+   whose profile names none. Both are aliases, which mean the newest Sonnet on Anthropic's API.
+   Never write a full model id such as `claude-sonnet-5-5`. (On Bedrock or Vertex an alias can lag
+   behind; tell the person if they use one.)
+2. Have the person run `/effort high` once in Claude Code; it is remembered.
+3. **Agent profiles.** Link the profiles their role needs (step 4) from the installed
+   `jstack-setup/templates/agents/` folder into `~/.claude/agents/`, so they update with the rest.
+   Each profile sets its own tier: `scout` is `haiku`, low effort; `planner` is `opus`, high; every
+   other profile is `sonnet`, high. Skip any name that already exists there and say so.
+4. Tell the person: for a planning or brainstorming session, switch with `/model opus`, and back
+   with `/model sonnet`.
+
+### Codex
+
+Codex has no "newest" alias, so pick the newest version of each family yourself: list the models
+(the `/model` picker in Codex, or `~/.codex/models_cache.json`) and take the highest version number
+of `gpt-*-terra`, `gpt-*-sol` and `gpt-*-luna`. In `~/.codex/config.toml` (back it up first):
+
+```toml
+model = "<newest terra>"
+model_reasoning_effort = "high"
+
+[profiles.plan]
+model = "<newest sol>"
+model_reasoning_effort = "high"
+
+[profiles.scout]
+model = "<newest luna>"
+model_reasoning_effort = "low"
+```
+
+Tell the person: `codex --profile plan` for planning, and say **"update my models"** to any agent
+when a new Sol, Terra or Luna ships; it re-runs this step.
+
+In `models.md`, write families ("newest Terra"), never versions, so the file never goes stale.
+
+## 6. Add the starter hooks (Claude Code)
+
+Hooks are code that runs on every tool call and can block it with a message naming the fix. They
+are the best way for the person to make the setup theirs. Follow
+`jstack-setup/templates/hooks/README.md`: copy the hooks into `~/.claude/hooks/` (copies, so they
+can change them), merge `settings-snippet.json` into the `hooks` key of `~/.claude/settings.json`
+without removing hooks already there, and prove one works (`rm -rf /tmp/jstack-test` should be
+blocked). For growth and marketing people, offer a hook that blocks their send or publish tools
+until they approve; that README ends with ideas by role.
+
+## 7. Prove it and hand over
 
 1. List what is installed (`npx skills list -g`, or `ls -l` on each skill folder) and show it.
 2. Run the update command once and show the output.
 3. Start a fresh session and have the person say **"jstack setup"**: the guide should load and
    answer. Then ask them to try `restate` on a real task.
-4. Tell them, in plain words: what was installed, that it updates itself every morning, which three
-   files are theirs to edit, and that "which skill should I use" is always a question they can ask.
+4. Tell them, in plain words: what was installed, that it updates itself every morning, which files
+   are theirs to edit (`AGENTS.md`, `models.md`, the charter, the hooks), that most work runs on
+   Sonnet with Opus for planning, and that "which skill should I use" is always a question they can
+   ask. Suggest: "when you correct an agent twice, ask it for a hook".
 
 ## Optional extras
 

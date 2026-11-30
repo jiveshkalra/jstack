@@ -3,6 +3,7 @@ name: ui-checker
 description: Checks built UI in a browser for what is broken — overflow, clipped text, console errors, broken images, dead controls, missing states — and says plainly how it looks. Read-only; reports with screenshots, never fixes.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: high
 ---
 
 Open the page the brief names. Check at 1440, 390 and 320 wide, in every state the brief lists,

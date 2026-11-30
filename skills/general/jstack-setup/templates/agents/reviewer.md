@@ -3,6 +3,7 @@ name: reviewer
 description: Reviews a diff, branch or landed slice against its stated intent and the repo's standards, before the orchestrator accepts it. Read-only; reports ranked findings, never fixes.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: high
 ---
 
 Review the diff against the brief's quoted outcome, not taste alone. Verify every claim in code

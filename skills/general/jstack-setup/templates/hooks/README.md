@@ -1,0 +1,51 @@
+# Starter hooks
+
+Hooks are the best way to make Claude Code yours. A line in `CLAUDE.md` is a request the model may
+forget; a hook is code that runs every time, before or after a tool call, and can block it with a
+message that tells the agent what to do instead. When you notice yourself correcting the same thing
+twice, that's a hook.
+
+## The starter set
+
+| Hook | Event | What it does |
+| --- | --- | --- |
+| `block-destructive.py` | PreToolUse, Bash | Blocks `rm -r`, force-push, `git reset --hard`, `git clean`, `branch -D`, dropping tables, `curl … \| sh`. Each block names the safe way |
+| `no-secret-print.py` | PreToolUse, Bash | Blocks reading `.env` and key files, `printenv`, `echo $SOME_TOKEN`. `grep -c '^NAME=' .env` still works |
+| `protect-files.py` | PreToolUse, Write/Edit | Files only you edit: your charter, `.env`, keys. Edit the list at the top |
+| `report-shape.py` | SubagentStop | Sends a builder back once if its final report lacks Done, Blocked on me and Found |
+| `notify-needs-you.sh` | Notification | A desktop notification when an agent is waiting on you |
+
+Install: copy the files to `~/.claude/hooks/`, then merge `settings-snippet.json` into the `hooks`
+key of `~/.claude/settings.json` (keep any hooks already there). They need only `python3`. Every
+hook allows the call if it crashes, so a bug never breaks a session. Restart Claude Code, then try
+`rm -rf /tmp/nothing` and watch it get blocked.
+
+These are copies, not links: they are yours to change.
+
+## Writing your own
+
+A hook reads one JSON object on stdin (`tool_name`, `tool_input`, `cwd`, …) and answers on stdout.
+
+- **Block a tool call** (PreToolUse): print
+  `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "<what to do instead>"}}`.
+  The reason goes to the agent, so make it the fix, not just "no".
+- **Send an agent back** (Stop, SubagentStop): print `{"decision": "block", "reason": "<what is missing>"}`.
+  Check `stop_hook_active` and let it go on the retry, or it loops.
+- **Add context** (SessionStart, UserPromptSubmit): whatever you print is added to the agent's
+  context. Good for "today's date, which machine, which branch".
+- **Matchers** pick the tool: `Bash`, `Write|Edit`, or an MCP tool such as `mcp__gmail__send_email`.
+
+Ask your agent to write one: *"make a hook that blocks X and tells the agent to do Y instead"*. Test
+it by piping sample JSON into it before you turn it on. Docs:
+https://code.claude.com/docs/en/hooks
+
+## Ideas by role
+
+- **Developer:** block merging a PR by hand when you have a merge script; block `vercel deploy` or
+  other hand deploys; block running a dev server when one is already up; allow only one heavy
+  build at a time.
+- **Growth, SEO, marketing:** block send or publish tools (email, social posts, ad changes, live
+  listing edits) unless the prompt contained your approval word; block a draft that contains a
+  placeholder like `[NUMBER]` or `TODO`; add the brand voice file to every session at start.
+- **Everyone:** a SessionStart hook that prints today's date and your current priorities; a
+  notification when the agent needs you; a block on the agent editing your charter.

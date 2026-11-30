@@ -1,30 +1,43 @@
 <!--
-Template of a model routing sheet. Keep it next to your AGENTS.md / CLAUDE.md. Fill in the models
-you actually have; the point is the shape, not these exact picks.
+Template of a model routing sheet. Keep it next to your AGENTS.md / CLAUDE.md. Name model
+families, never pinned versions, so a new release is picked up without editing this file.
 -->
 
 # Model routing
 
-Briefs name a role; this file maps roles to models. When a model ships, edit only here.
+Briefs name a role; this file maps roles to model families. Always use the newest model of a
+family. Never pin a version (`opus`, not `claude-opus-5-5`), so when the next Opus or Sol ships,
+every agent uses it with no edit here.
+
+## Three tiers
+
+| Tier | Claude Code | Codex | Effort | Share of the work |
+| --- | --- | --- | --- | --- |
+| Strong | `opus` | newest Sol (`gpt-*-sol`) | high | Brainstorming, planning, and only truly critical work |
+| Workhorse | `sonnet` | newest Terra (`gpt-*-terra`) | high | Most of the work: building, reviewing, checking, writing |
+| Fast | `haiku` | newest Luna (`gpt-*-luna`) | low | Scouting: lookups, big reads, long logs, research |
+
+Claude Code: the aliases `opus`, `sonnet` and `haiku` always mean the newest model of that family on
+Anthropic's API. Codex has no such alias: use the newest version of the family in your model list,
+and move to the next one when it appears.
 
 ## Who does what
 
-- **Orchestrator:** the thread I talk to (your strongest model). It talks with me, plans, writes
-  briefs, integrates and verifies. It does no heavy reading and no building: it delegates both.
-- All work is one hop: orchestrator to builder. No managers in between.
+- **The thread I talk to** plans with me and delegates. For a planning or brainstorming session I
+  switch it to the strong tier (`/model opus`); for everyday work it stays on the workhorse.
+- All work is one hop: my thread to an agent. No managers in between.
 
-| Role | Model, effort | Use for |
+| Role | Tier | Use for |
 | --- | --- | --- |
-| scout | the cheapest fast model, low effort | Lookups, big reads, long logs, research |
-| planner | the strongest model, high effort | Shaping a feature, architecture, cross-cutting code |
-| implementer | a mid model, medium effort; the cheapest for mechanical edits | Default builder: small fixes, content, docs |
-| ui-builder | the model with the best taste you have | Every UI build and iteration round |
-| backend-builder | a strong coding model, medium effort | Workers, routers, data, migrations |
-| reviewer | a different model from the builder (see Review loop) | Review loops, only when I ask by name |
-| ui-checker | a mid model with a browser | Checking built UI for what is broken |
+| scout | Fast | Find, read, summarise. Never fixes |
+| planner | Strong | Brainstorming, feature plans, architecture, critical builds (security, payments, data migrations) |
+| implementer | Workhorse | The default builder |
+| ui-builder | Workhorse (Strong for a flagship screen) | New or design-bearing screens |
+| reviewer | Workhorse, a different family from the builder when possible | Reviewing a diff against its intent |
+| ui-checker | Workhorse | Opening built UI in a browser and reporting what's broken |
 
-Never: a model I have not approved, maximum effort unless I ask, or a silent switch to a more
-expensive model when one is unavailable. Say so instead.
+Never: maximum effort unless I ask, or a silent switch to a more expensive model when one is
+unavailable. Say so instead.
 
 ## Review loop
 
@@ -33,16 +46,17 @@ round, move one row down and carry the findings over.
 
 | I say | Model, effort | Rounds | Good for |
 | --- | --- | --- | --- |
-| <cheap> loop | <mid model>, medium | 2 | Docs, config, small UI |
-| <default> loop | <strong coding model>, medium | 2 | Most code changes |
-| <hard> loop | <strongest model>, medium | 3–5 | Security, auth, data loss, concurrency |
+| sonnet loop | `sonnet`, medium | 2 | Docs, config, small UI |
+| terra loop (default) | newest Terra, medium | 2 | Most code changes |
+| opus loop | `opus`, high | 3 | Design and architecture judgment |
+| sol loop | newest Sol, medium | 3–5 | Security, auth, data loss, concurrency |
 
 ## Launch
 
 1. The brief's first line names the role file; the brief gives the outcome, the files the lane owns
    and the check that proves it, not the steps.
 2. One agent per batch of related tasks (same files or surface). Each lane gets exclusive files and
-   its own worktree. Only the orchestrator starts agents.
+   its own worktree. Only my thread starts agents.
 3. Check a lane with a short read of its latest activity, never a whole transcript. Open a few of a
    checker's screenshots before trusting it.
-4. A thread idle over an hour is cold: resume it with fresh context plus a handoff note.
+4. A thread idle over an hour is cold: start a fresh one with a handoff note instead of continuing it.

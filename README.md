@@ -42,6 +42,7 @@ pick a skill for a situation, and carries templates to copy and make your own:
 | [`models.md`](skills/general/jstack-setup/templates/models.md) | next to it | Which model does which job |
 | [`charter.md`](skills/general/jstack-setup/templates/charter.md) | next to it | What you are building and the principles that settle close calls. Only you edit it |
 | [`agents/*.md`](skills/general/jstack-setup/templates/agents/) | `~/.claude/agents/` | The agent profiles below |
+| [`hooks/`](skills/general/jstack-setup/templates/hooks/) | `~/.claude/hooks/` | Starter hooks that block the common accidents |
 
 Why three files: `AGENTS.md` says *how* agents work with you, `charter.md` says *what for*, and
 `models.md` says *who* does each job. A new model means editing one table; a new priority means
@@ -146,14 +147,20 @@ then a short body of rules. Separate profiles matter for three reasons:
 - **One place to fix a habit.** When builders keep making the same mistake, I fix one line in
   `implementer.md` and every future lane gets it.
 
-| Profile | Model | Tools | Job |
+**The team default** (what the templates set up): Sonnet at high effort does most of the work,
+Haiku does the scouting, and Opus is kept for brainstorming, planning and truly critical work. On
+Codex the same tiers are Terra, Luna and Sol. Profiles use the aliases `sonnet`, `haiku` and
+`opus`, never a pinned version, so they move to the next release on their own.
+
+| Profile | Model, effort | Tools | Job |
 | --- | --- | --- | --- |
-| [`scout`](skills/general/jstack-setup/templates/agents/scout.md) | haiku | read-only | Find and summarise; never fix |
-| [`implementer`](skills/general/jstack-setup/templates/agents/implementer.md) | sonnet | all | Build one slice or a batch from a brief; stop at a pushed PR |
-| [`ui-builder`](skills/general/jstack-setup/templates/agents/ui-builder.md) | opus | all | New or design-bearing screens; one finished design, not experiments |
-| [`reviewer`](skills/general/jstack-setup/templates/agents/reviewer.md) | sonnet | read-only | Diff against the brief's intent; ranked findings, never fixes |
-| [`red-team`](skills/general/jstack-setup/templates/agents/red-team.md) | sonnet | read-only | Attack an expensive plan: at most 7 ways it fails in 20 days |
-| [`ui-checker`](skills/general/jstack-setup/templates/agents/ui-checker.md) | sonnet | read-only | Open the page at three widths, report what's broken with screenshots |
+| [`scout`](skills/general/jstack-setup/templates/agents/scout.md) | haiku, low | read-only | Find and summarise; never fix |
+| [`planner`](skills/general/jstack-setup/templates/agents/planner.md) | opus, high | all | Brainstorm and plan; the few critical builds |
+| [`implementer`](skills/general/jstack-setup/templates/agents/implementer.md) | sonnet, high | all | Build one slice or a batch from a brief; stop at a pushed PR |
+| [`ui-builder`](skills/general/jstack-setup/templates/agents/ui-builder.md) | sonnet, high | all | New or design-bearing screens; one finished design, not experiments |
+| [`reviewer`](skills/general/jstack-setup/templates/agents/reviewer.md) | sonnet, high | read-only | Diff against the brief's intent; ranked findings, never fixes |
+| [`red-team`](skills/general/jstack-setup/templates/agents/red-team.md) | sonnet, high | read-only | Attack an expensive plan: at most 7 ways it fails in 20 days |
+| [`ui-checker`](skills/general/jstack-setup/templates/agents/ui-checker.md) | sonnet, high | read-only | Open the page at three widths, report what's broken with screenshots |
 
 Every lane ends with the same report shape: **Done** (each claim with its proof), **Where I
 disagreed with you**, **Blocked on me**, **Found**. A hook sends a report back once if a section is
@@ -279,12 +286,25 @@ under 50 words, because every description loads into every session.
 
 ## Checks instead of rules
 
-A rule written only in prose gets broken; a check whose error names the fix doesn't. Alongside the
-skills I run Claude Code hooks (not in this repo yet) that block, before they run: destructive
-shell commands, printing secret values, raw PR merges that skip the merge script, hand deploys,
-paid API spend above a daily cap, a delegated lane asking me questions directly, follow-ups to cold
-threads, edits to the charter, and lane reports missing the Done / Blocked / Found shape. A
-`SessionStart` hook tells each agent which machine it's on and what that machine can afford.
+A rule written only in prose gets broken; a hook doesn't. Hooks are code Claude Code runs on every
+tool call, and they can block the call with a message that names the fix. They're the nicest way to
+make Claude Code yours: **the second time you correct an agent for the same thing, ask it for a
+hook.** The `AGENTS.md` template tells agents to offer one.
+
+**Starter set** ([`templates/hooks/`](skills/general/jstack-setup/templates/hooks/), with install
+steps and a short guide to writing your own):
+
+| Hook | What it does |
+| --- | --- |
+| `block-destructive.py` | Blocks `rm -r`, force-push, `git reset --hard`, `git clean`, dropping tables, `curl … \| sh`, naming the safe way for each |
+| `no-secret-print.py` | Blocks reading `.env` and key files or echoing tokens into the transcript |
+| `protect-files.py` | Files only you edit: your charter, `.env`, keys |
+| `report-shape.py` | Sends a builder back once if its report lacks Done, Blocked on me and Found |
+| `notify-needs-you.sh` | A desktop notification when an agent is waiting on you |
+
+My own set goes further: it blocks raw PR merges that skip the merge script, hand deploys, paid API
+spend above a daily cap, a delegated lane asking me questions directly, and follow-ups to cold
+threads; a `SessionStart` hook tells each agent which machine it's on and what it can afford.
 
 ## Maintaining this repo
 

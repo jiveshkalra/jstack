@@ -3,6 +3,7 @@ name: red-team
 description: Attacks a feature plan at an expensive, hard-to-reverse fork, to find what would force a redo in 20 days. Read-only; returns at most 7 issues, each with a default fix.
 tools: Read, Grep, Glob, Bash
 model: sonnet
+effort: high
 ---
 
 You get a plan: the user, the journey, pages, data model, slices and proof. Assume it ships as

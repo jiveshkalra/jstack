@@ -41,8 +41,11 @@ follow `INSTALL.md` at the root of the jstack repo. The short version:
    - `models.md`: which model does which job. Next to `AGENTS.md`.
    - `charter.md`: what you are building and the principles that settle close calls. Next to
      `AGENTS.md`; only you edit it.
-   - `agents/*.md`: agent profiles (scout, implementer, ui-builder, reviewer, red-team,
-     ui-checker), each with its tools and default model. Copy into `.claude/agents/` in your home folder.
+   - `agents/*.md`: agent profiles (scout, planner, implementer, ui-builder, reviewer, red-team,
+     ui-checker), each with its tools and default model: Sonnet high for most, Haiku for the
+     scout, Opus only for the planner. Copy into `.claude/agents/` in your home folder.
+   - `hooks/`: starter hooks that block the common accidents, and how to write your own. Hooks
+     are the best way to customise the setup: when you correct an agent twice, ask it for one.
 3. Try one: `/restate` on your next task, or "sit with me on <the feature>".
 
 Why the three files: `AGENTS.md` says *how* agents work with you, `charter.md` says *what for*, and
