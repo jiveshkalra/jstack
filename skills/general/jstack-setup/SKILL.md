@@ -39,7 +39,7 @@ If the need is unclear, ask one question card with these options, then answer on
    - `charter.md`: what you are building and the principles that settle close calls. Next to
      `AGENTS.md`; only you edit it.
    - `agents/*.md`: agent profiles (scout, implementer, ui-builder, reviewer, red-team,
-     ui-checker), each with its tools and default model. Copy into `~/.claude/agents/`.
+     ui-checker), each with its tools and default model. Copy into `.claude/agents/` in your home folder.
 3. Try one: `/restate` on your next task, or "sit with me on <the feature>".
 
 Why the three files: `AGENTS.md` says *how* agents work with you, `charter.md` says *what for*, and
