@@ -296,7 +296,7 @@ steps and a short guide to writing your own):
 
 | Hook | What it does |
 | --- | --- |
-| `block-destructive.py` | Blocks `rm -r`, force-push, `git reset --hard`, `git clean`, dropping tables, `curl … \| sh`, naming the safe way for each |
+| `block-destructive.py` | Blocks `rm -rf` (any form, incl. `find -delete` and `xargs rm`), force-push, `git reset --hard`, `git clean`, dropping tables, `curl … \| sh`, naming the safe way for each |
 | `no-secret-print.py` | Blocks reading `.env` and key files or echoing tokens into the transcript |
 | `protect-files.py` | Files only you edit: your charter, `.env`, keys |
 | `report-shape.py` | Sends a builder back once if its report lacks Done, Blocked on me and Found |
