@@ -30,6 +30,9 @@ If the need is unclear, ask one question card with these options, then answer on
 
 ## Get set up
 
+For a full install that keeps itself updated and fits their job (developer, design, growth),
+follow `INSTALL.md` at the root of the jstack repo. The short version:
+
 1. Install skills: `npx skills add jiveshkalra/jstack` (pick the ones you want), or
    `npx skills add jiveshkalra/jstack --skill sit` for one.
 2. Copy the templates in this skill's `templates/` folder and make them yours:

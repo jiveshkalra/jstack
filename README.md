@@ -23,6 +23,11 @@ Copy the ideas, not my exact picks. Your models, repos and risks differ.
 
 ## Start in five minutes
 
+**Easiest:** tell your agent *"set me up with jstack, follow
+https://github.com/jiveshkalra/jstack/blob/main/INSTALL.md"*. It asks what your work is (developer,
+design, growth/SEO/marketing), installs the right skills so they update themselves, and writes your
+`AGENTS.md` and `models.md` for that job. By hand:
+
 ```sh
 npx skills add jiveshkalra/jstack                 # pick the skills you want
 npx skills add jiveshkalra/jstack --skill sit     # or just one
