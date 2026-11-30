@@ -1,6 +1,6 @@
 ---
 name: pr-babysit
-description: 'Use when a PR is ready and Jivesh says "babysit", "get this merged", or "ship the PR", or a /ship slice is ready to land. Lands a PR without anyone sitting and watching: the thread that owns the PR is woken when CI finishes, merges, and schedules one production readback.'
+description: 'Use when Jivesh says "babysit", "get this merged" or "ship the PR", or a ready PR needs landing without anyone watching CI.'
 argument-hint: "PR number, plus the feature slug"
 ---
 

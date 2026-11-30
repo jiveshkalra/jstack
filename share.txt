@@ -11,8 +11,7 @@ sharpen
 check-in
 wait-what
 file-pr
-thinking-jobs-to-be-done
 blast-radius
-benchmark-checklist
 brainstorming
 stack-diagram
+jstack-setup

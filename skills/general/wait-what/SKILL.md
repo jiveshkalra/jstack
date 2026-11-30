@@ -1,6 +1,6 @@
 ---
 name: wait-what
-description: "Stop. That last message did not land: re-pitch it."
+description: 'Use when the user says "wait what": the last message did not land, so re-pitch it plainly.'
 disable-model-invocation: true
 ---
 

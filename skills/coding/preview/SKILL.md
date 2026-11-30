@@ -1,6 +1,6 @@
 ---
 name: preview
-description: Use when a direction, page, flow or state needs to be seen before it is finished, or Jivesh says "preview", "show me", "prototype" or "let me see it". Builds the real thing in the product's own codebase with sandbox or dummy data and hands him a URL, instead of a disposable mockup.
+description: 'Use when Jivesh says "preview", "show me" or "let me see it", or work needs to be seen before it is finished. Builds the real thing with dummy data.'
 argument-hint: "what to show, and the question it should settle"
 ---
 

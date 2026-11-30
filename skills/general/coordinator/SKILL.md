@@ -1,6 +1,6 @@
 ---
 name: coordinator
-description: Use when Jivesh says "coordinator", "be my coordinator", or opens a thread to run all his work from one chat. This orchestrator thread takes his ideas, sends each piece of work straight to a builder or scout, routes their questions and results back, and keeps him updated so he talks to one agent.
+description: 'Use when Jivesh says "coordinator" or "be my coordinator": this thread routes all his work to builder lanes and keeps him updated.'
 ---
 
 # Coordinator

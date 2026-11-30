@@ -1,6 +1,6 @@
 ---
 name: ui-council
-description: Use ONLY when Jivesh says "ui council" or "ui council <number>" in his own words. Never start it on your own. The agent captures every screen and state into a gallery, the council looks at the screenshots one by one and scores them, the agent fixes what they found and repeats, on its own, until the screens pass or the round cap is reached.
+description: 'Use ONLY when Jivesh says "ui council" or "ui council <number>": screenshot every screen, have the council score them, fix and repeat.'
 argument-hint: "the screen or flow, and optionally the target score (default 8)"
 ---
 

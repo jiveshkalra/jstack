@@ -1,6 +1,6 @@
 ---
 name: prod-cron-job
-description: Use when adding, enabling, or verifying a cron job on the prod worker URLs — it must exist in BOTH Cloud Scheduler and the DB cron table.
+description: 'Use when adding, enabling or checking a production cron job: it must exist in both Cloud Scheduler and the DB cron table.'
 ---
 
 # Adding a cron job on prod (Scheduler + DB row)

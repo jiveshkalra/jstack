@@ -1,6 +1,6 @@
 ---
 name: how
-description: 'Use when the user asks "how does X work", wants a walkthrough before changing something, or asks where something lives or which package or layer owns it. Explains the architecture and runtime flow so they can work in it confidently. For why it was built that way, use `why`.'
+description: 'Use when the user asks "how does X work" or where something lives. For why it was built that way, use `why`.'
 argument-hint: "the thing to explain: a feature, flow, table, page or package"
 ---
 

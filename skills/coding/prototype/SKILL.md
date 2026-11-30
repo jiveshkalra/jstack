@@ -1,6 +1,6 @@
 ---
 name: prototype
-description: Use when building 2+ variations, versions or concepts of the same UI (a sidebar, page, component, dashboard, flow) for Jivesh to flip through live and pick a winner. Triggers - "prototype", "make 4 variations", "show me a few versions", "different options I can switch between", any in-app A/B/C/D concept round.
+description: 'Use when Jivesh asks for several versions of the same UI to flip through live ("prototype", "make 4 variations").'
 ---
 
 # Prototyping Variants

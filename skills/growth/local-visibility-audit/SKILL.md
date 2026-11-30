@@ -1,6 +1,6 @@
 ---
 name: local-visibility-audit
-description: Use when Jivesh asks for a local SEO, GBP, store-locator, microsite, NAP or AI-visibility audit of a multi-location brand (a prospect or client), or a pitch deck built from one. Runs the cheapest evidence-first audit (free sources and the Ego browser first, a capped DataForSEO budget only for rankings and AI answers) and turns it into a short, visual HTML deck that exports to PDF.
+description: 'Use when Jivesh asks for a local SEO, GBP, NAP or AI-visibility audit of a multi-location brand, or a pitch deck from one.'
 ---
 
 # Local visibility audit of a multi-location brand

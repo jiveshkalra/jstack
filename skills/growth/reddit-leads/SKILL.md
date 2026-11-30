@@ -1,6 +1,6 @@
 ---
 name: reddit-leads
-description: Discover B2B leads from Reddit using AI-powered lead scoring via reddapi.dev Leads API. Finds high-intent signals, scores them 0-100, and classifies by lead type (pain_point, solution_request, complaint, feature_request, comparison). Perfect for competitor poaching, pain point discovery, and sales prospecting.
+description: 'Use when the user wants B2B leads from Reddit, scored by intent through the reddapi.dev Leads API.'
 license: MIT
 keywords:
   - reddit

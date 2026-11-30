@@ -21,6 +21,8 @@ for d in "$J"/skills/*/*/; do
     || err "$n: frontmatter is not valid YAML" "quote the value (a ': ' inside an unquoted description breaks it); skills.sh and agents skip the skill"
   grep -qE "^name: ['\"]?$n['\"]?\$" "$f" || err "$n: frontmatter name is not '$n'" "set 'name: $n' or rename the folder"
   grep -qE '^description: (.{20,}|[>|]-?)$' "$f" || err "$n: missing or short description" "write a description that says when to use the skill"
+  words=$(ruby -ryaml -e 'f=File.read(ARGV[0]); y=YAML.safe_load(f[/\A---\n(.*?)\n---/m, 1].to_s) rescue nil; print((y.is_a?(Hash) ? y["description"].to_s : "").split.size)' "$f" 2>/dev/null)
+  [ "${words:-0}" -le 50 ] || err "$n: description is $words words (max 50, about 100 tokens)" "cut it to a trigger cue: 'Use when the user says \"<phrase>\"...'; it loads into every session"
   while IFS= read -r b; do err "$n: stray backup file ${b#$J/}" "delete it; git history is the backup"; done < <(find "$d" -name '*.bak*')
 done
 

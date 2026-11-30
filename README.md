@@ -20,28 +20,28 @@ Codex skills that exist in `~/.codex/skills`) are links into it, so an edit here
 
 ```
 skills/
-  audit/    audits of a brand, site or system
   coding/   building, shipping, reviewing, CI, repos
-  design/   UX, design systems, words, decks, creatives
-  general/  working style and everything else
+  design/   UX, screens, diagrams, images
+  general/  working style, understanding, and everything else
+  growth/   SEO audits, Reddit, leads, customer email
 ```
 
 Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `references/`.
+Descriptions are trigger cues under 50 words (about 100 tokens), because every description loads
+into every session; `bin/check` enforces it.
+
+## New here
+
+Install the `jstack-setup` skill and ask it "set me up" or "which skill should I use". It explains
+the philosophy, each shared skill, and carries templates of the working agreement (`AGENTS.md`),
+model routing (`models.md`) and charter to make your own.
 
 ## Skills by category
 
-### audit
-
-- `local-visibility-audit`
-
 ### coding
 
-- `architect`
-- `benchmark-checklist`
 - `blast-radius`
-- `ci-step-audit`
 - `council`
-- `engineering-foundations`
 - `file-pr`
 - `full-send`
 - `gameplan`
@@ -50,19 +50,16 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 - `preview`
 - `prod-cron-job`
 - `prototype`
+- `review-loop`
 - `ship`
-- `terra-loop`
 - `ui-council`
 - `walk`
 
 ### design
 
 - `codex-imagegen`
-- `landing-page`
-- `launch-creatives`
 - `sit-ui`
 - `stack-diagram`
-- `thinking-jobs-to-be-done`
 
 ### general
 
@@ -70,19 +67,31 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 - `check-in`
 - `coordinator`
 - `correct`
-- `customer-email`
 - `ego-browser`
 - `handoff`
 - `how`
 - `html`
-- `reddit-automation`
-- `reddit-leads`
+- `jstack-setup`
 - `restate`
 - `sharpen`
 - `sit`
 - `teach`
 - `wait-what`
 - `why`
+
+### growth
+
+- `customer-email`
+- `local-visibility-audit`
+- `reddit-automation`
+- `reddit-leads`
+
+## Credits
+
+`how`, `why`, `teach`, `restate`, `sharpen`, `sit` and `blast-radius` build on Lauren Tan's pstack.
+`file-pr`, `council`, `full-send`, `modernize`, `pr-babysit` and `review-loop` are adapted from Theo
+Browne's tstack (MIT, `NOTICE` in each folder). `brainstorming` is from obra/superpowers (MIT).
+`stack-diagram` is by caru-ini (MIT).
 
 ## Notes
 

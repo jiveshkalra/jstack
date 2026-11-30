@@ -1,6 +1,6 @@
 ---
 name: "codex-imagegen"
-description: "Jivesh's playbook for UI concept image generation with the built-in native image_gen tool: research real-product references on Mobbin, ground in the project design system, then generate grounded UI brainstorm concepts. Use when asked to brainstorm/generate how a page, screen, or feature could look. This is the house method layered on top of the .system/imagegen skill — it does not replace the native tool, it tells you how to feed it."
+description: 'Use when asked to generate images of how a page, screen or feature could look: Mobbin references first, then grounded concepts.'
 ---
 
 # Codex Image Gen — house UI brainstorming method

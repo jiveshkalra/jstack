@@ -1,6 +1,6 @@
 ---
 name: gameplan
-description: 'Use when Jivesh says "gameplan", or brings a feature: more than one PR, or a new screen or flow. Restate it, research with scouts, show the plan early (by building when it is visual), then build in batches to a stated stopping point.'
+description: 'Use when Jivesh says "gameplan", or brings a feature: more than one PR, or a new screen or flow.'
 argument-hint: "the direction in his words, or the URL of its Notion project page"
 ---
 
@@ -47,7 +47,7 @@ If $ARGUMENTS is a Notion URL, read the page and resume from **Now**.
 - One agent per batch of related tasks (models.md). Data before UI, contracts before consumers;
   batches that share files, tables or a migration chain run in sequence.
 - Each row's brief, copied into its PR body: **Outcome**, **Shape** (the data shape and signatures
-  it builds to, from `architect` when one ran), **Tasks** (files), **Owns** (file globs;
+  it builds to), **Tasks** (files), **Owns** (file globs;
   no two running rows share one), **Done when** (falsifiable, each with its evidence and the
   stopping point), **Verification** (literal commands and browser flows). `/ship` builds to it.
 

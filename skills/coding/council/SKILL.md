@@ -1,6 +1,6 @@
 ---
 name: council
-description: Use when Jivesh says "council" or "council <number>" (for example "council 9"). Two cheap, blind, independent reviewers (Claude Sonnet and GPT Terra) score the work out of 10; every finding becomes an action that is closed before the next round; at most 3 rounds without asking him. Bare "council" means 8. For screens, he says "ui council", which is its own skill.
+description: 'Use when Jivesh says "council" or "council <number>": two blind reviewers score the work and every finding is fixed, up to 3 rounds.'
 ---
 
 # council

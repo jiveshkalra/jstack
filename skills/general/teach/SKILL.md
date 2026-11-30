@@ -1,6 +1,6 @@
 ---
 name: teach
-description: 'Use when the user says "teach me", "help me really understand X", or "explain this change or system to me". Runs `how` and `why` and weaves them into one plain explanation at their pace, so they build their own picture of the system. Changes nothing.'
+description: 'Use when the user says "teach me" or wants to really understand a change or system. Explains how and why together. Changes nothing.'
 argument-hint: "the change, system, PR or flow to understand"
 ---
 

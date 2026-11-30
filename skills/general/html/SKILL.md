@@ -1,6 +1,6 @@
 ---
 name: html
-description: "Render ONE self-contained house-theme HTML page in ~/Downloads/locus-html-plans/ when Jivesh asks for one ('brief me', 'html', 'decision sheet', 'show me the plan'), for a decision with real trade-offs he must see, or as a big project's single living plan. Status, audits, triage and decisions you made go on the daily page (`~/.agents/bin/today`), not a new HTML."
+description: 'Use when Jivesh asks for an HTML page ("brief me", "html", "decision sheet", "show me the plan"). Architecture diagrams in it use `stack-diagram`.'
 ---
 
 ## First: does this need a page at all? (Jivesh, 2026-11-08: "I drown in HTMLs")

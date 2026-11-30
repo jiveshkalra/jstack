@@ -1,6 +1,6 @@
 ---
 name: walk
-description: Use only when Jivesh says "walk", "walk this" or "walk the PR". Signs in to a local product as a test user, opens its key pages by address and by menu click, and fails if any page breaks.
+description: 'Use only when Jivesh says "walk", "walk this" or "walk the PR": sign in as a test user and open the key pages.'
 ---
 
 # Walk

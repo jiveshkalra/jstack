@@ -1,6 +1,6 @@
 ---
 name: restate
-description: 'Use when the user says "restate", "in your own words", or hands over a problem, thread, bug or idea and asks what you think it is. Restate the goal and the real problem in your own words before anyone proposes a fix, so a misunderstanding shows up before work starts.'
+description: 'Use when the user says "restate" or "in your own words", or hands over a problem and asks what you think it is.'
 ---
 
 Adapted from pstack's `in-your-own-words` (Lauren Tan).

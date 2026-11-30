@@ -34,7 +34,7 @@ to its \`SKILL.md\`. The skill reads it if it exists.
 $list
 ## Credits
 
-how, why, teach, restate, sharpen and sit build on Lauren Tan's pstack. brainstorming is adapted
-from obra/superpowers (MIT). stack-diagram is by caru-ini (MIT, licence in its folder).
+how, why, teach, restate, sharpen, sit and blast-radius build on Lauren Tan's pstack. file-pr is from
+Theo Browne's tstack (MIT). brainstorming is adapted from obra/superpowers (MIT). stack-diagram is by caru-ini (MIT, licence in its folder).
 MD
 echo "exported $(ls "$OUT/skills" | wc -l | tr -d ' ') skills to $OUT"

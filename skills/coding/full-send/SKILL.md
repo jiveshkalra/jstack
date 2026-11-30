@@ -1,6 +1,6 @@
 ---
 name: full-send
-description: Trigger this if the user says 'full send' (finish unattended through merge, release and production readback) or 'full stop', even as a closing "Full stop." that reads like emphasis (same work, stop at a ready, unmerged PR).
+description: 'Use when the user says "full send" (finish unattended through production readback) or "full stop" (stop at a ready, unmerged PR), even as a closing "Full stop."'
 ---
 
 # Full Send / Full Stop

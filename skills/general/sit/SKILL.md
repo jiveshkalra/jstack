@@ -1,6 +1,6 @@
 ---
 name: sit
-description: 'Use when the user says "sit with me on X", "let us sit on this", or when a plan cannot write a clear restate (who, what gets better, what done looks like) because the intent is still vague. A one-topic session where the user makes every design decision and agents only explain, interview and build throwaway prototypes. Ends with a signed decision log that the build plan starts from. No production code.'
+description: 'Use when the user says "sit" or "sit with me on X", or when the intent is too vague to restate. The user makes each decision; ends in a signed decision log. No production code.'
 argument-hint: "the feature, product question or problem to sit on"
 ---
 
@@ -10,7 +10,7 @@ The hand-coding friction, kept on purpose: the user decides each step, one at a 
 Lauren Tan's (pstack) method: plan through code, not documents. Throwaway prototypes and sketches
 are allowed here; production code is not.
 
-Skills named in backticks (`restate`, `teach`, `architect` and the rest) are companions in this
+Skills named in backticks (`restate`, `teach`, `sharpen` and the rest) are companions in this
 stack. When one is missing, do that step by hand.
 
 ## Why this exists
@@ -67,7 +67,7 @@ step they nod through without understanding has not been done.
      second version only when the decision is a real fork they must see, built to the same
      standard. More variants, or wilder ones, only when they ask. Design references from outside
      (for example Mobbin) only when they ask. They react; record the decision and why.
-7. **Shape** (`architect`). Data shapes, types and function signatures for the chosen design, two
+7. **Shape.** Data shapes, types and function signatures for the chosen design, two
    candidate shapes for big work. The user picks the shape; record it.
 8. **Sign.** Teach the whole plan back first (`teach`): what will exist, how it works, the data
    shape, why each decision went the way it did. The user signs only once they could explain it

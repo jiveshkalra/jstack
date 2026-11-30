@@ -1,6 +1,6 @@
 ---
 name: why
-description: 'Use when the user asks "why does X work this way", "why did we pick Y", or about a design decision, regression, threshold or past incident. Answers from the record (commits, PRs, project docs, memory), cites it, and marks guesses as guesses. For how it works now, use `how`.'
+description: 'Use when the user asks "why does X work this way" or why a decision was made. Answers from the record. For how it works now, use `how`.'
 argument-hint: "the decision, behaviour, value or file to explain"
 ---
 

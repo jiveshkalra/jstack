@@ -1,6 +1,6 @@
 ---
 name: customer-email
-description: "The repeatable way to plan, write, render and wire any email a product sends to a customer: lifecycle and founder notes, welcome, activation, trial reminders and endings, usage or limit notices, upgrade nudges, re-engagement, feedback asks, milestone and recap emails, product announcements, and transactional emails that should still read like a person wrote them. Use when drafting, reviewing or rewriting an email's subject, preview text or copy, when deciding what triggers an email and how often it sends, or when someone says an email feels generic, salesy, confusing, too long or 'not customer focused'. Any product (Reach, Locus, Keywords, AdStudio, Desk or a new experiment)."
+description: 'Use when writing, reviewing or planning an email a product sends to customers (welcome, trial, usage, upgrade, re-engagement, announcements).'
 disable-model-invocation: true
 ---
 

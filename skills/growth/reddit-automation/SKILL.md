@@ -1,19 +1,7 @@
 ---
 name: reddit-automation
 displayName: "👽 Reddit Automation — find high-intent threads, reply with honest help"
-description: >
-  Find Reddit threads where people are genuinely asking for what you offer, then
-  draft short, genuinely helpful replies — disclosing your affiliation honestly
-  and naming your product only when it truly answers the question. Two moves:
-  discovery — scan the right subreddits for real needs (recommendation asks,
-  expressed pain, competitor mentions) and rank the few threads where you can
-  actually help; drafting — write from real experience, respect each community's
-  self-promo rules, and keep a human in the loop to review and post. This markets
-  on Reddit the honest way: contribute value, disclose who you are, never
-  astroturf. Distilled from the playbook behind doany.ai's Reddit agent. Triggers
-  on "find reddit opportunities", "reddit marketing", "reddit automation", "reply
-  on reddit for my product", "reddit community engagement", "reddit lead gen", or
-  any ask to turn Reddit threads into genuine, disclosed marketing replies.
+description: 'Use when the user asks to find Reddit threads to reply to for their product ("reddit marketing", "reply on reddit"). Drafts honest, disclosed replies.'
 emoji: "👽"
 homepage: https://doany.ai
 license: MIT

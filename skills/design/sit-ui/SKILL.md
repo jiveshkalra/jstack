@@ -1,6 +1,6 @@
 ---
 name: sit-ui
-description: 'Use when the user says "sit with me on this screen", "sit ui", "let us sit on the UI of X", or before any UI work whose requirement is not yet clear. A short conversation that gets the requirement right, after which the agent thinks on its own and brings back one finished, end-to-end design it believes is right.'
+description: 'Use when the user says "sit ui" or "sit with me on this screen", or before UI work whose requirement is unclear. Settle the requirement, then bring back one finished design.'
 argument-hint: "the screen, part or flow (for example: the home page, the Competitors table)"
 ---
 

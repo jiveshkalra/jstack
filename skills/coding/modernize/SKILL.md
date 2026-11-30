@@ -1,8 +1,6 @@
 ---
 name: modernize
-description: >-
-  For getting old prs up to date. Use when asked to rebase a pr or
-  "modernize".
+description: 'Use when asked to "modernize" or rebase an old PR onto current main.'
 ---
 
 # Modernize

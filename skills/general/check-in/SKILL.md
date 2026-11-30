@@ -1,6 +1,6 @@
 ---
 name: check-in
-description: 'Use when the user says "check in", "checkin", "where are you", "talk me through it" or "what are you thinking" in the middle of a task. The agent stops, looks at the real state of its work, and tells them in plain spoken language what is done and what is still pending, what it is doing right now, what it is thinking, and where it is heading. Changes nothing.'
+description: 'Use when the user says "check in", "where are you" or "talk me through it" mid-task: say what is done, pending, happening now and next. Changes nothing.'
 ---
 
 # check in
