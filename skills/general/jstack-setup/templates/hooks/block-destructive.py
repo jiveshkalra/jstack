@@ -5,14 +5,23 @@ Checks each simple command (split on ; && || |), not the raw text, so a commit m
 mentions `rm -rf` passes. Not a sandbox: it catches the common accidents, nothing more.
 """
 import json
+import os
 import re
 import shlex
 import sys
 
+TRASH = ("Deleting for good is blocked. Move it to the trash instead (macOS: `trash <path>`, Linux: "
+         "`gio trash <path>`), after looking at it.")
 RULES = [
     # (test on the word list, message naming the fix)
     (lambda w: w[0] == "rm" and any(re.fullmatch(r"-[a-zA-Z]*[rR][a-zA-Z]*", a) or a == "--recursive" for a in w[1:]),
-     "Recursive rm is blocked. Move it to the trash instead (macOS: `trash <path>`, Linux: `gio trash <path>`), after looking at it."),
+     TRASH),
+    (lambda w: w[0] == "rm" and any(a in {"/", "~", "*", ".", ".."} or a.startswith(("/*", "~/")) and a.endswith("*") for a in w[1:]),
+     TRASH),
+    (lambda w: w[0] == "find" and ("-delete" in w or any(a in {"-exec", "-execdir", "-ok"} and i + 1 < len(w) and os.path.basename(w[i + 1]) in {"rm", "shred"} for i, a in enumerate(w))),
+     "`find … -delete` / `-exec rm` is blocked. Run the find without it, look at the list, then trash those paths."),
+    (lambda w: w[0] == "xargs" and any(os.path.basename(a) in {"rm", "shred"} for a in w[1:]),
+     "`xargs rm` is blocked. Look at the list first, then `xargs trash` (or `gio trash`)."),
     (lambda w: w[:2] == ["git", "push"] and any(a.startswith("--force") or re.fullmatch(r"-[a-zA-Z]*f[a-zA-Z]*", a) or a.startswith("+") for a in w[2:]),
      "Force-push is blocked: it can overwrite other people's commits. Push a new commit or `git revert`."),
     (lambda w: w[:2] == ["git", "reset"] and "--hard" in w,
@@ -41,10 +50,17 @@ def simple_commands(cmd):
             words = shlex.split(part)
         except ValueError:
             words = part.split()
-        while words and (words[0] in {"sudo", "env", "command", "exec"} or "=" in words[0]):
+        while words and (words[0] in {"sudo", "env", "command", "exec", "nohup", "time", "nice"} or "=" in words[0]):
             words = words[1:]
-        if words:
-            yield words
+        if not words:
+            continue
+        words[0] = os.path.basename(words[0])  # /bin/rm is still rm
+        if words[0] in {"sh", "bash", "zsh"} and "-c" in words:  # bash -c "rm -rf x"
+            i = words.index("-c")
+            if i + 1 < len(words):
+                yield from simple_commands(words[i + 1])
+            continue
+        yield words
 
 
 def main():

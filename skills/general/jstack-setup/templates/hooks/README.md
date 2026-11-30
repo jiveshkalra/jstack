@@ -9,7 +9,7 @@ twice, that's a hook.
 
 | Hook | Event | What it does |
 | --- | --- | --- |
-| `block-destructive.py` | PreToolUse, Bash | Blocks `rm -r`, force-push, `git reset --hard`, `git clean`, `branch -D`, dropping tables, `curl … \| sh`. Each block names the safe way |
+| `block-destructive.py` | PreToolUse, Bash | Blocks deleting for good: `rm -rf` (also `/bin/rm`, `sudo`, inside `bash -c`), `rm *`, `find -delete`, `xargs rm`; plus force-push, `git reset --hard`, `git clean`, `branch -D`, dropping tables, `curl … \| sh`. Each block names the safe way |
 | `no-secret-print.py` | PreToolUse, Bash | Blocks reading `.env` and key files, `printenv`, `echo $SOME_TOKEN`. `grep -c '^NAME=' .env` still works |
 | `protect-files.py` | PreToolUse, Write/Edit | Files only you edit: your charter, `.env`, keys. Edit the list at the top |
 | `report-shape.py` | SubagentStop | Sends a builder back once if its final report lacks Done, Blocked on me and Found |
