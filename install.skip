@@ -1,2 +1,1 @@
 # <target>:<skill> pairs that bin/install never links. Targets: agents, claude, codex.
-# Craft Agent-era Locus planning skills; they were never in Claude Code and use display names.

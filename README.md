@@ -45,8 +45,6 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md` and any `re
 - `file-pr`
 - `full-send`
 - `gameplan`
-- `locus-feature-orchestrator`
-- `locus-feature-planning-room`
 - `modernize`
 - `pr-babysit`
 - `preview`
