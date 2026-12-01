@@ -89,3 +89,45 @@ figcaption{font:13px/1.5 "Avenir Next",system-ui,sans-serif;color:var(--muted);m
 .call{font-family:"Avenir Next",system-ui,sans-serif;padding:22px 24px;margin:16px 0}.call h4{font-size:20px}.call p{font-size:15px}
 footer{font-family:"Avenir Next",system-ui,sans-serif;max-width:690px;margin-left:auto;margin-right:auto}
 @media(max-width:700px){body{padding:0 16px 60px;font-size:16.5px}.top{padding-top:40px}figure{padding:18px 16px}.gantt{grid-template-columns:62px 1fr}h2{font-size:25px;margin-top:60px}}
+
+/* From the train page (30 Nov 2026). */
+/* Three big numbers, each with a one-line meaning and a small source line: <div class="nums"><div><b>20 of 48</b><span>meaning</span><small>source</small></div>…</div> */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--ink);margin:10px 0 0}
+.nums>div{padding:20px 24px 22px 0;border-bottom:1px solid var(--line)}
+.nums>div+div{padding-left:24px;border-left:1px solid var(--line)}
+.nums b{display:block;font:700 54px/1 "Avenir Next",system-ui,sans-serif;color:var(--red)}
+.nums span{display:block;margin-top:8px;font:15px/1.45 "Avenir Next",system-ui,sans-serif}
+.nums small{display:block;margin-top:6px;color:var(--muted);font:13px/1.4 "Avenir Next",system-ui,sans-serif}
+@media(max-width:760px){.nums{grid-template-columns:1fr}.nums>div+div{padding-left:0;border-left:0}}
+/* Staircase: two scenarios side by side, one row per step, boxes for what each step stands on.
+   <div class="stairs"><div><h3>…</h3><p class="cap">…</p><div class="row"><div class="who">A's check<small>why</small></div>
+   <div class="bx"><i class="m">main</i><i class="n">A</i><em class="g">green</em></div></div>…<p class="land">outcome</p></div>…</div>
+   i.m = base (dashed), i = context (grey), i.n = the item judged, i.x = the broken one; em.g / em.r = result. */
+.stairs{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin:10px 0 0}
+@media(max-width:860px){.stairs{grid-template-columns:1fr}}
+.stairs h3{margin:0 0 4px;font-size:20px}
+.stairs p.cap{margin:0 0 14px;font:14.5px/1.45 "Avenir Next",system-ui,sans-serif;color:var(--muted)}
+.stairs .row{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font:14.5px/1.4 "Avenir Next",system-ui,sans-serif}
+.stairs .row .who{font-weight:700}
+.stairs .row .who small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.bx{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.bx i{font:700 13px "Avenir Next",system-ui,sans-serif;font-style:normal;height:28px;padding:0 9px;border-radius:5px;display:grid;place-items:center;background:var(--panel,#efe9dc);color:var(--muted)}
+.bx i.m{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.bx i.n{background:var(--olive-soft);color:var(--ink)}
+.bx i.x{background:var(--red);color:#fff}
+.bx em{font:700 13px "Avenir Next",system-ui,sans-serif;font-style:normal;margin-left:8px}
+.bx em.g{color:var(--green)}.bx em.r{color:var(--red)}
+.stairs .note{font:14.5px/1.5 "Avenir Next",system-ui,sans-serif;margin:12px 0 0}
+.land{margin-top:14px;padding:12px 14px;border-left:4px solid var(--green);background:var(--olive-soft);font:15px/1.45 "Avenir Next",system-ui,sans-serif}
+/* Ladder status: add <em> after a step's text for "Running now" (em.now) or "After step 2". */
+.ladder>li:has(>em){grid-template-columns:64px 1fr 150px}
+.ladder>li>em{font:700 13px/1.4 "Avenir Next",system-ui,sans-serif;font-style:normal;text-align:right;color:var(--muted)}
+.ladder>li>em.now{color:var(--green)}
+@media(max-width:700px){.ladder>li:has(>em){grid-template-columns:40px 1fr}.ladder>li>em{grid-column:2;text-align:left}}
+/* A blocker outside the page's subject that the reader must not miss: <div class="stop" id="stop"><b>…</b> …</div> */
+.stop{margin:26px 0;padding:16px 18px;border:2px solid var(--red);border-radius:10px;font:15.5px/1.5 "Avenir Next",system-ui,sans-serif}
+.stop b{color:var(--red)}
+/* "Not known yet": each unknown bold, then why it matters and how it gets known. <ul class="unk"><li><b>…</b> …</li></ul> */
+.unk{margin:8px 0 0;padding:0;list-style:none}
+.unk li{padding:12px 0;border-bottom:1px solid var(--line);font:15px/1.5 "Avenir Next",system-ui,sans-serif}
+.unk b{font-weight:700}

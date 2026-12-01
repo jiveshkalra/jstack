@@ -72,7 +72,9 @@ tables and cards are for content that really is tabular or parallel. Number thin
 are a sequence.
 
 `parts.css` (beside this file) holds layout pieces from earlier pages: a serif reading column, a
-time chart, a numbered ladder, before and after rows, a proof list, side-by-side panels. Paste
+time chart, a numbered ladder (with an optional status per step), before and after rows, a proof list,
+side-by-side panels, three big numbers with their sources, a staircase drawing of steps that stand on
+each other, a red stop box for a blocker the reader must not miss, and a "not known yet" list. Paste
 only the ones a page needs after the template's styles, and write new ones when the content
 calls for a picture that is not there. It is a parts bin, not a layout to repeat: two pages in a
 row should not look the same.
