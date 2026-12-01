@@ -243,7 +243,7 @@ under 50 words, because every description loads into every session.
 | `pr-babysit` | Lands a ready PR without anyone watching CI |
 | `preview` | Builds the real thing with dummy data so it can be seen early |
 | `prod-cron-job` | Adds or checks a production cron job (scheduler plus DB row) |
-| `prototype` | Several live versions of one UI to flip through |
+| `prototype` | Work out a screen together: rough layouts in minutes, you steer, polish once, handoff pack. Also versions of one piece to flip through |
 | `review-loop` | "<model> loop": one reviewer model, rounds until it approves |
 | `ship` | One slice or small fix from brief to production with proof |
 | `ui-council` | Screenshots every screen, the council scores them, fix and repeat |

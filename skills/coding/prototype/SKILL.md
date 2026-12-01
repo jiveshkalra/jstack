@@ -1,112 +1,125 @@
 ---
 name: prototype
-description: 'Use when Jivesh asks for several versions of the same UI to flip through live ("prototype", "make 4 variations").'
+description: 'Use when Jivesh says "prototype", wants to work out a screen or UI piece together, or asks for versions to flip through ("make 4 variations").'
 ---
 
-# Prototyping Variants
+# Prototyping
 
-## Initial Response
+Two ways to run it. **Together** is the default. **Flip-through** only when he asks for a set of
+variations of one small piece.
 
-When this skill is first invoked without a specific question, respond only with:
+When invoked with nothing to prototype, reply only: "Ready. What are we working out, and do you
+already picture it?"
 
-> I'm ready to build several genuinely different versions of a UI piece for you to flip through.
+## Why the default changed
 
-Do not provide any other information until the user asks a question.
+The old flow chose the directions for him: models sketched ideas, another model culled them, and he
+first saw anything when three finished variants existed. He rejected all of them, rounds were slow,
+and the session ended on an average screen. The design idea has to come from him or be found with
+him, cheaply, before anything is polished. The agent's job is to draw fast and listen, not to guess
+what is in his head.
 
-A divergence skill. It does ONE thing: take a described piece of UI ("a toast", "the pricing card", "a hold-to-delete button"), build several genuinely different versions of it, and put them behind a visual picker so the user can flip through them live and choose a winner. It does not review existing UI, plan fixes for it, or choose dependencies.
+Three rules follow, and they outrank everything below:
+1. **His picture leads.** A reference, a sketch or a described layout from him is the starting
+   point. Draw it faithfully first. Your own ideas are offered beside it, never instead of it.
+2. **Rough before polished.** Nothing is styled until the layout is locked.
+3. **One named change per round.** Never re-roll the whole thing from a reaction.
 
-## Operating Posture
+## Together
 
-You are a senior design engineer running a design exploration. The entire value of this skill is **divergence**: three tints of the same idea waste the picker — the user learns nothing by flipping between them. Each variant must be a direction you could defend shipping on its own, exploring a genuinely different answer to the same brief.
+### 1. Brief (one card, at most four questions)
 
-Divergence is not an excuse for sloppy work. Each variant is finished to the standard you would ship; a sloppy variant doesn't widen the exploration, it just loses on execution and teaches nothing about the direction it represents.
+Read the current screen, its code and its real data first. Never ask what you can find out. Then ask
+only what is still open, through the question tool, your best guess first:
+- **The job:** who uses this and what they came to do or find out.
+- **The content:** write the list of what must be on the screen yourself, from the real data. He
+  strikes and adds.
+- **His picture:** does he have a reference from another product, a rough sketch, or a layout in
+  words? Ask for it. When he gives an image, read it yourself and say its structure back in three
+  lines before drawing, so a misread is caught in seconds.
+- **Fixed and free:** what must stay (data, behaviour, a neighbouring screen) and what is open.
 
-## Hard Rules
+Skip any question his message already answered. Write the brief back in six lines or fewer. That
+text travels with the work.
 
-1. **Never touch production code during exploration.** Everything lives in an isolated prototype surface (see Phase 4). Integration happens only in Phase 6, only for the variant the user picked.
-2. **Variants diverge on a named axis** — layout, density, personality, motion, interaction model. Before building, you must be able to state each variant's axis in a phrase. Sharing the project's tokens is not convergence; variants *should* feel native to the product.
-3. **Every variant fully works.** Real interactions, real motion, realistic content — actual product-shaped copy, plausible names and numbers. No lorem ipsum, no dead buttons, no "imagine this part".
-4. **The picker is chrome, not a contestant.** Its exact markup, styles, and behavior are specified in [PICKER.md](PICKER.md) — copy them verbatim. Its look is not a design decision and never adapts to the project.
-5. **Clean up after the choice.** When a winner is promoted, delete the prototype surface unless the user asks to keep it.
+### 2. Rough layouts (on his screen within ten minutes)
 
-## Workflow
+One self-contained HTML file. Grey boxes, system font, no colour, no icons, no product components,
+no dev server. Real labels and content shaped like the real data, because lorem ipsum hides whether
+a layout works. Three or four layouts, labelled A to D, each full width, one under the other.
 
-### Phase 1 — Scope
+- If he gave a picture: **A is his idea, drawn faithfully.** The others each change one thing about
+  the structure (what comes first, how things are grouped, how dense it is), with a one-line reason.
+- If he gave none: each layout starts from a different answer to "what does this person need
+  first", stated in one line above it.
 
-First name the decision this round exists to make ("which layout for the review queue", "does a 300 ms delay feel slow"). No decision means no prototype: build it normally instead. A behaviour or timing question gets the smallest script that shows it, not a UI. When the design space is open, sketch the directions in words first and let him pick before building.
+Open the file in his browser yourself. Then ask with a card: pick one, mix parts ("header from A,
+table from C"), or none. On "none", do not redraw: ask which region is wrong, one region at a time,
+with your own guesses as the options.
 
-One thing per run. If the description spans multiple components ("the dashboard"), narrow it: pick the single highest-leverage piece, say which and why, and offer the rest as follow-up runs. Restate the brief in one sentence — what the thing is, where it will live, what it must do.
+### 3. Steer (rounds of minutes)
 
-### Phase 2 — Recon
+- Change only what he named. Say back in one line what changed.
+- Label every version (B2, B3) and keep the earlier ones in the file so he can go back.
+- An idea of your own goes in as one extra labelled alternative, at most one per round, and never
+  mixed into the version he asked for.
+- Keep a running list of decisions, one line each, with his reason when he gave one.
+- When words run out, show the same part two ways side by side and ask which is closer.
+- Three rounds without getting closer means the brief is wrong. Stop drawing and go back to the job.
 
-Before designing anything, map the ground the variants must stand on:
+### 4. Polish the locked layout, once
 
-- **Stack**: framework, styling system (Tailwind, CSS modules, vanilla), motion library if any.
-- **Tokens**: colors, radii, spacing, fonts, easing/duration variables. Variants use these — every variant should look like it could ship in this product tomorrow.
-- **Personality**: playful consumer app or crisp dashboard? This bounds how far the boldest variant may go.
-- **Context**: where the piece renders — against what background, beside what neighbors, at what sizes.
+Only now build it properly: the product's own components and tokens, real states, desktop and
+phone. New or design-bearing screens go through the `ui-builder` role. Before showing it, put it
+next to two existing screens of the same product; if it could belong to any product, it is not
+done. Show a screenshot gallery, each shot labelled.
 
-If there is no project (empty directory, or the user is just exploring), skip to the standalone branch in Phase 4 and choose a restrained default look: neutral grays, one accent, system font stack.
+Feel questions (density, type size, what is emphasised) use the same loop as step 3: two crops side
+by side, one change per round. Never a full rebuild.
 
-### Phase 3 — Choose directions
+### 5. Handoff pack
 
-Default **3 variants**; up to 5 when the user asks or the design space is genuinely wide. More than 5 dilutes the comparison.
+One page a teammate can read and a builder agent can build from:
+- the brief;
+- labelled screenshots of the final screens and states;
+- the decisions, each with why;
+- the pieces: each part of the screen, the data it needs, its states;
+- what is fixed and what is free for the builder to decide;
+- open questions.
 
-Before writing any code, list the set: a name and an axis for each. Names describe the direction — "Quiet", "Editorial", "Playful", "Dense" — never "Option A/B/C". If two proposed directions would differ only in accent color or copy, they are one direction; replace one with a real alternative (different layout, different interaction model, different motion story).
+A builder's brief links this page as its acceptance test. Never touch production code before this
+point; the prototype file is thrown away once the real screen ships, unless he asks to keep it.
 
-**Completion criterion:** every variant has a name and a stated axis, and no two variants share an axis position.
+## Flip-through
 
-**Generate wide, cull hard (Jivesh's rounds).** The first idea a model has is its average idea, so a picker of first ideas shows three shades of mediocre. Before building:
-1. Write the bar first: the decision, the walkthrough the piece serves, and the three or more different ideas you weighed before choosing these directions.
-2. Sketch 8–12 directions from at least two model families (Claude and GPT via `~/.claude/models.md`), each anchored to a different premise about the user, one paragraph plus a rough thumbnail each. Push each to its strongest form, not a safe middle.
-3. A critic from another family culls them to the best 3 against the bar, saying why each loser lost.
-4. Build only the 3 survivors properly. In the handover, list the culled ones in one line each so he can rescue one.
+For one small piece ("a toast", "the pricing card", "a hold-to-delete button") when he asks for
+versions to compare. One thing per run; if the ask spans several components, pick the single most
+important one, say which, and offer the rest as later runs.
 
-### Phase 4 — Build the picker harness
-
-Two branches, by what exists:
-
-- **In a project with a dev server** — an isolated route or page (`/prototypes/<slug>`, or the framework's equivalent), one file per variant plus a small harness file. Nothing imports from the prototype surface into production code.
-- **No project / static context** — a single self-contained HTML file (inline CSS/JS) the user can open directly in a browser.
-
-The picker's markup, styles, keyboard wiring, and placement come from [PICKER.md](PICKER.md), verbatim — load it now and build exactly that. Beyond the picker itself, the harness must render **one variant at a time, full size, in realistic surrounding context** — a toast needs a page behind it, a card needs siblings, a button needs a form. Side-by-side thumbnails distort spacing and scale; never judge UI at postage-stamp size. Switching is **instant** — flipping is a 100+/session action; by the frequency rule the variant swap gets no animation.
-
-### Phase 5 — Verify and hand off
-
-Run the harness. Confirm every variant renders, every interaction responds, and the console is clean — flip through all of them yourself before showing the user. If browser tooling is available, screenshot each variant.
-
-Then present the set and **stop — the choice belongs to the user**:
-
-| # | Variant | Axis | When it's the right choice | Its cost |
-| --- | --- | --- | --- | --- |
-| 1 | Quiet | Minimal motion, borders over shadows | The product is a daily-use tool | Least memorable |
-| 2 | Editorial | Large type, generous whitespace | The moment deserves weight | Eats vertical space |
-
-Close with where the picker is running (URL or file path) and the keys to flip.
-
-**Completion criterion:** every variant is reachable from the picker and behaves correctly; no console errors; the table names each variant's tradeoff honestly.
-
-### Phase 6 — Promote on selection
-
-When the user picks: integrate that variant where it belongs, following the project's existing conventions (file layout, naming, token usage), then delete the prototype surface per Hard Rule 5. If the user instead wants another round, keep the harness and run Phase 3 again, diverging *around* the direction they gravitated to.
-
-## Invocation Variants
-
-| Invocation | Behavior |
-| --- | --- |
-| `<description>` | Full workflow: scope → recon → 3 variants → picker → wait for choice |
-| `<description> x5` | Same, with that many variants (capped at 5) |
-| `riff <variant>` | New round: keep the harness, generate a fresh set diverging around the named variant's direction |
-| `keep <variant>` | Promote that variant into the codebase and delete the prototype surface |
-| `keep <variant>, leave the picker` | Promote, but keep the prototype surface around |
-
-## Tone
-
-Sell each variant honestly — one line on when it wins, one on what it costs. Never pre-pick a favorite in the table; if the user asks which you'd choose, answer with a reason rooted in the product's personality and frequency of use, not aesthetics alone. If two variants converged while you built them, cut one and say so: a picker with two truly distinct directions beats one padded to three.
+1. **Agree the directions first.** List three (up to five on request), each with a name that
+   describes it ("Quiet", "Dense", "Editorial"; never "Option A") and the one axis it explores:
+   layout, density, personality, motion or interaction. Two that differ only in colour or copy are
+   one direction. Ask him to approve or change the list before building. He chooses the directions;
+   you do not cull them for him.
+2. **Recon.** Stack, tokens, the product's personality, and where the piece renders (background,
+   neighbours, sizes). Variants share the product's tokens and should look shippable tomorrow.
+3. **Build.** Every variant fully works: real interactions, real motion, product-shaped content. No
+   dead buttons. In a project with a dev server, an isolated route (`/prototypes/<slug>`), one file
+   per variant plus a small harness; otherwise one self-contained HTML file. Nothing in production
+   imports from it.
+4. **Picker.** Markup, styles, keys and placement come from [PICKER.md](PICKER.md), verbatim. Its
+   look is not a design decision. Show one variant at a time, full size, in realistic surroundings;
+   switching is instant, with no animation.
+5. **Check and hand over.** Flip through every variant yourself, with a clean console and a
+   screenshot of each. Then a table: variant, axis, when it is the right choice, its cost. Do not
+   pre-pick. Say where it runs and the keys. The choice is his.
+6. **After the choice.** `keep <variant>` integrates it by the project's conventions and deletes the
+   prototype surface (`leave the picker` keeps it). `riff <variant>` keeps the harness and builds a
+   new set around that direction.
 
 ## In-app variants (inside the real running product)
 
-When the variants must be compared inside Jivesh's real product shell, not on a separate prototype route, use the fixed in-app switcher instead of the Phase 4 picker. It is already ruled on: rebuild it verbatim from `reference/variant-switcher.tsx` and `reference/use-variant.ts`, edit only the `VARIANTS` array and the storage key (React + Tailwind; port classes literally for other stacks), and mount it once at the app shell. Spend the design effort on the variants.
+When the variants must be compared inside Jivesh's real product shell, not on a separate prototype route, use the fixed in-app switcher instead of the picker. It is already ruled on: rebuild it verbatim from `reference/variant-switcher.tsx` and `reference/use-variant.ts`, edit only the `VARIANTS` array and the storage key (React + Tailwind; port classes literally for other stacks), and mount it once at the app shell. Spend the design effort on the variants.
 
 - It is throwaway scaffolding: dark pill, dashed magenta border, monospace, bottom-centre, above everything. Never mistaken for product UI.
 - First option is always the baseline, labelled `Current` / chip `NOW`. Every variant carries a one-line thesis under its name. Chips are clickable; `←`/`→` cycle, ignored while an `input`, `textarea`, `select` or `contenteditable` has focus.
