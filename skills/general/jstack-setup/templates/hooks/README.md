@@ -11,14 +11,19 @@ twice, that's a hook.
 | --- | --- | --- |
 | `block-destructive.py` | PreToolUse, Bash | Blocks deleting for good: `rm -rf` (also `/bin/rm`, `sudo`, inside `bash -c`), `rm *`, `find -delete`, `xargs rm`; plus force-push, `git reset --hard`, `git clean`, `branch -D`, dropping tables, `curl … \| sh`. Each block names the safe way |
 | `no-secret-print.py` | PreToolUse, Bash | Blocks reading `.env` and key files, `printenv`, `echo $SOME_TOKEN`. `grep -c '^NAME=' .env` still works |
-| `protect-files.py` | PreToolUse, Write/Edit | Files only you edit: your charter, `.env`, keys. Edit the list at the top |
-| `report-shape.py` | SubagentStop | Sends a builder back once if its final report lacks Done, Blocked on me and Found |
+| `protect-files.py` | PreToolUse, Write/Edit and Bash | Files only you edit: your charter, `.env`, keys. Also blocks shell writes to them (`>`, `tee`, `sed -i`, `cp` onto, `mv`, `rm`). Edit the list at the top |
+| `merge-needs-green.py` | PreToolUse, Bash | Blocks `gh pr merge` while a check is failing or pending, and always blocks `--admin`. Set `REQUIRED_CHECKS` so a CI run that never started blocks too |
+| `brief-check.py` | PreToolUse, agent launches | A build brief needs `Goal:` and `Done when:` lines; the strong tier (Opus, Sol) only for planning and design roles; a T3 Code brief must name its model and open with `Role: read and follow` |
+| `lanes-dont-ask.py` | PreToolUse, AskUserQuestion | A delegated agent (brief opens with `Role: read and follow`) never opens a question card; it takes the reversible default or ends with the question for your thread |
+| `cold-thread.py` | PreToolUse, T3 Code thread send | T3 Code only. Blocks a follow-up to a thread idle about an hour (its cache is gone); resend with a fresh context and a handoff |
+| `report-shape.py` | SubagentStop | Sends a builder back once if its final report lacks Done, Where I disagreed, Blocked on me, Found, or (when it did work) an `Inspector:` line |
 | `notify-needs-you.sh` | Notification | A desktop notification when an agent is waiting on you |
+| `no-ai-credit.py` | PreToolUse, Bash | Optional, not in the snippet. Blocks co-author and "Generated with" lines naming Claude in commits and PRs, for when you want to be the only author |
 
 Install: copy the files to `~/.claude/hooks/`, then merge `settings-snippet.json` into the `hooks`
-key of `~/.claude/settings.json` (keep any hooks already there). They need only `python3`. Every
-hook allows the call if it crashes, so a bug never breaks a session. Restart Claude Code, then try
-`rm -rf /tmp/nothing` and watch it get blocked.
+key of `~/.claude/settings.json` (keep any hooks already there). They need only `python3` (and `gh`
+for the merge hook). Every hook allows the call if it crashes, so a bug never breaks a session.
+Restart Claude Code, then try `rm -rf /tmp/nothing` and watch it get blocked.
 
 These are copies, not links: they are yours to change.
 

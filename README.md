@@ -298,13 +298,18 @@ steps and a short guide to writing your own):
 | --- | --- |
 | `block-destructive.py` | Blocks `rm -rf` (any form, incl. `find -delete` and `xargs rm`), force-push, `git reset --hard`, `git clean`, dropping tables, `curl … \| sh`, naming the safe way for each |
 | `no-secret-print.py` | Blocks reading `.env` and key files or echoing tokens into the transcript |
-| `protect-files.py` | Files only you edit: your charter, `.env`, keys |
-| `report-shape.py` | Sends a builder back once if its report lacks Done, Blocked on me and Found |
+| `protect-files.py` | Files only you edit (your charter, `.env`, keys), through the edit tools or the shell |
+| `merge-needs-green.py` | Blocks merging a PR while a check is failing, pending or never started |
+| `brief-check.py` | A build brief needs a goal and a "done when"; the expensive models only for planning and design |
+| `lanes-dont-ask.py` | A delegated agent never opens a question card; questions come back through your thread |
+| `cold-thread.py` | T3 Code: no follow-ups to a thread idle about an hour; start fresh with a handoff |
+| `report-shape.py` | Sends a builder back once if its report lacks Done, Where I disagreed, Blocked on me, Found, or an inspector line |
 | `notify-needs-you.sh` | A desktop notification when an agent is waiting on you |
+| `no-ai-credit.py` | Optional: no "co-authored by Claude" lines in commits and PRs |
 
-My own set goes further: it blocks raw PR merges that skip the merge script, hand deploys, paid API
-spend above a daily cap, a delegated lane asking me questions directly, and follow-ups to cold
-threads; a `SessionStart` hook tells each agent which machine it's on and what it can afford.
+My own set goes further with checks tied to my repos: hand deploys, paid API spend above a daily
+cap, writes into the shared checkout; a `SessionStart` hook tells each agent which machine it's on
+and what it can afford.
 
 ## Maintaining this repo
 

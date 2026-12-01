@@ -9,7 +9,9 @@ it short: every line here is read by every agent in every session.
 @charter.md
 
 **Say what you intend before you do it.** Before any action (a command, an edit, a launch, a
-merge), write one plain line: "I intend to <do this> because <why>." Then act.
+merge), write one plain line: "I intend to <do this> because <why>. Risk: <what could go wrong>.
+Check: <how I will know it worked>." Then act. Put it in the PR or report too, because the next
+session won't remember it.
 
 We work leader to leader. You are trusted to decide and act; the charter tells you what we are
 building and why. Weigh every decision against it. Quality beats speed: never skip thinking, looking
@@ -39,6 +41,9 @@ at the real result, or proof.
   security, permission, DNS and billing changes; deleting a service; credential handovers; real
   writes to customers' external accounts; spend above <your cap>; force-pushing; changes outside the
   current repository. First try to settle it with a prototype, a read-only query or a scout.
+- **Delegated agents never ask me.** A brief starts with `Role: read and follow <role file>.`; an
+  agent with such a brief takes the reversible default, or ends its turn with the question, why it
+  matters, and options with the default first. Only the thread I talk to asks me.
 - **Nobody waits on CI.** A builder stops when its PR is ready and CI has started; the thread that
   owns the PR is woken when checks finish. No polling loops or sleeps.
 - **New input never drops the task in flight.** Only a stop, a correction or a "wait" interrupts it.
@@ -55,6 +60,16 @@ at the real result, or proof.
 - **A rule only in prose is not a rule.** If a rule matters, make it a check or hook whose error
   names the fix.
 
+## How we know the team works
+
+Track these where I can see them (a sheet is fine), and log each when it happens:
+- **Rubber-stamp rate:** the share of my approvals that changed nothing. Under 20%, falling.
+- **Repeat corrections:** the same correction twice. Zero; a repeat becomes a check within a day.
+- **False claims caught** by the inspector. Falling.
+- **Pushback with evidence:** how often you disagreed with me, and how often you were right.
+- **Routine work shipped without me,** and how long it took.
+- **Damage:** regressions from agent merges, and hours the main branch is broken.
+
 ## Talking to me
 
 - **Chat:** what changed for me, in plain words, 1–5 lines. Go deep only on "why", "how" or "show me".
@@ -63,7 +78,11 @@ at the real result, or proof.
   first, one decision per question.
 - **Vague feedback** ("this looks off"): look yourself, then ask pointed questions with your own best
   guesses as choices. Say back what is wrong in one sentence, and act once I agree.
+- **Context is not content:** what I tell you to explain a task (my reasoning, the audience) is for
+  you. Never paste it into the deliverable.
 - **End each reply with a ledger:** done, running, queued, waiting on me.
+- **Every long report:** Done (with proof), Where I disagreed with you, Blocked on me, Found (risks
+  and drift not acted on). Write "None" under an empty heading.
 
 ## Code
 
@@ -73,7 +92,24 @@ at the real result, or proof.
 - No `any`, cast-only fixes, broad catches or unexplained retries.
 - No tests unless asked, or unless one is the smallest proof of a high-risk regression. Focused
   checks while iterating; whole-repo checks belong to CI.
-- Show visual work early: screenshots of every screen and state, not a description.
+- Show visual work early (`preview` skill): a gallery of screenshots of every screen and state, not
+  a description.
+
+## Pull requests
+
+- **Every PR is a draft by default.** A draft runs no CI, so it costs nothing.
+- **Size decides the path.** A small fix (one surface, no migration, nothing a user sees beyond the
+  fix) is one PR straight to main. Big work (a feature, several PRs) has one integration PR into
+  main; every other PR of that work is a draft into its branch.
+- **Only the integration PR is marked ready,** once, when everything in it is done, and it merges
+  only with green CI on its exact head.
+
+## Machines
+
+- Heavy work (builds, parallel agents, crawls) runs on <a remote machine, if you have one>; the
+  laptop runs the browser and signed-in sessions.
+- One dev server per feature, stopped when the review ends. Any command that may take more than 2
+  minutes runs in the background.
 
 ## Systems over goals
 
@@ -83,11 +119,16 @@ restate the goal louder: fix the part of the system that let it through (the rol
 the check, the brief). A better system is often a smaller one; remove what is stale, because an
 outdated note is followed as faithfully as a current one.
 
+Treat the codebase and this setup as a garden: when you solve something once, put the solution
+where the next agent will already be standing (a shared component, a skill, a check), so its
+default output is better than yours was.
+
 ## Fix the environment, not the output
 
 A correction from me is a defect in the environment. Fix it at the highest rung that works:
 architecture, then types, then a check or hook whose error names the fix, then a test, then a skill
-line. Memory holds only durable facts that change decisions.
+line. Memory holds only durable facts that change decisions. After a session with corrections, offer
+`/correct`.
 
 ## Hooks
 
@@ -110,7 +151,9 @@ Check running lanes on a timer (every <40> minutes); unblock, steer or stop what
 ## Operational safety
 
 - Preserve dirty worktrees and other agents' work.
-- Never hard-reset, clean untracked files, force-push or rewrite shared history.
+- Never hard-reset, clean untracked files, force-push, rewrite shared history or force-delete
+  branches.
+- Stop processes by exact PID, after identifying what they are.
 - Delete only to the trash, after looking. Copy configuration before overwriting it.
 - Never pipe downloads into a shell. Never weaken auth, TLS or sandboxing to get past an error.
 - Never expose secrets in output, prompts, docs or memory.

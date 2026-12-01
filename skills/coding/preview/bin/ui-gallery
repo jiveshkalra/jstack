@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""ui-gallery: turn a folder of screenshots into one gallery page.
+
+    ui-gallery <dir> [--title "Settings page"] [--out <file.html>] [--open]
+
+Scans <dir> (and its subfolders) for .png/.jpg/.webp, groups them, and writes a single
+self-contained HTML page next to them (default <dir>/index.html). Click any shot to see it full
+size; arrow keys move, Esc closes. Every shot gets a short id (A1, A2, B1 ...) so feedback can
+name it.
+
+Grouping: one section per subfolder; inside a folder, one section per file-name prefix before the
+first "__" (home__empty__390.png -> section "home"). Names read better when they follow
+<screen>__<state>__<width>.png, but any names work.
+"""
+import argparse
+import html
+import os
+import re
+import string
+import subprocess
+import sys
+from collections import OrderedDict
+from datetime import datetime
+
+EXT = (".png", ".jpg", ".jpeg", ".webp")
+SKIP = ("contact-", "contact_")  # contact sheets are the old way of doing this page
+
+
+def label(part: str) -> str:
+    return re.sub(r"[-_]+", " ", part).strip()
+
+
+def group_ids():
+    for a in string.ascii_uppercase:
+        yield a
+    for a in string.ascii_uppercase:
+        for b in string.ascii_uppercase:
+            yield a + b
+
+
+def collect(root: str):
+    groups: "OrderedDict[str, list]" = OrderedDict()
+    for cur, dirs, files in os.walk(root):
+        dirs.sort()
+        for f in sorted(files):
+            if not f.lower().endswith(EXT) or f.lower().startswith(SKIP):
+                continue
+            rel = os.path.relpath(os.path.join(cur, f), root)
+            folder = os.path.dirname(rel)
+            stem = os.path.splitext(f)[0]
+            parts = stem.split("__")
+            head = label(parts[0]) if len(parts) > 1 else ""
+            name = " / ".join(x for x in (folder, head) if x) or "Screens"
+            rest = parts[1:] if len(parts) > 1 else parts
+            phone = bool(re.search(r"(^|[^0-9])(3[2-9][0-9]|4[0-3][0-9])($|[^0-9])", stem)) or "phone" in stem.lower()
+            groups.setdefault(name, []).append((rel, " · ".join(label(x) for x in rest), phone))
+    return groups
+
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--fg:#1c1b19;--mute:#6b6862;--line:#dedbd4;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#151514;--fg:#ecebe7;--mute:#9a978f;--line:#2d2c2a;--card:#1e1e1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:28px 32px 8px}
+h1{margin:0;font-size:22px;font-weight:650}
+.sub{color:var(--mute);margin-top:4px}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;flex-wrap:wrap;padding:10px 32px;background:var(--bg);border-bottom:1px solid var(--line)}
+nav a{color:var(--fg);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+nav a:hover{border-color:var(--mute)}
+section{padding:24px 32px 8px}
+h2{margin:0 0 12px;font-size:16px;font-weight:650;text-transform:capitalize}
+h2 span{color:var(--mute);font-weight:400;margin-left:6px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+figure{margin:0;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;cursor:zoom-in}
+figure:hover,figure:focus-visible{border-color:var(--mute);outline:none}
+.shot{height:260px;overflow:hidden;background:#fff;display:flex;justify-content:center;align-items:flex-start}
+.shot img{width:100%;height:auto;display:block}
+.phone .shot img{width:42%}
+figcaption{display:flex;gap:8px;align-items:baseline;padding:8px 10px;border-top:1px solid var(--line)}
+.id{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 6px;border:1px solid var(--line);border-radius:4px}
+.cap{color:var(--mute);text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lb{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;background:rgba(0,0,0,.88)}
+#lb.on{display:flex}
+#bar{display:flex;gap:12px;align-items:center;padding:10px 16px;color:#fff}
+#bar .id{border-color:#666}
+#bar .name{flex:1;text-transform:capitalize;color:#ddd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar button{font:inherit;color:#fff;background:#2a2a2a;border:1px solid #555;border-radius:6px;padding:4px 10px;cursor:pointer}
+#bar button:hover{background:#3a3a3a}
+#stage{flex:1;overflow:auto;text-align:center;padding:0 16px 24px}
+#stage img{max-width:100%;height:auto;background:#fff;border-radius:4px;cursor:zoom-in}
+#stage.whole{overflow:hidden}#stage.whole img{width:auto!important;max-height:100%;cursor:zoom-in}
+#stage.big img{max-width:none;cursor:zoom-out}
+footer{padding:24px 32px 40px;color:var(--mute)}
+</style></head><body>
+<header><h1>__TITLE__</h1><div class="sub">__COUNT__ screenshots · __WHEN__ · click one to open it at its real size, arrow keys to move, Esc to close. Name a shot by its id (A1, B3) when you give feedback.</div></header>
+<nav>__NAV__</nav>
+__SECTIONS__
+<footer>Made by ui-gallery from __DIR__</footer>
+<div id="lb" role="dialog" aria-modal="true"><div id="bar"><span class="id" id="lid"></span><span class="name" id="lname"></span><button id="copy">Copy id</button><button id="size">Whole page</button><button id="prev">←</button><button id="next">→</button><button id="close">Close</button></div><div id="stage"><img id="limg" alt=""></div></div>
+<script>
+const figs=[...document.querySelectorAll('figure')],lb=document.getElementById('lb'),st=document.getElementById('stage');
+let i=0;
+function show(n){i=(n+figs.length)%figs.length;const f=figs[i];document.getElementById('limg').src=f.dataset.src;document.getElementById('lid').textContent=f.dataset.id;document.getElementById('lname').textContent=f.dataset.name;mode('real');st.scrollTop=0;lb.classList.add('on');document.body.style.overflow='hidden'}
+function hide(){lb.classList.remove('on');document.body.style.overflow=''}
+figs.forEach((f,n)=>{f.tabIndex=0;f.onclick=()=>show(n);f.onkeydown=e=>{if(e.key==='Enter')show(n)}});
+document.getElementById('close').onclick=hide;document.getElementById('prev').onclick=()=>show(i-1);document.getElementById('next').onclick=()=>show(i+1);
+// A screenshot opens at the size it has on a real screen (2x captures are halved), never stretched.
+// The button cycles: real size, whole page on one screen, zoomed in.
+const im=document.getElementById('limg'),sz=document.getElementById('size');let m='real';
+function real(){const w=im.naturalWidth,ph=figs[i].classList.contains('phone');return w/((w>=2000||(ph&&w>=700))?2:1)}
+function mode(x){m=x;st.classList.toggle('whole',m==='whole');st.classList.toggle('big',m==='big');im.style.width=m==='whole'?'':(real()*(m==='big'?2:1))+'px';sz.textContent=m==='real'?'Whole page':m==='whole'?'Zoom in':'Real size'}
+im.onload=()=>mode(m);
+sz.onclick=()=>mode(m==='real'?'whole':m==='whole'?'big':'real');im.onclick=()=>mode(m==='big'?'real':'big');
+document.getElementById('copy').onclick=e=>{navigator.clipboard.writeText(figs[i].dataset.id+' ('+figs[i].dataset.name+')');e.target.textContent='Copied';setTimeout(()=>e.target.textContent='Copy id',900)};
+st.onclick=e=>{if(e.target===st)hide()};
+addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')hide();if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)});
+</script></body></html>
+"""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dir")
+    ap.add_argument("--title")
+    ap.add_argument("--out")
+    ap.add_argument("--open", action="store_true", help="open the page in the default browser (macOS)")
+    a = ap.parse_args()
+    root = os.path.abspath(os.path.expanduser(a.dir))
+    if not os.path.isdir(root):
+        print(f"ui-gallery: {root} is not a folder. Pass the folder that holds the screenshots.", file=sys.stderr)
+        return 2
+    out = os.path.abspath(os.path.expanduser(a.out)) if a.out else os.path.join(root, "index.html")
+    groups = collect(root)
+    total = sum(len(v) for v in groups.values())
+    if not total:
+        print(f"ui-gallery: no .png/.jpg/.webp files under {root}. Capture the screenshots first.", file=sys.stderr)
+        return 2
+    base = os.path.dirname(out)
+    nav, sections = [], []
+    for gid, (name, shots) in zip(group_ids(), groups.items()):
+        nav.append(f'<a href="#g{gid}">{gid} · {html.escape(name)}</a>')
+        figs = []
+        for n, (rel, cap, phone) in enumerate(shots, 1):
+            src = html.escape(os.path.relpath(os.path.join(root, rel), base).replace(os.sep, "/"), quote=True)
+            sid = f"{gid}{n}"
+            full = html.escape(f"{name} · {cap}" if cap else name, quote=True)
+            figs.append(
+                f'<figure class="{"phone" if phone else ""}" data-src="{src}" data-id="{sid}" data-name="{full}">'
+                f'<div class="shot"><img loading="lazy" src="{src}" alt="{full}"></div>'
+                f'<figcaption><span class="id">{sid}</span><span class="cap">{html.escape(cap or name)}</span></figcaption></figure>'
+            )
+        sections.append(
+            f'<section id="g{gid}"><h2>{gid} · {html.escape(name)}<span>{len(shots)}</span></h2><div class="grid">{"".join(figs)}</div></section>'
+        )
+    title = a.title or label(os.path.basename(root)) or "Screens"
+    page = (
+        PAGE.replace("__TITLE__", html.escape(title))
+        .replace("__COUNT__", str(total))
+        .replace("__WHEN__", datetime.now().strftime("%d %b %Y, %H:%M"))
+        .replace("__NAV__", "".join(nav))
+        .replace("__SECTIONS__", "\n".join(sections))
+        .replace("__DIR__", html.escape(root))
+    )
+    with open(out, "w", encoding="utf-8") as fh:
+        fh.write(page)
+    print(out)
+    if a.open and sys.platform == "darwin":
+        subprocess.run(["open", out], check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

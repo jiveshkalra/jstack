@@ -39,3 +39,19 @@ link_into() { # <target-name> <target-dir> <only-existing: 0|1>
 link_into agents "$HOME/.agents/skills" 0
 link_into claude "$HOME/.claude/skills" 0
 link_into codex "$HOME/.codex/skills" 1
+
+# Scripts that skills call (for example preview's ui-gallery) live in <skill>/bin/ and are linked into
+# ~/.agents/bin, the path the skills use. A real file there is replaced only when it is identical.
+B="$HOME/.agents/bin"; mkdir -p "$B"
+for s in "$J"/skills/*/*/bin/*; do
+  [ -f "$s" ] || continue
+  n="$(basename "$s")"; t="$B/$n"
+  if [ -L "$t" ]; then
+    [ "$(readlink "$t")" = "$s" ] || { do_ ln -sfn "$s" "$t"; echo "relinked $t"; }
+  elif [ -e "$t" ]; then
+    if cmp -s "$t" "$s"; then do_ /usr/bin/trash "$t" && do_ ln -s "$s" "$t" && echo "replaced copy with link: $t"
+    else echo "SKIPPED (differs from jstack, merge by hand): $t"; fi
+  else
+    do_ ln -s "$s" "$t"; echo "linked $t"
+  fi
+done

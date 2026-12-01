@@ -26,6 +26,7 @@ and move to the next one when it appears.
 - **The thread I talk to** plans with me and delegates. For a planning or brainstorming session I
   switch it to the strong tier (`/model opus`); for everyday work it stays on the workhorse.
 - All work is one hop: my thread to an agent. No managers in between.
+- The model I talk to directly (for example Fable) is never launched as a subagent.
 
 | Role | Tier | Use for |
 | --- | --- | --- |
@@ -53,10 +54,24 @@ round, move one row down and carry the findings over.
 
 ## Launch
 
-1. The brief's first line names the role file; the brief gives the outcome, the files the lane owns
-   and the check that proves it, not the steps.
+1. The brief's first line is `Role: read and follow <role file>.` (hooks key on it). Then `Goal:`,
+   the files the lane owns, and `Done when:` with the check that proves it; not the steps.
 2. One agent per batch of related tasks (same files or surface). Each lane gets exclusive files and
    its own worktree. Only my thread starts agents.
 3. Check a lane with a short read of its latest activity, never a whole transcript. Open a few of a
    checker's screenshots before trusting it.
 4. A thread idle over an hour is cold: start a fresh one with a handoff note instead of continuing it.
+5. Switching a lane's model: stop it, cancel anything it has queued, confirm it stopped, then relaunch.
+
+## Which machine
+
+| Machine | Send it |
+| --- | --- |
+| Laptop | Browser checks, signed-in sessions, simulators, anything I click. Only with memory to spare |
+| <Remote machine, if you have one> | The default: builds, checks, crawls, research, parallel agents |
+
+## Scheduled tasks
+
+Scheduled runs use the workhorse tier unless I name a model. A scheduled task usually keeps the
+model of the thread that created it, so create it from a workhorse-tier thread, not from a planning
+session on the strong tier.

@@ -3,10 +3,21 @@
     "PreToolUse": [
       { "matcher": "Bash", "hooks": [
         { "type": "command", "command": "python3 ~/.claude/hooks/block-destructive.py" },
-        { "type": "command", "command": "python3 ~/.claude/hooks/no-secret-print.py" }
+        { "type": "command", "command": "python3 ~/.claude/hooks/no-secret-print.py" },
+        { "type": "command", "command": "python3 ~/.claude/hooks/protect-files.py" },
+        { "type": "command", "command": "python3 ~/.claude/hooks/merge-needs-green.py" }
       ] },
-      { "matcher": "Write|Edit|MultiEdit", "hooks": [
+      { "matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [
         { "type": "command", "command": "python3 ~/.claude/hooks/protect-files.py" }
+      ] },
+      { "matcher": "Agent|Task|mcp__t3-code__delegate.*", "hooks": [
+        { "type": "command", "command": "python3 ~/.claude/hooks/brief-check.py" }
+      ] },
+      { "matcher": "AskUserQuestion", "hooks": [
+        { "type": "command", "command": "python3 ~/.claude/hooks/lanes-dont-ask.py" }
+      ] },
+      { "matcher": "mcp__t3-code__t3_thread_send", "hooks": [
+        { "type": "command", "command": "python3 ~/.claude/hooks/cold-thread.py", "timeout": 15 }
       ] }
     ],
     "SubagentStop": [
