@@ -5,7 +5,11 @@
         { "type": "command", "command": "python3 ~/.claude/hooks/block-destructive.py" },
         { "type": "command", "command": "python3 ~/.claude/hooks/no-secret-print.py" },
         { "type": "command", "command": "python3 ~/.claude/hooks/protect-files.py" },
-        { "type": "command", "command": "python3 ~/.claude/hooks/merge-needs-green.py" }
+        { "type": "command", "command": "python3 ~/.claude/hooks/merge-needs-green.py" },
+        { "type": "command", "command": "python3 ~/.claude/hooks/drafts-only.py" }
+      ] },
+      { "matcher": "mcp__.*([Mm]ail|[Cc]alendar|[Dd]rive|[Gg]oogle|[Ww]orkspace|[Cc]hat).*", "hooks": [
+        { "type": "command", "command": "python3 ~/.claude/hooks/drafts-only.py" }
       ] },
       { "matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [
         { "type": "command", "command": "python3 ~/.claude/hooks/protect-files.py" }

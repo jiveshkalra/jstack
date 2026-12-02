@@ -53,7 +53,7 @@ steer it.
 **What:** Protection against sending into a cold prompt cache, for every agent the person uses.
 **Why:** After a break the provider's cache is gone and the next message re-sends the whole
 conversation at full price; on a long session that is dollars per message.
-**Apply:** SETUP.md step 7, for each agent in their setup.
+**Apply:** SETUP.md "Protect the prompt cache", for each agent in their setup.
 
 ## 2026-12-02-e · setup
 
@@ -63,3 +63,26 @@ what changed. Setup keeps a record in `~/.jstack/state.json`.
 **Apply:** If `~/.jstack/state.json` does not exist, the person set up before this: ask their role
 and agents, then `jstack-changes record` each hook and template they already have (matched by file
 name) so later updates can tell untouched from edited.
+
+## 2026-12-02-f · hooks
+
+**What:** New hook `drafts-only.py`: agents may read mail and write drafts, but sending, replying,
+forwarding, sharing files and inviting attendees stay with the person. It covers Claude's Google
+connectors, Google's own servers, community mail servers and the `gog` command line.
+**Why:** A sent email or a shared file can't be taken back, and it goes out under the person's name.
+**Apply:** For anyone with a mail, calendar or file connection: copy and record the hook, and merge
+its two entries from `hooks/settings-snippet.json` (the `Bash` list and the connector matcher).
+Prove it: `echo '{"tool_name":"mcp__gmail__send_message","tool_input":{}}' | python3
+~/.claude/hooks/drafts-only.py` prints a deny.
+
+## 2026-12-02-g · mcp
+
+**What:** A list of the connections each role's agent needs (`templates/connections.md`): Claude's
+Google connectors, Notion, Mobbin, Google Analytics, Search Console, gog, plus a team's own servers
+in `local.md`. Local servers now always run their newest release.
+**Why:** An agent without the right data guesses; an old server version is the usual reason a
+connection "isn't working".
+**Apply:** Offer the connections for their role that they don't have (SETUP.md "Connect their
+data"). Then check every server they already have against the table: fix a stale address, switch
+a pinned or globally installed local server to `uvx <pkg>@latest` / `npx -y <pkg>@latest`, update
+plugins, and list which need a fresh sign-in.

@@ -17,6 +17,7 @@ twice, that's a hook.
 | `lanes-dont-ask.py` | PreToolUse, AskUserQuestion | A delegated agent (brief opens with `Role: read and follow`) never opens a question card; it takes the reversible default or ends with the question for your thread |
 | `cold-thread.py` | PreToolUse, T3 Code thread send | T3 Code only. Blocks a follow-up to a thread idle about an hour (its cache is gone); resend with a fresh context and a handoff |
 | `report-shape.py` | SubagentStop | Sends a builder back once if its final report lacks Done, Where I disagreed, Blocked on me, Found, or (when it did work) an `Inspector:` line |
+| `drafts-only.py` | PreToolUse, Bash and mail, calendar, drive and chat connectors | The agent drafts, the person sends: blocks sending, replying, forwarding, sharing files and inviting attendees, through connectors or `gog`; drafts are allowed |
 | `notify-needs-you.sh` | Notification | A desktop notification when an agent is waiting on you |
 | `no-ai-credit.py` | PreToolUse, Bash | Optional, not in the snippet. Blocks co-author and "Generated with" lines naming Claude in commits and PRs, for when you want to be the only author |
 

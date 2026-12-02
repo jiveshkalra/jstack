@@ -1,0 +1,30 @@
+# Local additions (the Locus team)
+
+Read with SETUP.md and `templates/connections.md`. These are the team's own roles and servers.
+
+## Team roles
+
+When setting up someone on the Locus team, ask which team they are on, then offer:
+
+| Team | Connections |
+| --- | --- |
+| GBP and Ads | Locus Intelligence server; Claude's Gmail, Calendar, Drive connectors; Notion if they use it |
+| SEO | Google Analytics 4, Search Console, Claude's Google connectors. Visibility has no server yet: say so, don't invent one |
+| Marketing | Locus Desk server; Claude's Google connectors; Mobbin if they make designs |
+| Design | Mobbin; Notion if they use it |
+| Developers | Everything they ask for; gog if they want Google in the terminal |
+
+Google Analytics, Search Console and gog need a Google Cloud project and sign-in client. Members
+should not each create one: ask Jivesh for the team's shared setup instead.
+
+## Team servers
+
+Both sign in with the person's Locus account (OAuth); there is no API key.
+
+| Server | Claude Code | Codex |
+| --- | --- | --- |
+| Locus Intelligence (GBP and Ads) | `claude mcp add --transport http locus https://app.locus-intelligence.com/api/mcp`, then `/mcp` to sign in | `codex mcp add locus --url https://app.locus-intelligence.com/api/mcp`, then `codex mcp login locus` |
+| Locus Desk | `claude mcp add --transport http locus-desk https://desk.locus-intelligence.com/api/mcp`, then `/mcp` | `codex mcp add locus-desk --url https://desk.locus-intelligence.com/api/mcp`, then `codex mcp login locus-desk` |
+
+Both are hosted, so they update themselves; `jstack-update` only checks the address is still this
+one. Sources: `apps/locus-web/mcp-public/SETUP.md` and the Desk docs page "AI connections".

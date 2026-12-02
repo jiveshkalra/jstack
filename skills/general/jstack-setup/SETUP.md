@@ -249,10 +249,25 @@ can change them), merge `settings-snippet.json` into the `hooks` key of `~/.clau
 without removing hooks already there, record each copied hook
 (`jstack-changes record ~/.claude/hooks/block-destructive.py hooks/block-destructive.py`), and prove
 one works (`rm -rf /tmp/jstack-test` should be
-blocked). For growth and marketing people, offer a hook that blocks their send or publish tools
-until they approve; that README ends with ideas by role.
+blocked). `drafts-only.py` is in the set: agents draft mail, the person sends (it matters once
+step 7 connects mail, calendar or files). For growth and marketing people, also offer a hook that
+blocks their publish tools until they approve; that README ends with ideas by role.
 
-## 7. Protect the prompt cache, for every agent
+## 7. Connect their data
+
+An agent is only as useful as the data it can read. Offer the connections for their role from
+`templates/connections.md` (and the team's own in this skill's `local.md`, when present), easiest
+first: one card listing the ones that fit, defaults ticked. Then for each one they pick:
+1. Add it to every agent from step 1, with the exact command in the table.
+2. Have them sign in (`/mcp` in Claude Code, `codex mcp login <name>`) and prove it with one read:
+   list one page, one recent email subject, one report row.
+3. Record it: `jstack-changes set connections notion,gmail,...`.
+
+Anything marked **needs a Cloud project** is not for a first setup unless they are a developer or a
+team admin set it up for them. Any mail, calendar or file connection gets the `drafts-only.py` hook
+(step 6): agents draft, the person sends.
+
+## 8. Protect the prompt cache, for every agent
 
 Providers keep a conversation's prompt cache for a while after the last message (Anthropic: 5
 minutes, or 1 hour for Claude Code's main conversation; OpenAI: about 30 minutes; Gemini: best
@@ -278,7 +293,7 @@ use the 1 hour cache).
 Prove each one: `echo '{"session_id":"t","prompt":"hi"}' | ~/.jstack/bin/cache-guard codex submit`
 prints nothing (a new session is never stopped).
 
-## 8. Prove it and hand over
+## 9. Prove it and hand over
 
 1. List what is installed (`npx skills list -g`, or `ls -l` on each skill folder) and show it.
 2. Run the update command once and show the output.

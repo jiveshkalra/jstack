@@ -32,7 +32,8 @@ Each entry says what changed, why, and how to apply it. Back up every file befor
 
 - **skills:** already done in step 1. Link any new script from a skill's `bin/` into
   `~/.jstack/bin`. Offer a new skill that fits their role; never install unasked.
-- **cache:** `cache-guard` is linked, so the script is already current. Re-run SETUP.md step 7 for
+- **cache:** `cache-guard` is linked, so the script is already current. Re-run SETUP.md's "Protect
+  the prompt cache" step for
   each of their agents: add the hook entries that are missing, change none that exist, and prove
   each guard as that step says.
 - **hooks, agent-profiles:**
@@ -48,9 +49,11 @@ Each entry says what changed, why, and how to apply it. Back up every file befor
   wrote, in which case show both and default to theirs. Write their answer into their file (for
   Claude Code and Codex alike if they keep both), then record the file again.
 - **charter:** never edit it. Show the suggestion; they change it themselves if they want.
-- **mcp:** the entry names the server and why. Ask before adding; add it with each agent's own
-  command (`claude mcp add ...`, `codex mcp add ...`, or the agent's config file), then list the
-  agent's servers to prove it is there.
+- **mcp:** follow the entry, using `templates/connections.md` (and `local.md` for team servers)
+  as the source of truth. Ask before adding a new connection. For ones they have, fix without
+  asking what is plainly stale (an old address, a pinned version, an outdated plugin) and say what
+  you fixed. List each agent's servers afterwards (`claude mcp list`, `codex mcp list`) as proof,
+  and name any that need a fresh sign-in.
 
 A skipped change is fine: note it in your summary. When every entry is handled, run
 `jstack-changes applied <newest entry id>`.

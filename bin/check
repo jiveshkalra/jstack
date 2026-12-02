@@ -8,7 +8,7 @@ shared="$(grep -vE '^(#|$)' "$J/share.txt")"
 err() { echo "FAIL $1"; echo "     fix: $2"; fail=1; }
 
 # Personal or setup-specific text that must not appear in a shared skill (local.md is exempt).
-PERSONAL='Jivesh|Locus|locus-|Reach|Ozone|DAU|devbox|Notion|~/\.agents|~/\.claude/(models|agents)|/Users/|delegate_task|gpt-6|\b(he|him|his)\b'
+PERSONAL='Jivesh|Locus|locus-|Reach|Ozone|DAU|devbox|Notion (project|page|database)|~/\.agents|~/\.claude/(models|agents)|/Users/|delegate_task|gpt-6|\b(he|him|his)\b'
 
 names=()
 for d in "$J"/skills/*/*/; do
