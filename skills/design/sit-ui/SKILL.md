@@ -1,6 +1,6 @@
 ---
 name: sit-ui
-description: 'Use when the user says "sit ui" or "sit with me on this screen", or before UI work whose requirement is unclear. Settle the requirement, then bring back one finished design.'
+description: 'Use when the user says "sit ui" or "sit with me on this screen", brings a view and its data shape to make look great and work, or before UI work whose requirement is unclear.'
 argument-hint: "the screen, part or flow (for example: the home page, the Competitors table)"
 ---
 
@@ -8,6 +8,35 @@ If a `local.md` sits next to this file, read it and follow it: it holds this set
 
 Most weak UI comes from a weak understanding of what was wanted, not from weak design. So this
 session spends its effort on the requirement, then trusts the agent with the design.
+
+Two ways in. When the user arrives with the view already in mind and the shape of its data ("a
+table of locations, each with these fields, grouped like this"), run **Shape-first** below.
+Otherwise start at section 1.
+
+## Shape-first
+
+The user owns the view and the data shape; you make it look great and work, in rounds of
+minutes.
+
+1. **Take the brief as given.** Write the shape as types (TypeScript), then a fixture file built
+   from them: the realistic case plus the worst cases (very long names, empty lists, one item, a
+   large list, missing optional fields). Say back the view in three lines and show the types. Ask
+   with a card only what is still open; never re-ask what the user said.
+2. **Build one page that looks finished and works.** One self-contained HTML file: the fixture as
+   JSON in a `<script>` block, the product's tokens copied in as CSS variables (from its global
+   stylesheet), real interactions (sort, filter, expand, select, the main action). A small state
+   bar at the top switches fixtures and states (realistic, empty, loading, error, worst case) and
+   width (desktop, phone). Not grey boxes: this is the design, on fake data.
+3. **Run it live.** `ui-live <page.html>` (in this skill's `bin/`) serves the page, opens it in the
+   user's browser, and reloads it on every save. Run it in the background and keep its PID.
+4. **Rounds.** Change only what the user named, save, and say back in one line what changed. Before
+   each change copy the page to `v<n>.html` beside it, so any version can be opened again. One idea
+   of your own per round at most, behind its own toggle in the state bar, never mixed in. Vague
+   reactions go through section 3's questions.
+5. **Lock.** When the user says yes: screenshot every state at desktop and phone into one folder
+   and make a gallery of it; stop `ui-live` (its PID). The types, fixture and locked page are now
+   the spec: build the real screen on the product's components to match it, with the types as the
+   data contract. The HTML page is thrown away once the real screen ships.
 
 ## 1. Understand
 
