@@ -32,7 +32,10 @@ Each entry says what changed, why, and how to apply it. Back up every file befor
 
 - **skills:** already done in step 1. Link any new script from a skill's `bin/` into
   `~/.jstack/bin`. Offer a new skill that fits their role; never install unasked.
-- **hooks, agent-profiles, cache:**
+- **cache:** `cache-guard` is linked, so the script is already current. Re-run SETUP.md step 7 for
+  each of their agents: add the hook entries that are missing, change none that exist, and prove
+  each guard as that step says.
+- **hooks, agent-profiles:**
   - `untouched` file: replace it with the new template, then `jstack-changes record` it again.
   - `edited` file: apply only jstack's own change (the printed diff) to their version, show them
     the result, and record it again once they agree.
