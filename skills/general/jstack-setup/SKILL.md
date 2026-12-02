@@ -40,7 +40,7 @@ starter hooks, protects the prompt cache on each agent, and records all of it in
 The pieces, briefly:
 - `AGENTS.md`: the working agreement (authority, when to act alone, proof, how to talk to you).
 - `models.md`: which model does which job.
-- The charter: what you are building and the principles that settle close calls; only you edit it.
+- The charter: what you are building and the principles that settle close calls.
 - `agents/*.md`: agent profiles (scout, planner, implementer, ui-builder, reviewer, red-team,
   ui-checker), each with its tools and default model.
 - `hooks/`: starter hooks that block the common accidents, and how to write your own. When you

@@ -1,11 +1,11 @@
 <!--
-Template of a charter: what you are building and what decides close calls. Only you edit it;
-agents read it, weigh every decision against it, and propose changes in chat. Keep it to one page.
+Template of a charter: what you are building and what decides close calls. Agents read it and
+weigh every decision against it. Keep it to one page.
 -->
 
 # Charter
 
-Only I edit this file. Agents read it, weigh every decision against it, and propose changes in chat.
+Agents read this file and weigh every decision against it.
 
 ## What we are building
 

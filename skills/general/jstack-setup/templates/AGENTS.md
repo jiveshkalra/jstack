@@ -138,7 +138,7 @@ runs every time. So:
 - **The second time I correct the same thing, propose a hook** that blocks it (or adds the missing
   context) with a message that names the fix. Show me the hook and a test of it before turning it on.
 - **Anything irreversible in my work gets a hook,** not just a rule here: deleting, force-pushing,
-  sending, publishing, spending, editing what only I edit.
+  sending, publishing, spending, writing secrets.
 - Hooks live in `~/.claude/hooks/` and are registered in `~/.claude/settings.json`. They read JSON on
   stdin, print a decision, and allow the call if they crash. Test one by piping sample JSON into it.
 - Keep each hook small and single-purpose; delete one that no longer earns its place.

@@ -49,7 +49,7 @@ pick a skill for a situation, and carries templates to copy and make your own:
 | --- | --- | --- |
 | [`AGENTS.md`](skills/general/jstack-setup/templates/AGENTS.md) | `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` | The working agreement: who decides what, when to act alone, proof, how to talk to you |
 | [`models.md`](skills/general/jstack-setup/templates/models.md) | next to it | Which model does which job |
-| [`charter.md`](skills/general/jstack-setup/templates/charter.md) | next to it | What you are building and the principles that settle close calls. Only you edit it |
+| [`charter.md`](skills/general/jstack-setup/templates/charter.md) | next to it | What you are building and the principles that settle close calls |
 | [`agents/*.md`](skills/general/jstack-setup/templates/agents/) | `~/.claude/agents/` | The agent profiles below |
 | [`hooks/`](skills/general/jstack-setup/templates/hooks/) | `~/.claude/hooks/` | Starter hooks that block the common accidents |
 
@@ -314,7 +314,7 @@ steps and a short guide to writing your own):
 | --- | --- |
 | `block-destructive.py` | Blocks `rm -rf` (any form, incl. `find -delete` and `xargs rm`), force-push, `git reset --hard`, `git clean`, dropping tables, `curl … \| sh`, naming the safe way for each |
 | `no-secret-print.py` | Blocks reading `.env` and key files or echoing tokens into the transcript |
-| `protect-files.py` | Files only you edit (your charter, `.env`, keys), through the edit tools or the shell |
+| `protect-files.py` | Files agents never write (`.env`, keys, git internals), through the edit tools or the shell |
 | `merge-needs-green.py` | Blocks merging a PR while a check is failing, pending or never started |
 | `brief-check.py` | A build brief needs a goal and a "done when"; the expensive models only for planning and design |
 | `lanes-dont-ask.py` | A delegated agent never opens a question card; questions come back through your thread |

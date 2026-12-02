@@ -11,7 +11,7 @@ twice, that's a hook.
 | --- | --- | --- |
 | `block-destructive.py` | PreToolUse, Bash | Blocks deleting for good: `rm -rf` (also `/bin/rm`, `sudo`, inside `bash -c`), `rm *`, `find -delete`, `xargs rm`; plus force-push, `git reset --hard`, `git clean`, `branch -D`, dropping tables, `curl … \| sh`. Each block names the safe way |
 | `no-secret-print.py` | PreToolUse, Bash | Blocks reading `.env` and key files, `printenv`, `echo $SOME_TOKEN`. `grep -c '^NAME=' .env` still works |
-| `protect-files.py` | PreToolUse, Write/Edit and Bash | Files only you edit: your charter, `.env`, keys. Also blocks shell writes to them (`>`, `tee`, `sed -i`, `cp` onto, `mv`, `rm`). Edit the list at the top |
+| `protect-files.py` | PreToolUse, Write/Edit and Bash | Files agents never write: `.env`, keys, git internals. Also blocks shell writes to them (`>`, `tee`, `sed -i`, `cp` onto, `mv`, `rm`). Edit the list at the top |
 | `merge-needs-green.py` | PreToolUse, Bash | Blocks `gh pr merge` while a check is failing or pending, and always blocks `--admin`. Set `REQUIRED_CHECKS` so a CI run that never started blocks too |
 | `brief-check.py` | PreToolUse, agent launches | A build brief needs `Goal:` and `Done when:` lines; the strong tier (Opus, Sol) only for planning and design roles; a T3 Code brief must name its model and open with `Role: read and follow` |
 | `lanes-dont-ask.py` | PreToolUse, AskUserQuestion | A delegated agent (brief opens with `Role: read and follow`) never opens a question card; it takes the reversible default or ends with the question for your thread |
@@ -54,4 +54,4 @@ https://code.claude.com/docs/en/hooks
   listing edits) unless the prompt contained your approval word; block a draft that contains a
   placeholder like `[NUMBER]` or `TODO`; add the brand voice file to every session at start.
 - **Everyone:** a SessionStart hook that prints today's date and your current priorities; a
-  notification when the agent needs you; a block on the agent editing your charter.
+  notification when the agent needs you.

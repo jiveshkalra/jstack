@@ -48,7 +48,7 @@ Each entry says what changed, why, and how to apply it. Back up every file befor
   take it in their own words, or skip. Take is the default unless it contradicts a line they
   wrote, in which case show both and default to theirs. Write their answer into their file (for
   Claude Code and Codex alike if they keep both), then record the file again.
-- **charter:** never edit it. Show the suggestion; they change it themselves if they want.
+- **charter:** handle it like the agreement: explain each change and ask with a card before writing it.
 - **mcp:** follow the entry, using `templates/connections.md` (and `local.md` for team servers)
   as the source of truth. Ask before adding a new connection. For ones they have, fix without
   asking what is plainly stale (an old address, a pinned version, an outdated plugin) and say what

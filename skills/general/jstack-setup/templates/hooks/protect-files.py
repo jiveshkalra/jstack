@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""PreToolUse (Write|Edit|MultiEdit and Bash): files only a human edits.
+"""PreToolUse (Write|Edit|MultiEdit and Bash): files an agent must never write.
 
-Edit PROTECTED for your setup. Your charter is the classic one: agents read it and propose changes
-in chat, never edit it. Shell commands count too when they write to a protected file: a redirect
+Edit PROTECTED for your setup: secrets, keys and git internals by default. Shell commands count too
+when they write to a protected file: a redirect
 (`>`, `>>`), `tee`, `sed -i`, or `mv`, `cp`, `rm`, `trash`, `truncate`, `chmod` naming it. Reading
 (`cat`, `grep`, copying it elsewhere) stays allowed. An accident guard, not a sandbox.
 """
@@ -14,7 +14,6 @@ import shlex
 import sys
 
 PROTECTED = [
-    "~/.claude/charter.md",
     "*/.env", "*/.env.*",
     "*.pem", "*/id_rsa*", "*/id_ed25519*",
     "*/.git/*",
@@ -35,7 +34,7 @@ def deny(path):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                              "permissionDecision": "deny",
                                              "permissionDecisionReason":
-                                                 f"{path} is protected: only the user edits it. Propose the change in chat instead."}}))
+                                                 f"{path} is protected: agents never write it. Say what should change and let the user do it."}}))
     sys.exit(0)
 
 

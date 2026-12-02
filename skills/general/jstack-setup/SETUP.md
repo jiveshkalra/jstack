@@ -120,7 +120,7 @@ fill them in with the person. Updates to jstack never touch them.
 | --- | --- | --- |
 | `AGENTS.md` | `~/.claude/CLAUDE.md` for Claude Code, `~/.codex/AGENTS.md` for Codex (same text in both) | The person, with agents proposing changes |
 | `models.md` | next to it | The person |
-| `charter.md` | next to it | Only the person |
+| `charter.md` | next to it | The person, with agents proposing changes |
 
 If they already have a `CLAUDE.md` or `AGENTS.md`, merge: keep every line of theirs, add what is
 missing, and show them the diff before saving.

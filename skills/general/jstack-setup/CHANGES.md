@@ -86,3 +86,14 @@ connection "isn't working".
 data"). Then check every server they already have against the table: fix a stale address, switch
 a pinned or globally installed local server to `uvx <pkg>@latest` / `npx -y <pkg>@latest`, update
 plugins, and list which need a fresh sign-in.
+
+## 2026-12-03-a · charter, hooks, agents-md
+
+**What:** The charter is no longer off-limits to agents. The "only you edit it" lines are gone from
+the charter and agreement templates, and `protect-files.py` no longer lists the charter (it still
+guards `.env`, keys and git internals).
+**Why:** The person decides what goes in the charter; a hard block only made agents send edits back
+as chat for them to paste.
+**Apply:** Remove the "only I edit this file" line from their charter if they kept it (ask with a
+card). In `~/.claude/hooks/protect-files.py`: if untouched, replace it; if edited, remove only the
+charter entry from `PROTECTED`. If they wrote their own charter guard hook, ask before removing it.
