@@ -9,13 +9,13 @@ When setting up someone on the Locus team, ask which team they are on, then offe
 | Team | Connections |
 | --- | --- |
 | GBP and Ads | Locus Intelligence server; Claude's Gmail, Calendar, Drive connectors; Notion if they use it |
-| SEO | Claude's Google connectors for now (decided 2026-12-02). Google Analytics 4 and Search Console wait for a team Cloud project. Visibility has no server yet: say so, don't invent one |
+| SEO | Claude's Google connectors for now (decided 2026-12-02). Search Console and Google Analytics data will come through the Locus servers later, not a Google Cloud project. Visibility has no server yet: say so, don't invent one |
 | Marketing | Locus Desk server; Claude's Google connectors; Mobbin if they make designs |
 | Design | Mobbin; Notion if they use it |
 | Developers | Everything they ask for; gog if they want Google in the terminal |
 
 Google Analytics, Search Console and gog need a Google Cloud project and sign-in client. Members
-do not create their own; there is no team project yet, so offer these only to developers.
+do not create their own; offer these only to developers. The team gets that data from the Locus servers.
 
 ## Team servers
 
