@@ -38,5 +38,17 @@ while IFS= read -r n; do
 $(echo "$hits" | sed "s|$J/||; s|^|       |")" "move these lines to $d/local.md, or remove '$n' from share.txt"
 done < "$J/share.txt"
 
+# Setup templates are copied onto people's machines, so a change reaches them only through an entry
+# in CHANGES.md (read by jstack-update). The newest entry must be no older than the newest template change.
+S="$J/skills/general/jstack-setup"
+newest_entry="$(grep -oE '^## [0-9]{4}-[0-9]{2}-[0-9]{2}' "$S/CHANGES.md" | cut -c4- | sort | tail -1)"
+if [ -n "$(git -C "$J" status --porcelain -- "$S/templates")" ]; then tpl_changed="$(date +%F)"
+else tpl_changed="$(git -C "$J" log -1 --format=%cs -- "$S/templates")"; fi
+[[ -z "$tpl_changed" || "$newest_entry" > "$tpl_changed" || "$newest_entry" == "$tpl_changed" ]] \
+  || err "setup templates changed on $tpl_changed but CHANGES.md's newest entry is ${newest_entry:-none}" \
+         "add a '## $tpl_changed-<letter> · <kinds>' entry to $S/CHANGES.md saying what changed and how to apply it"
+dup_ids="$(grep -oE '^## [0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z]' "$S/CHANGES.md" | sort | uniq -d)"
+[ -z "$dup_ids" ] || err "CHANGES.md repeats an entry id: $dup_ids" "give each entry its own letter"
+
 [ $fail -eq 0 ] && echo "ok: ${#names[@]} skills, $(grep -cvE '^(#|$)' "$J/share.txt") shared"
 exit $fail

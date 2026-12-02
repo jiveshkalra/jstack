@@ -30,23 +30,23 @@ If the need is unclear, ask one question card with these options, then answer on
 
 ## Get set up
 
-For a full install that keeps itself updated and fits their job (developer, design, growth),
-follow `INSTALL.md` at the root of the jstack repo. The short version:
+When they want to be set up, or to re-check their setup, follow [SETUP.md](SETUP.md) step by step.
+It is safe to run again: each step checks what is there and adds only what is missing. It installs
+the skills for every agent they use, writes their own `AGENTS.md`, `models.md` and charter, adds the
+starter hooks, protects the prompt cache on each agent, and records all of it in
+`~/.jstack/state.json`. When jstack changes later, they say **"jstack update"** (the
+`jstack-update` skill), which applies only what is new.
 
-1. Install skills: `npx skills add jiveshkalra/jstack` (pick the ones you want), or
-   `npx skills add jiveshkalra/jstack --skill sit` for one.
-2. Copy the templates in this skill's `templates/` folder and make them yours:
-   - `AGENTS.md`: the working agreement (authority, when to act alone, proof, how to talk to you).
-     Put it at `~/.claude/CLAUDE.md` for Claude Code and `~/.codex/AGENTS.md` for Codex.
-   - `models.md`: which model does which job. Next to `AGENTS.md`.
-   - `charter.md`: what you are building and the principles that settle close calls. Next to
-     `AGENTS.md`; only you edit it.
-   - `agents/*.md`: agent profiles (scout, planner, implementer, ui-builder, reviewer, red-team,
-     ui-checker), each with its tools and default model: Sonnet high for most, Haiku for the
-     scout, Opus only for the planner. Copy into `.claude/agents/` in your home folder.
-   - `hooks/`: starter hooks that block the common accidents, and how to write your own. Hooks
-     are the best way to customise the setup: when you correct an agent twice, ask it for one.
-3. Try one: `/restate` on your next task, or "sit with me on <the feature>".
+The pieces, briefly:
+- `AGENTS.md`: the working agreement (authority, when to act alone, proof, how to talk to you).
+- `models.md`: which model does which job.
+- The charter: what you are building and the principles that settle close calls; only you edit it.
+- `agents/*.md`: agent profiles (scout, planner, implementer, ui-builder, reviewer, red-team,
+  ui-checker), each with its tools and default model.
+- `hooks/`: starter hooks that block the common accidents, and how to write your own. When you
+  correct an agent twice, ask it for one.
+
+Then try one: `/restate` on your next task, or "sit with me on <the feature>".
 
 Why the three files: `AGENTS.md` says *how* agents work with you, `charter.md` says *what for*, and
 `models.md` says *who* does each job. Split this way, a new model means editing one table, and a new

@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""jstack-changes: what jstack changed since this machine's last setup or update.
+
+    jstack-changes status                 new CHANGES.md entries, and each copied file's state
+    jstack-changes record <live> <tpl>    remember that <live> was copied from template <tpl>
+    jstack-changes applied <entry-id>     mark every entry up to <entry-id> as handled
+    jstack-changes set <key> <value>      save a setup answer (role, agents, install, ...)
+    jstack-changes hash <file>            the hash used for files
+
+<tpl> is a path inside jstack-setup/templates (for example hooks/block-destructive.py).
+The record lives in ~/.jstack/state.json. A copied file is "untouched" when it still matches the
+template it was copied from: an update may replace it (after a backup). "edited" means the person
+changed it: apply only jstack's own change (the diff from ~/.jstack/base/<tpl>, the template as it
+was when copied, to the new template) to their file, talking it through; never overwrite.
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+from datetime import date
+
+SKILL = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+TEMPLATES = os.path.join(SKILL, "templates")
+CHANGES = os.path.join(SKILL, "CHANGES.md")
+STATE = os.path.expanduser("~/.jstack/state.json")
+BASE = os.path.expanduser("~/.jstack/base")  # the template as it was when last copied, for 3-way merges
+ENTRY = re.compile(r"^## (\d{4}-\d{2}-\d{2}-[a-z]) · (.+)$")
+
+
+def sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:16]
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"applied": "", "files": {}}
+
+
+def save(st):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    with open(STATE, "w") as f:
+        json.dump(st, f, indent=1, sort_keys=True)
+
+
+def entries():
+    out, cur = [], None
+    for line in open(CHANGES):
+        m = ENTRY.match(line.rstrip("\n"))
+        if m:
+            cur = {"id": m.group(1), "kinds": m.group(2), "body": []}
+            out.append(cur)
+        elif cur is not None:
+            cur["body"].append(line.rstrip("\n"))
+    return sorted(out, key=lambda e: e["id"])
+
+
+def status():
+    st = load()
+    print(f"jstack: {SKILL}")
+    print(f"state:  {STATE} (last applied: {st.get('applied') or 'never'})")
+    for k in ("role", "agents", "install"):
+        if st.get(k):
+            print(f"  {k}: {st[k]}")
+    new = [e for e in entries() if e["id"] > st.get("applied", "")]
+    print(f"\n{len(new)} new change(s):" if new else "\nNo new changes.")
+    for e in new:
+        print(f"\n## {e['id']} · {e['kinds']}")
+        print("\n".join(e["body"]).strip())
+    if st.get("files"):
+        print("\nCopied files:")
+    for live, rec in sorted(st.get("files", {}).items()):
+        tpl = os.path.join(TEMPLATES, rec["template"])
+        path = os.path.expanduser(live)
+        if not os.path.exists(path):
+            state = "missing"
+        elif sha(path) == rec["hash"]:
+            state = "untouched"
+        else:
+            state = "edited"
+        changed = os.path.exists(tpl) and sha(tpl) != rec["hash"]
+        gone = not os.path.exists(tpl)
+        note = "template removed" if gone else ("template changed" if changed else "template same")
+        print(f"  {state:9} {note:16} {live}  <- {rec['template']}")
+        if changed:
+            print(f"            what jstack changed: diff -u {os.path.join(BASE, rec['template'])} {tpl}")
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
+    st = load()
+    if cmd == "status":
+        status()
+    elif cmd == "record":
+        live, tpl = sys.argv[2], sys.argv[3]
+        base = os.path.join(BASE, tpl)
+        os.makedirs(os.path.dirname(base), exist_ok=True)
+        shutil.copyfile(os.path.join(TEMPLATES, tpl), base)
+        st.setdefault("files", {})[live] = {"template": tpl, "hash": sha(os.path.join(TEMPLATES, tpl)),
+                                            "on": date.today().isoformat()}
+        save(st)
+    elif cmd == "applied":
+        st["applied"] = sys.argv[2]
+        st["updated_on"] = date.today().isoformat()
+        save(st)
+    elif cmd == "set":
+        st[sys.argv[2]] = sys.argv[3]
+        save(st)
+    elif cmd == "hash":
+        print(sha(sys.argv[2]))
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,65 @@
+# What changed in jstack
+
+`jstack-update` reads this file. Each entry is one change a person's machine may need, newest last.
+Skills update by themselves; everything else here (hooks, the agreement file, routing, servers,
+the cache guard) is copied or merged into the person's own files, so it needs an entry.
+
+Entry format, kept exact because `bin/jstack-changes` parses the heading:
+
+    ## <yyyy-mm-dd>-<letter> · <kinds>
+    **What:** the change in plain words.
+    **Why:** the reason, so a person can decide whether it fits them.
+    **Apply:** what the updating agent does, per agent and role.
+
+Kinds: `skills`, `hooks`, `agents-md`, `models-md`, `charter`, `agent-profiles`, `mcp`, `cache`,
+`setup`. A maintainer who changes anything in `templates/` adds an entry in the same commit;
+`bin/check` fails otherwise.
+
+## 2026-12-02-a · hooks
+
+**What:** Five new starter hooks and two stricter ones. New: `merge-needs-green.py` (no merge
+while checks fail, never `--admin`), `brief-check.py` (build briefs need `Goal:` and `Done when:`),
+`lanes-dont-ask.py` (delegated agents never open a question card), `cold-thread.py` (T3 Code only),
+`no-ai-credit.py` (optional). Stricter: `protect-files.py` now also blocks shell writes, and
+`report-shape.py` asks for "Where I disagreed" and an `Inspector:` line.
+**Why:** Each one turns a rule that agents kept forgetting into a check.
+**Apply:** Claude Code only. Copy new hooks the person does not have; replace untouched ones; for
+edited ones apply only jstack's diff. Merge the new matchers from `hooks/settings-snippet.json`
+into `~/.claude/settings.json` (back it up; keep their own hooks). Offer `no-ai-credit.py` and
+`cold-thread.py` instead of adding them. Prove one: `rm -rf /tmp/jstack-test` is blocked.
+
+## 2026-12-02-b · agents-md, models-md
+
+**What:** The agreement gained: the intent line with `Risk:` and `Check:`; delegated agents never
+ask the person; six numbers that show whether the team works; "context is not content"; the long
+report shape; pull request and machine rules; the "garden" paragraph; offering `/correct`.
+Routing gained: the exact first line of a brief, switching a lane's model, which machine and which
+model for scheduled tasks.
+**Why:** These came from real mistakes on a team that runs many agents a day.
+**Apply:** Talk it through, one section at a time. Skip sections that don't fit their role (pull
+requests and machines are for developers).
+
+## 2026-12-02-c · skills
+
+**What:** `sit-ui` has a shape-first mode: the person brings the view and the data shape, the agent
+builds a finished, working page on typed sample data that reloads live (`ui-live`) while they
+steer it.
+**Why:** Faster rounds when the person already knows what they want.
+**Apply:** Nothing; skills update by themselves. For a git-clone install, link
+`skills/design/sit-ui/bin/ui-live` into the person's script folder if they use `sit-ui`.
+
+## 2026-12-02-d · cache
+
+**What:** Protection against sending into a cold prompt cache, for every agent the person uses.
+**Why:** After a break the provider's cache is gone and the next message re-sends the whole
+conversation at full price; on a long session that is dollars per message.
+**Apply:** SETUP.md step 7, for each agent in their setup.
+
+## 2026-12-02-e · setup
+
+**What:** Setup is now a skill that can be run again (`jstack-setup`), with `jstack-update` to apply
+what changed. Setup keeps a record in `~/.jstack/state.json`.
+**Why:** So every later change reaches the person without re-installing.
+**Apply:** If `~/.jstack/state.json` does not exist, the person set up before this: ask their role
+and agents, then `jstack-changes record` each hook and template they already have (matched by file
+name) so later updates can tell untouched from edited.

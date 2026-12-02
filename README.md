@@ -23,15 +23,24 @@ Copy the ideas, not my exact picks. Your models, repos and risks differ.
 
 ## Start in five minutes
 
-**Easiest:** tell your agent *"set me up with jstack, follow
-https://github.com/jiveshkalra/jstack/blob/main/INSTALL.md"*. It asks what your work is (developer,
-design, growth/SEO/marketing), installs the right skills so they update themselves, and writes your
-`AGENTS.md` and `models.md` for that job. By hand:
+**Easiest:** install the two setup skills, then say **"jstack setup"** to your agent:
 
 ```sh
-npx skills add jiveshkalra/jstack                 # pick the skills you want
-npx skills add jiveshkalra/jstack --skill sit     # or just one
+npx -y skills add jiveshkalra/jstack -g -y -s jstack-setup -s jstack-update
 ```
+
+It asks what your work is (developer, design, growth/SEO/marketing) and which agents you use,
+installs the right skills so they update themselves, writes your `AGENTS.md` and `models.md` for
+that job, adds the starter hooks, and protects the prompt cache on every agent you use. Run it again
+any time to re-check.
+
+**Staying current:** skills update by themselves. Hooks, the agreement and routing are your own
+copies, so when jstack changes them, say **"jstack update"**: it reads
+[CHANGES.md](skills/general/jstack-setup/CHANGES.md), replaces files you never edited, and talks you
+through the rest, one question card at a time. Your own wording stays.
+
+By hand: `npx skills add jiveshkalra/jstack` (pick the skills you want) or
+`npx skills add jiveshkalra/jstack --skill sit` for one.
 
 Then ask your agent **"jstack setup"**. The `jstack-setup` skill explains the philosophy, helps you
 pick a skill for a situation, and carries templates to copy and make your own:
@@ -192,6 +201,13 @@ claude plugin install cache-tax@claude-code-mods
 
 Mods need function hooks, which are early access: add
 `"env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" }` to `~/.claude/settings.json`.
+
+**Other agents.** `jstack setup` installs [`cache-guard`](skills/general/jstack-setup/bin/cache-guard)
+on Codex, Factory Droid, Gemini CLI and Cursor: the same stop-once on a cold, big session, through
+each agent's own prompt-submit hook, with the cache lifetime taken from the model's provider
+(OpenAI about 30 minutes, Anthropic 5 minutes outside Claude Code, Gemini best effort; override in
+`~/.jstack/cache-guard.json`). Copilot CLI, OpenCode and Amp can't stop a message from a hook yet,
+so they get no guard.
 
 A related habit: a thread idle for more than an hour is cold, so instead of sending it a follow-up
 (which pays the full re-write), I start a fresh thread with a short handoff note. A hook blocks

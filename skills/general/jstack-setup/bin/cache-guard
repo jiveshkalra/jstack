@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""cache-guard: stop one send into a cold prompt cache, for agents other than Claude Code.
+
+    cache-guard <agent> submit    on the agent's prompt-submit hook
+    cache-guard <agent> stop      on the agent's end-of-turn hook (keeps "last active" exact)
+
+<agent> is codex, droid, gemini or cursor. (Claude Code uses the cache-tax plugin instead.)
+
+A provider keeps a conversation's prompt cache for a while after the last request. Coming back
+later re-writes the whole context at full price. When a session has been idle longer than its
+provider's cache lifetime and its context is big, the first message is stopped once with the
+reason; sending it again goes through. Small sessions are never stopped.
+
+Most agents send no timestamps to hooks, so the guard keeps its own "last active" time per session
+in ~/.jstack/cache-guard/. Lifetimes come from the model name; override any of them in
+~/.jstack/cache-guard.json, for example {"ttl_minutes": {"claude": 60}, "big_kb": 300}.
+Stdlib only. Any error allows the message: a broken guard must never block work.
+"""
+import hashlib
+import json
+import os
+import sys
+import time
+
+HOME = os.path.expanduser("~/.jstack")
+STATE = os.path.join(HOME, "cache-guard")
+# Minutes a provider keeps the cache after the last request (shortest documented lifetime, Dec 2026).
+# Anthropic: 5 min by default for API callers (Claude Code's own main thread uses 1 h).
+# OpenAI: 30 min minimum from GPT-5.6; older models 5-10 min in memory, often longer with 24 h retention.
+# Google Gemini: implicit caching is best effort, no stated lifetime; 60 is a guess.
+TTL = {"claude": 5, "anthropic": 5, "opus": 5, "sonnet": 5, "haiku": 5, "fable": 5,
+       "gpt": 30, "openai": 30, "o3": 10, "o4": 10, "codex": 30,
+       "gemini": 60}
+AGENT_DEFAULT = {"codex": "gpt", "droid": "claude", "gemini": "gemini", "cursor": "claude"}
+BIG_KB = 200          # transcript size that counts as a big context (about 50k tokens)
+BIG_TURNS = 12        # when there is no transcript to measure
+RESEND_WINDOW = 15 * 60
+
+
+def load_overrides():
+    try:
+        with open(os.path.join(HOME, "cache-guard.json")) as f:
+            o = json.load(f)
+        TTL.update({k.lower(): v for k, v in (o.get("ttl_minutes") or {}).items()})
+        return o
+    except (OSError, ValueError):
+        return {}
+
+
+def ttl_minutes(agent, model):
+    m = (model or "").lower()
+    for family in sorted(TTL, key=len, reverse=True):
+        if family in m:
+            return TTL[family], family
+    family = AGENT_DEFAULT.get(agent, "claude")
+    return TTL[family], family
+
+
+def block(agent, reason):
+    if agent == "cursor":
+        out = {"continue": False, "user_message": reason}
+    elif agent == "gemini":
+        out = {"continue": False, "stopReason": reason, "systemMessage": reason}
+    else:  # codex, droid: the Claude Code shape
+        out = {"decision": "block", "reason": reason}
+    print(json.dumps(out))
+
+
+def main():
+    agent, event = sys.argv[1], sys.argv[2]
+    data = json.load(sys.stdin)
+    sid = str(data.get("session_id") or data.get("conversation_id") or data.get("sessionId") or "")
+    if not sid:
+        return
+    o = load_overrides()
+    os.makedirs(STATE, exist_ok=True)
+    path = os.path.join(STATE, f"{agent}-{hashlib.sha1(sid.encode()).hexdigest()[:16]}.json")
+    try:
+        with open(path) as f:
+            st = json.load(f)
+    except (OSError, ValueError):
+        st = {"turns": 0}
+    now = time.time()
+    if data.get("model"):
+        st["model"] = data["model"]
+
+    if event == "submit":
+        prompt = str(data.get("prompt") or data.get("user_prompt") or "")
+        key = hashlib.sha1(prompt.encode()).hexdigest()
+        last = st.get("last")
+        ttl, family = ttl_minutes(agent, st.get("model"))
+        idle = (now - last) / 60 if last else 0
+        tpath = data.get("transcript_path")
+        kb = os.path.getsize(tpath) / 1024 if tpath and os.path.isfile(tpath) else None
+        big = kb >= o.get("big_kb", BIG_KB) if kb is not None else st.get("turns", 0) >= BIG_TURNS
+        resent = st.get("warned_key") == key or now - st.get("warned_at", 0) < 60
+        fresh = now - st.get("warned_at", 0) < RESEND_WINDOW and resent
+        if last and idle > ttl and big and not prompt.strip().startswith("/") and not fresh:
+            st.update(warned_key=key, warned_at=now)
+            size = f"{kb:.0f} KB of transcript" if kb is not None else f"{st.get('turns')} turns"
+            block(agent, f"cache-guard: this session has been idle {idle:.0f} min; the {family} prompt "
+                         f"cache lasts about {ttl} min, so this message re-sends the whole context "
+                         f"({size}) at full price. Send it again to pay that, or start a new session "
+                         f"with a short summary of where you are.")
+        else:
+            st.update(last=now, turns=st.get("turns", 0) + 1, warned_key=None, warned_at=0)
+    else:
+        st["last"] = now
+    with open(path, "w") as f:
+        json.dump(st, f)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        sys.exit(0)
