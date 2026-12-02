@@ -15,7 +15,7 @@ If $ARGUMENTS is a Notion URL, read the page and resume from **Now**.
 2. **Restate.** In your own words: who it is for, what gets better for them, what done looks like in
    production (a screen, a row read back, a log line). Name what you are unsure of. Send this before
    any plan and keep researching while he reads. If you cannot fill those lines crisply, the intent
-   is still vague: switch to the `sit` skill and come back with its signed decision log.
+   is still vague: switch to the `sit` skill and come back with its finished board.
 3. **Scouts research.** One scout per independent question, on `origin/main` or the feature
    worktree: what exists, what the user sees now, the sibling product, the tables, routers, workers
    and clients involved, `CONTEXT.md` traps. Each says what it could not confirm. You read their

@@ -1,87 +1,89 @@
 ---
 name: sit
-description: 'Use when the user says "sit" or "sit with me on X", or when the intent is too vague to restate. The user makes each decision; ends in a signed decision log. No production code.'
+description: 'Use when the user says "sit" or "sit with me on X", or when the intent is too vague to restate. The user makes each decision; ends in a board the build starts from. No production code.'
 argument-hint: "the feature, product question or problem to sit on"
 ---
 
 If a `local.md` sits next to this file, read it and follow it: it holds this setup's own additions.
 
-The hand-coding friction, kept on purpose: the user decides each step, one at a time. Built on
-Lauren Tan's (pstack) method: plan through code, not documents. Throwaway prototypes and sketches
-are allowed here; production code is not.
+The user keeps the intent, the shape and the pick; agents do everything else. This session finds
+the decisions that need the user, settles them as fast as the user can answer, and leaves a board
+the build starts from. Throwaway prototypes are allowed here; production code is not. Built on
+Lauren Tan's (pstack) method: plan through code, not documents.
 
-Skills named in backticks (`restate`, `teach`, `sharpen` and the rest) are companions in this
-stack. When one is missing, do that step by hand.
+Skills named in backticks (`restate`, `teach`, `sharpen`, `sit-ui`) are companions in this stack.
+When one is missing, do that part by hand.
 
 ## Why this exists
 
 Hand-coding forced a small decision at every step, and those decisions were where the user's
 understanding and taste came from. AI made skipping them free, so they still get made, silently and
-with average taste, and a re-roll only asks the model to guess again. This session puts the
-friction back only where judgment is needed: the user keeps the intent, the shape and the pick, and
-approves only what they could explain back. Everything else (code, checks, proof) belongs to
-agents. Treat each step as a decision the user is making, never as a checklist to get through: a
-step they nod through without understanding has not been done.
+with average taste, and a re-roll only asks the model to guess again. This session brings back
+only the decisions that need judgment, and spends none of the user's time on anything an agent can
+find out.
 
-## Shape of a session
+## How a session runs
 
-- One thread, one topic, no parallel build lanes, no PRs. Read-only scouts and prototype lanes are
-  fine.
-- You are the interviewer, the user is the decider. One decision at a time, each with your
-  recommended answer first and the reason in a few words. They can say "default" and you take it.
-- **Ask through the question tool, never in prose.** Every question goes out as a question card
-  (`AskUserQuestion` in Claude Code; the harness's ask-the-user tool elsewhere): people answer
-  those at once and skim past paragraphs. One decision per question, two to four options they can
-  pick in a click, your recommended one first and marked. Each question must make sense on its own,
-  because the user may see only the card: say what it is about in the question itself. Group up to
-  four related questions in one card; never write a wall of text first and then ask. When they need
-  to see something to answer (a screenshot, a diagram), show it first, then ask.
-- Keep a **decision log**: one dated line per decision, the user's choice, and what settled it
-  (their call, a query, a prototype). It lives in the feature's project doc under **Decisions**
-  (create it at step 1).
-- A step is done only when the user says so. Never skip ahead because the next step is obvious to
-  you.
+- One thread, one topic, no build lanes, no PRs. Read-only scouts and prototype lanes are fine.
+- **Ask through the question tool, never in prose** (`AskUserQuestion` in Claude Code, the harness's
+  ask-the-user tool elsewhere). Each question is one decision, makes sense on its own, has two to
+  four options with your recommendation first, and shows what it is about (a screenshot, the data)
+  before or in the card.
+- **Pictures before paragraphs.** Explain with today's screens, a diagram, the real data, a drawn
+  flow. Prose only when the user asks why or how.
+- **The board** holds the session (where it lives: `local.md`, else one HTML page beside the work):
+  what we are solving, the walkthrough, every decision (open or settled, the answer, and what
+  settled it: the user, a query, a prototype), and the data shape. Rewrite it after every decision.
+  After a break, a fresh thread resumes from the board, not from the old conversation.
 
-## The steps
+## 1. Read the situation (agent alone, minutes)
 
-1. **Restate** (`restate`). Your words, not theirs: who, the real problem, what done looks like,
-   what you are unsure of. Repeat until they say "yes, that".
-2. **Understand** (`teach`, `how`, `why`). Walk the user through the parts of the system the change
-   touches until they could explain them themselves: today's screens, the data, why it is that way.
-   Skip only what they say they already know.
-3. **Sharpen** (`sharpen`). Say what a top specialist would do here that the user did not ask for,
-   the rawest material they would start from, and what outside the agents would prove the result
-   is right. The user keeps or drops each point.
-4. **Write the experience first.** Before any design, write the walkthrough the end user will live:
-   step by step, what they see, do and get, in plain words (for backend or API work, the call site
-   and the README a caller reads). The user edits it until it is what they want. This is the target
-   every later step is checked against.
-5. **List the decisions.** Every open choice the walkthrough depends on, each as a question with
-   your default. Mark each: settled by **the user** (taste, product, money), by a **query**
-   (read-only data, existing code), or by a **prototype** (something they must see or feel).
-6. **Settle them, one at a time.**
-   - The user: ask, record.
-   - Query: run it, show the result, record.
-   - Prototype: one complete, end-to-end version that you have thought through and believe fits
-     the requirement, built properly and screenshotted; not a set of throwaway experiments. A
-     second version only when the decision is a real fork they must see, built to the same
-     standard. More variants, or wilder ones, only when they ask. Design references from outside
-     (for example Mobbin) only when they ask. They react; record the decision and why.
-7. **Shape.** Data shapes, types and function signatures for the chosen design, two
-   candidate shapes for big work. The user picks the shape; record it.
-8. **Sign.** Teach the whole plan back first (`teach`): what will exist, how it works, the data
-   shape, why each decision went the way it did. The user signs only once they could explain it
-   themselves; if they hesitate on a part, re-teach that part. Read back the walkthrough and the
-   decision log. Once signed, it becomes the feature's **Intent** and **Decisions**, and the build
-   plan starts from it: each slice brief names the data shape and links the walkthrough as its
-   acceptance test.
+Before asking anything, work out what this problem needs:
+- Read the code, the screens and the data it touches. Never ask what you can find out.
+- Say back what you think the problem is, in your words (`restate`): who it is for, what is wrong
+  or missing, what done looks like. Three to five lines.
+- Decide what this session needs. A vague idea needs the walkthrough written first. A user who
+  already knows the view and the data needs only the shape and the open choices (`sit-ui`'s
+  shape-first mode for a screen). A reaction to something built ("this is wrong") needs the one
+  decision behind it found and reopened, nothing else. Most sessions are somewhere in between:
+  include only the parts that change what gets built.
+- List every open decision with your default, and mark who settles it: **the user** (taste,
+  product, money), a **query** (data or code an agent can read), or a **prototype** (something they
+  must see or feel). Add what a top specialist would decide that the user did not ask about
+  (`sharpen`).
+- Send read-only scouts on every query decision now, in parallel, and record their answers.
+
+Then show the user the board: the problem in your words, the parts of the system they need to see
+(as pictures), and the decisions left for them. Their first answer confirms the problem or corrects
+it.
+
+## 2. Decide together
+
+- Ask only the decisions marked **the user**, each with the data a scout found already on it.
+- Group by dependency, not by a fixed count: everything independent goes out at once, as many
+  cards as it takes (a card holds up to four); a decision that depends on another waits for it.
+- **Prototype decisions** use a live page the user steers in minutes (`sit-ui`'s shape-first page,
+  with typed sample data and every state), not a full build. One version you believe in; a second
+  only when the decision is a real fork they must see.
+- The walkthrough (step by step, what the end user sees, does and gets) and the data shape (types,
+  the record, the main function signatures) are decisions too: show a draft, they edit it.
+- A vague reaction ("this feels off") is answered with your own guesses as options, one part of the
+  screen at a time, until you can say what is wrong in a sentence and they agree.
+- A decision they cannot explain back is not settled: show it another way, then ask again.
+- Record each answer on the board the moment it lands.
+
+## 3. Hand over
+
+When nothing on the board is open, the board is the brief: what we are solving, the walkthrough as
+the acceptance test, the data shape, and every decision with why. Say so in one line and pass it to
+the build exactly as written; no extra approval round. The user can reopen any decision at any
+time, and during the build a slice that breaks the walkthrough or the shape comes back to that one
+decision, not to a fresh session.
 
 ## When to stop early
 
 - Small and obvious after step 1: say so and go build it.
-- A decision needs something only the user can get (access, a customer, money): park it under
-  **Decisions** as open, keep going on the rest.
-- During the build, a slice that breaks the walkthrough or the signed shape comes back here, to
-  that one decision, not to a fresh plan.
+- A decision needs something only the user can get (access, a customer, money): leave it open on the
+  board and keep going on the rest.
 - A correction from the user during the session is a defect in the agent's setup: at the end,
   offer to fix the setup (a rule, a check, a skill line) so it does not happen again.

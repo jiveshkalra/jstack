@@ -226,7 +226,7 @@ Counted from my Claude Code sessions (November 2026); Codex sessions aren't coun
 | `ego-browser` | 19 | (any browser task) | Agents use my signed-in browser for checks and QA; sign-in walls are handed back to me |
 | `blast-radius` | 11 | "blast radius of X" | Before touching shared code: which apps and workers change, which don't |
 | `coordinator` | 7 | "be my coordinator" | A whole day of work through one thread (see above) |
-| `sit` | 6 | "sit with me on X" | When I can't yet say what I want. The agent asks, I decide each step, and it ends in a signed decision log |
+| `sit` | 6 | "sit with me on X" | When I can't yet say what I want. The agent reads everything first, asks only what needs me, and leaves a board the build starts from |
 
 Close behind: `ship`, `file-pr`, `pr-babysit`, `prod-cron-job`, `brainstorming`, `sit-ui`,
 `stack-diagram`. The understanding skills (`restate`, `how`, `why`, `teach`, `check-in`,
