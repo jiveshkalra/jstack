@@ -296,7 +296,7 @@ under 50 words, because every description loads into every session.
 
 | Skill | What it does |
 | --- | --- |
-| `brand-thread-audit` | Reddit and Quora thread audit for a brand: files, screenshots, draft replies, zip |
+| `reddit-quora-audit` | Reddit and Quora thread audit for a brand: files, screenshots, draft replies, zip |
 | `customer-email` | Emails a product sends to customers (welcome, trial, upgrade, re-engagement) |
 | `local-visibility-audit` | Local SEO, maps and AI-visibility audit of a multi-location brand |
 | `reddit-automation` | Finds Reddit threads to reply to; drafts honest, disclosed replies |

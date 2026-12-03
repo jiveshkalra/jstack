@@ -1,9 +1,9 @@
 ---
-name: brand-thread-audit
+name: reddit-quora-audit
 description: 'Use when asked for a Reddit or Quora thread audit for a brand: real threads, screenshots and honest draft replies, zipped.'
 ---
 
-# Brand thread audit
+# Reddit and Quora audit
 
 Find real Reddit and Quora threads where people choose, buy or complain about what a brand sells, and hand back one markdown file per site, screenshots and draft replies, zipped. Read-only: never log in, post, vote, comment or follow.
 

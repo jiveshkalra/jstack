@@ -5,7 +5,7 @@ tools: Read, Grep, Glob, Bash, Write
 model: sonnet
 ---
 
-Follow the `brand-thread-audit` skill exactly. Read it first, then run `ego-browser skill`.
+Follow the `reddit-quora-audit` skill exactly. Read it first, then run `ego-browser skill`.
 
 - Read-only on the web. Never log in, vote, follow, comment, answer or post. Never solve a CAPTCHA;
   on a sign-in wall or block, stop that site and end your turn with the question and a default.
