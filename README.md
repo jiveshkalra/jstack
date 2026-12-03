@@ -167,6 +167,7 @@ Codex the same tiers are Terra, Luna and Sol. Profiles use the aliases `sonnet`,
 | [`planner`](skills/general/jstack-setup/templates/agents/planner.md) | opus, high | all | Brainstorm and plan; the few critical builds |
 | [`implementer`](skills/general/jstack-setup/templates/agents/implementer.md) | sonnet, high | all | Build one slice or a batch from a brief; stop at a pushed PR |
 | [`ui-builder`](skills/general/jstack-setup/templates/agents/ui-builder.md) | sonnet, high | all | New or design-bearing screens; one finished design, not experiments |
+| [`thread-scout`](skills/general/jstack-setup/templates/agents/thread-scout.md) | sonnet, medium | read-only web | Reddit and Quora thread audit for a brand: screenshots, disclosed draft replies, zip |
 | [`reviewer`](skills/general/jstack-setup/templates/agents/reviewer.md) | sonnet, high | read-only | Diff against the brief's intent; ranked findings, never fixes |
 | [`red-team`](skills/general/jstack-setup/templates/agents/red-team.md) | sonnet, high | read-only | Attack an expensive plan: at most 7 ways it fails in 20 days |
 | [`ui-checker`](skills/general/jstack-setup/templates/agents/ui-checker.md) | sonnet, high | read-only | Open the page at three widths, report what's broken with screenshots |
@@ -295,6 +296,7 @@ under 50 words, because every description loads into every session.
 
 | Skill | What it does |
 | --- | --- |
+| `brand-thread-audit` | Reddit and Quora thread audit for a brand: files, screenshots, draft replies, zip |
 | `customer-email` | Emails a product sends to customers (welcome, trial, upgrade, re-engagement) |
 | `local-visibility-audit` | Local SEO, maps and AI-visibility audit of a multi-location brand |
 | `reddit-automation` | Finds Reddit threads to reply to; drafts honest, disclosed replies |
