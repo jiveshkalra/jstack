@@ -253,5 +253,8 @@ A pristine copy of the pre-2026-10-23 template is `template.html.bak-2026-10-23`
 - The short version comes before any detail and states the calls count or "work proceeds".
 - Every call has a unique `data-id` and a `data-default`; the answer bar exists only with calls, inside
   the template's `<section class="calls-section">` so it never covers content above the calls.
-- Screenshot every page at desktop and phone width and look at it; fix overlaps before `open`.
+- Run `~/.claude/skills/html/check_page.sh <absolute path>`: it checks placeholders, external assets,
+  dead in-page links and sideways scroll at 390px, without screenshots. Fix every FAIL before `open`.
+  Do not screenshot a page to check it (Jivesh, 2026-12-06: screenshots of every page waste tokens);
+  screenshot only an architecture diagram's arrow labels (step 10 above) or when he asks to see it.
 - Grep the draft for people's names and internal ids.
