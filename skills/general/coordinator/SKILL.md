@@ -27,6 +27,9 @@ Write the session plan and show it to him in chat:
 - **Lanes:** a table with columns lane | model (models.md) | owns (exclusive files or surfaces) | goal | done-when.
 - **How we talk:** lanes push decisions, breakthroughs, stuck points, corrections and PR updates to this
   thread; I answer `go` / `change` / `stop`; a backstop check every 30–40 minutes.
+- **Time box:** each lane's deadline for its final row, the integration PR's deadline, and at most
+  two final review rounds. Meet the goal early; what is not proven by the deadline becomes a
+  follow-up, not a longer run (Jivesh, 2026-12-07).
 - **What needs him:** only what he keeps (CLAUDE.md § Authority), each with my default.
 
 If the plan holds a decision he keeps (intent, shape, a pick between real options), settle it now
