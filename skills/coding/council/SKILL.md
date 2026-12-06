@@ -36,6 +36,17 @@ sol final", "finish on opus", "final round on opus and sol"). Even then:
   by round 2; do not run a third unless round 2 moved the scores.
 - A fourth round, or any round after the cap, needs his yes. Ask with the scores per round, what
   is still open, and what you would change next.
+- **A blocker that rests on a constraint is a decision, not a round.** If a top finding can only be
+  fixed by changing something you were told or assumed (a host, a tool, a scope he set), stop after
+  that round and take it to Jivesh as a question card with the reviewers' evidence. Never run the
+  next round around it: it will come back and the scores will not move.
+
+## Between rounds: rethink, then fix
+
+Before patching, take the round's top two findings and write 2–3 genuinely different approaches
+for each (including "cut it"), with what each costs and removes. Pick one, say why, then fix. A round
+whose fix is only added text or extra mechanisms usually scores the same; the best fixes often
+delete parts.
 
 ## Every finding becomes an action
 
