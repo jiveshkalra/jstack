@@ -41,7 +41,8 @@ find out.
 Before asking anything, work out what this problem needs:
 - Read the code, the screens and the data it touches. Never ask what you can find out.
 - Say back what you think the problem is, in your words (`restate`): who it is for, what is wrong
-  or missing, what done looks like. Three to five lines.
+  or missing, what done looks like, and the 3 to 5 expert terms that name it. Name the choices
+  with those terms from then on.
 - Decide what this session needs. A vague idea needs the walkthrough written first. A user who
   already knows the view and the data needs only the shape and the open choices (`sit-ui`'s
   shape-first mode for a screen). A reaction to something built ("this is wrong") needs the one

@@ -56,6 +56,10 @@ Routine work inside your own lane needs no message. If the send fails, put the m
 - **Blocked.**
 - **Found:** risks you did not act on.
 
+Before you mark a PR ready, run the repo's contract checks locally (Locus: the "Repository
+contracts" set, including file-lines, client-names and tenant-projections), not only typecheck,
+lint and tests: twice in one night CI failed on a contract check the lane never ran.
+
 Stop when your draft PR has your commits and the report is written. Never wait on CI.
 
 ## Rulings (the coordinator appends; newest last)

@@ -13,7 +13,9 @@ If $ARGUMENTS is a Notion URL, read the page and resume from **Now**.
 
 1. **He talks.** Listen to the whole thing before planning.
 2. **Restate.** In your own words: who it is for, what gets better for them, what done looks like in
-   production (a screen, a row read back, a log line). Name what you are unsure of. Send this before
+   production (a screen, a row read back, a log line). Name what you are unsure of. Add the expert
+   words for it, in deep mode (`restate`): the terms, the neighbouring fields, what he did not
+   mention, and his direction rewritten with them; carry those words into every brief. Send this before
    any plan and keep researching while he reads. If you cannot fill those lines crisply, the intent
    is still vague: switch to the `sit` skill and come back with its finished board.
 3. **Scouts research.** One scout per independent question, on `origin/main` or the feature

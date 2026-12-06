@@ -61,7 +61,7 @@ build, so its context stays on your intent. Never silently upgrade to a more exp
 
 | You want to | Say | Skill |
 | --- | --- | --- |
-| Check the agent understood you before it starts | "restate" | `restate` |
+| Check the agent understood you, and learn the expert words for it | "restate" or "reframe" | `restate` |
 | Work out a vague feature together, deciding each step yourself | "sit with me on X" | `sit` |
 | The same, for one screen or flow | "sit ui on the X screen" | `sit-ui` |
 | Make a task deeper (what an expert would add) before sending it | "sharpen this" | `sharpen` |
