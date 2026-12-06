@@ -24,7 +24,11 @@ In a stack, only the lowest unmerged PR matters.
 
 1. **Hand the wait to T3.** `gh pr ready <PR>` if it is still a draft, then
    `watch_pull_request` with `until: "merged"`, say in one line what you are waiting for, and end
-   your turn. T3 wakes you when checks pass or fail, on a conflict, on a review, and on merge.
+   your turn. T3 wakes you when checks pass or fail, on a conflict, on a comment, and on merge.
+   **No review bot works on these PRs.** A comment from a bot (Copilot's "unable to review" or
+   quota note, Vercel preview links, any `*[bot]` or `*-reviewer` login) is never work: do not
+   mention it, do not reply, end the turn. Only a person's comment that asks for a change is work.
+   A wake that leaves nothing to do ends the turn with no message to Jivesh.
 2. **On a wake, read state fresh** (`gh pr view <PR> --json state,mergeStateStatus,headRefOid` and
    `gh pr checks <PR>`), then do the one thing it calls for and end the turn again:
    - **Green on the exact head:** merge. Row: `locus feature row merge <slug> <row-id>`. Into main:
@@ -38,7 +42,7 @@ In a stack, only the lowest unmerged PR matters.
      with zero steps is runner billing: tell him. The diff's own code: fix it in the worktree (or
      send a fresh, short builder lane the failing log), push, and end the turn. Any push voids
      earlier CI and browser proof.
-   - **Still running:** nothing to do. End the turn.
+   - **Still running:** nothing to do. End the turn without a message.
 3. **After a merge into main, do not follow the release.** Schedule one readback and stop:
    `schedule_task` with `{type: "once", runAt: <about 45 minutes after the merge>}`,
    `bindToCurrentThread: true`, and a prompt that names the PR, the merge commit, the slug and what
