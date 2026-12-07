@@ -66,12 +66,16 @@ with your own guesses as the options.
 - Keep a running list of decisions, one line each, with his reason when he gave one.
 - When words run out, show the same part two ways side by side and ask which is closer.
 - Three rounds without getting closer means the brief is wrong. Stop drawing and go back to the job.
-- **Council before he sees a polished round** (Jivesh, 2026-12-08: "use a Sonnet agent as a council;
-  don't come to me again and again until you have a good solid UI"). Once he has picked a direction,
-  every later round passes the `council` skill first: two blind Sonnet reviewers judge the
-  screenshots against the restated problem, every finding is fixed, and the rounds stop at 9 or
-  higher or at the cap. He is asked to judge only a passed round, with its scores. Rough layouts
-  for picking a direction (step 2) still go straight to him.
+- **Council checks defects, never taste** (Jivesh, 2026-12-08). An AI council judging AI-built screens
+  drifted the Reach v2 rounds into slop within two rounds: a decorative gradient behind the score,
+  stock icons pasted into award medals, a phone layout stretched to desktop, more mechanisms per
+  "fix". So reviewers only catch defects: overlap, clipping, contrast, tap size, broken states,
+  contradictory sample data, and anything that reads as fake. Direction, look and what to add come
+  from him and his references. A "should" that adds a mechanism or decoration is declined by
+  default. Never apply a reviewer's design idea that he has not seen.
+- **Leave the prototype early.** Once he has picked a direction, build it in the real app with the
+  product's kit and API-shaped data (labelled samples where real data does not exist yet), so he
+  judges the real thing. HTML prototypes are for picking a direction, not for polishing one.
 - **Keep him in the loop anyway** (same day: "I want to be in the loop on whatever you make so I can
   quickly guide you"). After every lane report and every council round, send a short update: 2–3
   screenshots, the scores, what is being fixed, marked work in progress. Never wait for a reply;
