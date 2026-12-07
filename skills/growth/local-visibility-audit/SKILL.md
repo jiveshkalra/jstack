@@ -56,7 +56,8 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   live page, and a "Check it yourself" row links the searches and tools. `deck/build.py` refuses to
   build a finding slide without links.
 - **Problems, not praise.** Finding slides state what to fix. No "X is solid, but…" titles, and no
-  numbers that do not lead to an action (e.g. share of unique words on a page).
+  numbers that do not lead to an action (e.g. share of unique words on a page). No praise slides at all ("listings are well kept", "AI
+  already names you"), even when the data is real: `deck/build.py` refuses finding titles with praise words.
 
 ## Steps
 
