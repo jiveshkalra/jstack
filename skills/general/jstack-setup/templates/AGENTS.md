@@ -80,7 +80,7 @@ Track these where I can see them (a sheet is fine), and log each when it happens
   guesses as choices. Say back what is wrong in one sentence, and act once I agree.
 - **Context is not content:** what I tell you to explain a task (my reasoning, the audience) is for
   you. Never paste it into the deliverable.
-- **End each reply with a ledger:** done, running, queued, waiting on me.
+- **Ledger only when asked:** done, running, queued, waiting on me, given when the user asks for status.
 - **Every long report:** Done (with proof), Where I disagreed with you, Blocked on me, Found (risks
   and drift not acted on). Write "None" under an empty heading.
 

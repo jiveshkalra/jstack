@@ -125,4 +125,4 @@ Tell him only about real movement:
 - a correction;
 - a blocker.
 
-End each reply with the CLAUDE.md ledger. Re-read the board before calling anything finished.
+Give the ledger only when Jivesh asks for it (CLAUDE.md); otherwise reply with what changed and what needs him. Re-read the board before calling anything finished.
