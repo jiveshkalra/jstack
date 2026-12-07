@@ -66,6 +66,14 @@ with your own guesses as the options.
 - Keep a running list of decisions, one line each, with his reason when he gave one.
 - When words run out, show the same part two ways side by side and ask which is closer.
 - Three rounds without getting closer means the brief is wrong. Stop drawing and go back to the job.
+- **Council before he sees a polished round** (Jivesh, 2026-12-08: "use a Sonnet agent as a council;
+  don't come to me again and again until you have a good solid UI"). Once he has picked a direction,
+  every later round passes the `council` skill first: two blind Sonnet reviewers judge the
+  screenshots against the restated problem, every finding is fixed, and the rounds stop at 9 or
+  higher or at the cap. He sees only a passed round, with its scores. Rough layouts for picking a
+  direction (step 2) still go straight to him.
+- Every builder lane gets the same restated problem statement (who, what is wrong, what we solve,
+  the bar, what it is not, what done looks like), so parallel lanes cannot drift apart.
 
 ### 4. Polish the locked layout, once
 
