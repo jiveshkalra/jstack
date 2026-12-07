@@ -38,6 +38,26 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
   Claude Sonnet for the DataForSEO lane because it handles credentials and spend. Run them in
   parallel through `delegate_task`; each scout gets its own Ego task space and output file.
 
+## Rules from Sleepycat (Jivesh, 2026-12-07)
+
+- **Non-branded searches only.** A search for the brand's own name ("sleepycat", "sleepycat store in
+  <city>") always ranks the brand first and proves nothing. Measure the searches a new customer makes:
+  "<category> store / shop / showroom / near me / buy <category> in <city>", plus product terms.
+- **Local SEO first, the website second.** The core question is: does a location appear in Google's
+  map box and the Maps top 10 for those searches? Measure it both from the city (Google search with
+  `location_name` = city: the map box) and next to each location (Maps at the store's coordinate).
+  Whether the website ranks is a side note.
+- **Claims rest on what a customer sees or clicks.** A finder's page source often carries hidden data
+  (store lists, place IDs, phones) that no button uses. Read the rendered cards (button hrefs, printed
+  phone) and open each link in a browser before claiming where it goes. Sleepycat: the hidden list
+  gave "79% wrong phones"; the cards customers see gave 39%.
+- **Every finding slide carries its proof.** A proof chain (the card with the button outlined → the
+  link → where it lands, as screenshots) and clickable links: each named store or page links to the
+  live page, and a "Check it yourself" row links the searches and tools. `deck/build.py` refuses to
+  build a finding slide without links.
+- **Problems, not praise.** Finding slides state what to fix. No "X is solid, but…" titles, and no
+  numbers that do not lead to an action (e.g. share of unique words on a page).
+
 ## Steps
 
 1. **Map the network (you, 10 minutes, free).**
@@ -69,8 +89,9 @@ Worked example: the Somany Ceramics audit, November 2026, in `references/somany-
    - `BRIEF-research.md`: the business: brands, revenue, capacity, distribution as they describe it,
      management quotes on digital and retail, competitors' size and how competitors run store pages.
      Every fact with source and date.
-   - `BRIEF-dataforseo.md`: Maps results (4 keywords × 8 cities, zoom 14, depth 20), organic (2
-     keywords × 8 cities, AI Overview presence), AI answers (8 prompts × ChatGPT and Gemini).
+   - `BRIEF-dataforseo.md`: Maps results (6 non-branded keywords × 8 cities, at a store, zoom 14,
+     depth 20), Google search with the city as location (4 non-branded keywords × 8 cities: map box,
+     top 10, AI Overview), AI answers (8 prompts × ChatGPT and Gemini).
      Credentials pass process-to-process from Secret Manager; never printed. Spend log per call.
 4. **Check lanes every 40 minutes** with a `schedule_task` interval timer; switch it off when done.
 5. **Verify before using.** Open a sample of each scout's screenshots and re-check 2–3 records
