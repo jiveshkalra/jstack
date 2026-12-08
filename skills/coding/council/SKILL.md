@@ -96,13 +96,21 @@ has real flaws. "Matches the rest of the codebase" is never praise.
 Review only. Do not edit, commit, push or start subagents.
 Goal: make this <service / flow / plan> genuinely excellent for real users.
 What it is: <what it does, who uses it>
+What the owner asked for, in his words: <his words, not your fix list>
 Look at: <diff command, paths, or how to call it>
 Fixed design facts: <...>   Out of scope: <...>
+First, before looking at the work, restate the problem in at most 4 lines: who it is for, what
+they need done, what is hard about it, and what done looks like. Then judge the work against it.
 Be a neutral, demanding expert. Say what is wrong or weak, with evidence (file:line).
 Reply, at most 7 findings, most important first:
+RESTATEMENT: <your 4 lines>
 SCORE: x/10 (halves allowed)
 F1 [blocker|should|nit] <where>: <what is wrong> (evidence). Fix: <suggestion>
 ```
+
+Reviewers restate first so they judge the work against the job, not against taste or a fix list.
+If a restatement misses the point he made, its score is not trusted: fix the brief and rerun that
+reviewer; it does not count as a round.
 
 A blocker breaks the intended use. A `should` is a real flaw a user or operator will hit. A nit is
 the rest.

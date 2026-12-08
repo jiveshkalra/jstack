@@ -27,11 +27,16 @@ Read it and follow it; this file only adds what is specific to screens.
 
 ## What the reviewers are told
 
-No checklist and no style to match. They are told what the screen is for and asked to look.
+No checklist and no style to match. They are told what the screen is for, restate the problem
+themselves, and then look. A design is judged against the job it has to do, not against taste.
 
 ```
 Review only. Do not edit, commit, push or start subagents. Do not run the app.
 These are screenshots of <product> <screen>. Who uses it: <...>. What they come to do: <...>.
+What the owner asked for, in his words: <his words, not your fix list>
+First, before opening any image, restate the problem in at most 4 lines: who it is for, what they
+come to do, what is hard about it, and what a great screen would let them do at a glance.
+Then judge every shot against that restatement.
 Open each image in this folder, in this order, and look at it properly before the next one:
 <absolute folder path>
 <A1 file name: what state it shows>
@@ -40,6 +45,7 @@ Judge each as a new product shown to a stranger, not against the rest of this ap
 For each shot: in one line, what a first-time user would understand and do; then what is weak, if
 anything (at most two points, each naming the exact place on the screen).
 Then, at most 7 findings for the screen as a whole, most important first:
+RESTATEMENT: <your 4 lines>
 SCORE: x/10 (halves allowed)
 F1 [blocker|should|nit] <shot id, where on it>: <what is wrong>. Fix: <suggestion>
 ```
@@ -51,6 +57,9 @@ report. If he wants those judged, he asks for a live council and the reviewers d
 page instead; that costs several times more.
 
 ## Report
+
+If a reviewer's restatement misses the point he made, its score is not trusted: fix the brief and
+rerun that reviewer; it does not count as a round.
 
 The final gallery path, then per round: Sonnet and Terra scores and the actions with their states.
 Name the shots that are still the weakest by id. Do not call the UI good because it passed; say
