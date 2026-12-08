@@ -277,7 +277,7 @@ through:
 
 | Agent | What to install |
 | --- | --- |
-| Claude Code | The **cache-tax** plugin by Karan Bansal (MIT). Mod form, which can also keep the cache warm: add `"CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1"` to `env` in `~/.claude/settings.json`, then `claude plugin marketplace add karanb192/claude-code-mods` and `claude plugin install cache-tax@claude-code-mods`. If they won't turn on early-access function hooks, the hook form: `claude plugin marketplace add karanb192/claude-code-hooks` and `claude plugin install cache-tax@claude-code-hooks`. Never both. |
+| Claude Code | The **compact-when-cold** mod (built on Karan Bansal's cache-tax, MIT): a cold, big session is compacted before the message goes out instead of being paused, and it can keep the cache warm. Add `"CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1"` to `env` in `~/.claude/settings.json`, then `claude plugin install compact-when-cold --marketplace jiveshkalra/compact-when-cold`. If they had cache-tax, `claude plugin disable cache-tax@claude-code-mods` (or uninstall the hook form): never both. If they won't turn on function hooks, the cache-tax hook form: `claude plugin marketplace add karanb192/claude-code-hooks` and `claude plugin install cache-tax@claude-code-hooks`. |
 | Codex | `~/.codex/hooks.json`: `UserPromptSubmit` runs `~/.jstack/bin/cache-guard codex submit`, `Stop` runs `~/.jstack/bin/cache-guard codex stop`. Codex asks the person to trust a new hook once. |
 | Factory Droid | `~/.factory/hooks.json`: `UserPromptSubmit` → `cache-guard droid submit`, `Stop` → `cache-guard droid stop`. |
 | Gemini CLI | `hooks` in `~/.gemini/settings.json`: `BeforeAgent` → `cache-guard gemini submit`, `AfterAgent` → `cache-guard gemini stop`. |

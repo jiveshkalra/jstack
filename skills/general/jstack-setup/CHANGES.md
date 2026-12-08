@@ -97,3 +97,17 @@ as chat for them to paste.
 **Apply:** Remove the "only I edit this file" line from their charter if they kept it (ask with a
 card). In `~/.claude/hooks/protect-files.py`: if untouched, replace it; if edited, remove only the
 charter entry from `PROTECTED`. If they wrote their own charter guard hook, ask before removing it.
+
+## 2026-12-08-a · cache
+
+**What:** Claude Code's cache guard is now the `compact-when-cold` mod
+(github.com/jiveshkalra/compact-when-cold), built on cache-tax. A send into a cold, big session is
+compacted first and then goes out, instead of being dropped until you press Enter again.
+**Why:** Pausing the message stalled threads that run unattended. Compacting avoids both the stall
+and the full re-write.
+**Apply:** Claude Code only, mod form only. Back up `~/.claude/settings.json`, then
+`claude plugin install compact-when-cold --marketplace jiveshkalra/compact-when-cold` and
+`claude plugin disable cache-tax@claude-code-mods`. Keep the cache-tax hook form for anyone without
+function hooks. It loads in new sessions: in one, `/cache-tax` prints the card with
+`guard compact first, then send`.
+

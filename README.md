@@ -182,26 +182,27 @@ Long sessions are cheap only while the prompt cache is warm. Claude Code's main 
 1-hour cache: come back after a long break to a 200k-token session and the next message re-writes
 the whole context at full price (about $4 on the biggest model, against about $0.05 for a warm turn).
 
-I run [`cache-tax`](https://github.com/karanb192/claude-code-mods) by Karan Bansal (MIT), a Claude
-Code mod that does three things:
+I run [`compact-when-cold`](https://github.com/jiveshkalra/compact-when-cold), my Claude Code mod
+built on [`cache-tax`](https://github.com/karanb192/claude-code-mods) by Karan Bansal (MIT). It does
+three things:
 
-- **Stops a cold send once.** If the cache has lapsed and the context is over 50k tokens, the first
-  Enter is dropped with the price on screen; press Enter again to pay it. `/cache-tax guard warn`
-  shows the price and sends instead.
+- **Compacts a cold session instead of pausing.** If the cache has lapsed and the context is over 50k
+  tokens, it compacts the old conversation first, then sends the message. Nothing waits for a second
+  Enter. `/cache-tax guard warn` sends the full context with its price instead.
 - **Keeps the cache warm while I'm away.** `/keepwarm` (default six hours, or `/keepwarm 90m`) sends
   one tiny cache-read ping after 50 idle minutes, which refreshes the hour for cents. It stops by
   itself if a ping finds the cache already gone.
 - **Keeps score.** `/cache-tax` shows warm or cold, context size, the cold price and the break-even.
 
-Install:
+Install, at the prompt of a terminal session:
 
-```sh
-claude plugin marketplace add karanb192/claude-code-mods
-claude plugin install cache-tax@claude-code-mods
+```
+/plugin install compact-when-cold --marketplace jiveshkalra/compact-when-cold
 ```
 
 Mods need function hooks, which are early access: add
-`"env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" }` to `~/.claude/settings.json`.
+`"env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" }` to `~/.claude/settings.json`. Turn off
+`cache-tax` if you have it; with both on it pauses the message first.
 
 **Other agents.** `jstack setup` installs [`cache-guard`](skills/general/jstack-setup/bin/cache-guard)
 on Codex, Factory Droid, Gemini CLI and Cursor: the same stop-once on a cold, big session, through
@@ -354,4 +355,4 @@ nowhere.
 `how`, `why`, `teach`, `restate`, `sharpen`, `sit` and `blast-radius` build on Lauren Tan's pstack.
 `file-pr`, `council`, `full-send`, `modernize`, `pr-babysit` and `review-loop` are adapted from Theo
 Browne's tstack (MIT, `NOTICE` in each folder). `brainstorming` is from obra/superpowers (MIT).
-`stack-diagram` is by caru-ini (MIT). The `cache-tax` plugin is by Karan Bansal (MIT).
+`stack-diagram` is by caru-ini (MIT). `compact-when-cold` is built on the `cache-tax` plugin by Karan Bansal (MIT).
