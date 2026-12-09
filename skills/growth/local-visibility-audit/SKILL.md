@@ -121,12 +121,22 @@ Start a new deck:
 2. Rewrite `deck/audit.py`, the data section: BRAND, BRAND_LOGO (the official file in `deck/assets/`),
    DATE, CONTENTS, FINDING_SECTIONS, PLAN_SECTION, LEFTOVER_NAMES, then load every data file and define
    the live-link helpers (finder URL, store page URL, listing URL).
-3. Rewrite `deck/parts/*.py`, one file per section, run in name order. The kit's parts are templates on
+3. **Start from the last approved deck when you have one** (the team keeps client decks private; an
+   agent gets one in its private pack). Copy its `parts/` over the kit's and keep its sections, slide
+   order, story, plan and Locus pitch; replace every number, store, case, screenshot and logo with this
+   brand's data, and drop a slide only when this brand has no honest equivalent. That is how the second
+   and third tiles decks were made, and both landed. A deck designed fresh from the templates came out
+   as a narrow research report (Dec 2026). Headline findings are network-scale shares of the sample
+   ("30% of stores we checked show a different phone"); single-store cases illustrate a pattern.
+   With no approved deck, rewrite `deck/parts/*.py`, one file per section, run in name order. The kit's parts are templates on
    fake data, one per slide type: network bars and check rows (10), city-search table, proof chain and
    paired bars (20), named lists with a dot grid (30), big-number rows (40), dot rows and a store case with
    evidence columns (50), rank heatmap (60), thread table (65), AI dots per city (70), recap from FACTS,
    fixes table, four-phase loop and close (80), appendix (99).
-4. `python3 -I build.py`, then `python3 -I shoot.py` and look at every screenshot.
+4. `python3 -I build.py`, then `python3 -I shoot.py` and look at every screenshot. Then put each slide
+   next to its counterpart in the approved deck: a slide that is narrower, wordier, more technical or
+   emptier than its counterpart gets redone. A reviewer judges the deck side by side against that
+   deck for story, scale and visuals, not against a rule list; the person who asked for the deck signs off.
 5. Review rounds in `deck/index.html`. At the end: `python3 -I share.py "<Brand>-Locus-Visibility-Audit"`
    (self-contained HTML and PDF in `<audit>/share/`) and open the PDF yourself.
 
