@@ -2,7 +2,7 @@
 // The browser profile may be signed in: hide account chrome, sidebars, ads and media before capturing.
 // JOB.keep: regex of brand names; Reddit comments that name none are hidden in long threads.
 const JOB = __JOB__;
-const task = await taskSpace(JOB.site === "quora" ? "audit-quora" : "audit-reddit");
+const task = await taskSpace(JOB.space || (JOB.site === "quora" ? "audit-quora" : "audit-reddit"));
 const page = task.page("p1");
 await page.goto(JOB.url, { timeout: 45000 });
 await page.waitForTimeout(6000 + Math.random() * 2000);

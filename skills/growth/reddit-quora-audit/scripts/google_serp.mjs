@@ -2,7 +2,7 @@
 // Parser proven on 150+ queries on 9 Dec 2026: organic ranks, AI Overview, forum box, People also ask.
 const fs = await import("node:fs/promises");
 const JOB = __JOB__;
-const task = await taskSpace("audit-google");
+const task = await taskSpace(JOB.space || "audit-google");
 const page = task.page("p1");
 const url = "https://www.google.com/search?q=" + encodeURIComponent(JOB.query).replace(/%20/g,"+") + "&pws=0&gl=" + (JOB.gl||"in") + "&hl=" + (JOB.hl||"en") + "";
 await page.goto(url, {timeout: 45000});

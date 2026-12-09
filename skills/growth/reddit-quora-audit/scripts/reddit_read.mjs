@@ -2,7 +2,7 @@
 // Read-only: never clicks vote, join, reply or follow. A CAPTCHA or block page is reported, never solved.
 const fs = await import("node:fs/promises");
 const JOB = __JOB__;
-const task = await taskSpace("audit-reddit");
+const task = await taskSpace(JOB.space || "audit-reddit");
 const page = task.page("p1");
 await page.goto(JOB.url, { timeout: 45000 });
 await page.waitForTimeout(4000 + Math.random() * 2000);

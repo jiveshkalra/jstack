@@ -38,6 +38,14 @@ def log(d, msg):
     with open(Path(d) / "run.log", "a") as f: f.write(line + "\n")
 
 
+CONTROL_RE = re.compile(r"user.?control|delegated to (the )?user|takeOverTaskSpace|claimTaskSpace|not in (your|agent) control", re.I)
+
+
+def space(d, kind):
+    """A task-space name unique to this job, so a space an earlier job handed to a person never blocks this one."""
+    return f"audit-{kind}-{Path(d).name}"
+
+
 def ego(template, job, timeout):
     """Run one ego-browser script built from a template with __JOB__ replaced. Returns stdout."""
     src = (HERE / template).read_text().replace("__JOB__", json.dumps(job))
@@ -98,7 +106,7 @@ def cmd_google(a):
         if (g / "BLOCKED.txt").exists() or (d / "STOP").exists():
             log(d, "stop: BLOCKED.txt or STOP present"); return
         out = g / "raw" / f"{slug(q)}.json"
-        res = ego("google_serp.mjs", {"query": q, "out": str(out), "hl": a.hl, "gl": a.gl}, 150)
+        res = ego("google_serp.mjs", {"query": q, "out": str(out), "hl": a.hl, "gl": a.gl, "space": space(d, "google")}, 150)
         if not out.exists():
             fails += 1; log(d, f"google FAIL {q!r}: {res.strip()[-160:]}")
             if fails >= 3: log(d, "3 Google failures in a row; stopping. Check the browser, then rerun."); return
@@ -169,8 +177,13 @@ def cmd_read(a):
         if (d / "STOP").exists(): log(d, "STOP present"); return
         tmp = d / "read-tmp.json"
         if tmp.exists(): tmp.unlink()
-        res = ego("reddit_read.mjs" if reddit else "quora_read.mjs", {"url": u, "out": str(tmp)}, 120)
+        res = ego("reddit_read.mjs" if reddit else "quora_read.mjs", {"url": u, "out": str(tmp), "space": space(d, a.site)}, 120)
         r = load(tmp, None)
+        if r is None and CONTROL_RE.search(res):
+            save(store, done)
+            log(d, f"STOP: a person has control of the browser task space {space(d, a.site)!r}. Ask them to hand it back "
+                   "(Ego: Return to agent) or close it, then rerun this command. Nothing was skipped.")
+            return
         if r is None:
             log(d, f"read FAIL {u}: {res.strip()[-160:]}"); done[u] = {"error": "read failed"}
         elif r.get("blocked"):
@@ -263,6 +276,21 @@ def cmd_drafts(a):
           " Read each thread's text (drafts-todo.json) before writing; the draft must answer what was asked.")
 
 
+def cmd_draft(a):
+    """Write one drafts.json entry from flags, so drafting needs no inline script."""
+    d = Path(a.dir).expanduser(); drafts = load(d / "drafts.json", {})
+    known = {t["url"] for t in threads(d)}
+    if a.url not in known: sys.exit(f"unknown thread {a.url}: copy the URL from drafts-todo.json")
+    drafts[a.url] = {"skip": a.skip} if a.skip else {"topic": a.topic, "intent": a.intent, "why": a.why, "draft": a.draft}
+    if not a.skip:
+        b = load(d / "brand.json", {})["brand"]
+        bad = [label for rule, label in DRAFT_RULES if not rule(a.draft.strip(), b)]
+        if bad: sys.exit("draft not saved: " + "; ".join(bad))
+    save(d / "drafts.json", drafts)
+    left = len([u for u in known if u not in drafts])
+    print(f"saved; {left} threads still need a draft or a skip")
+
+
 DRAFT_RULES = [
     (lambda s, b: s.startswith(f"(I work with the {b} team.)"), 'starts "(I work with the <Brand> team.)"'),
     (lambda s, b: "—" not in s and "–" not in s, "no em or en dash"),
@@ -287,7 +315,7 @@ def cmd_shots(a):
     for s in shots:
         p = d / "out" / "screenshots" / s["file"]
         if p.exists(): continue
-        res = ego("shot.mjs", dict(s, out=str(p)), 120)
+        res = ego("shot.mjs", dict(s, out=str(p), space=space(d, s["site"])), 120)
         log(d, f"shot {'ok' if p.exists() else 'FAIL'} {s['file']} {'' if p.exists() else res.strip()[-120:]}")
         time.sleep(random.uniform(55, 80))
     print("Open every brand-naming PNG and look at it before you report (signed-in chrome, body below the fold).")
@@ -367,11 +395,13 @@ def main():
     x = s.add_parser("read"); x.add_argument("dir"); x.add_argument("site", choices=["reddit", "quora"]); x.add_argument("--min-gap", type=float, default=40)
     x = s.add_parser("retry"); x.add_argument("dir")
     x = s.add_parser("drafts"); x.add_argument("dir")
+    x = s.add_parser("draft"); x.add_argument("dir"); x.add_argument("url"); x.add_argument("--topic", default="")
+    x.add_argument("--intent", default=""); x.add_argument("--why", default=""); x.add_argument("--draft", default=""); x.add_argument("--skip", default="")
     x = s.add_parser("shots"); x.add_argument("dir"); x.add_argument("--per-site", type=int, default=5)
     x = s.add_parser("build"); x.add_argument("dir")
     a = p.parse_args()
     {"init": cmd_init, "google": cmd_google, "pick": cmd_pick, "read": cmd_read, "retry": retry_blocked,
-     "drafts": cmd_drafts, "shots": cmd_shots, "build": cmd_build}[a.cmd](a)
+     "drafts": cmd_drafts, "draft": cmd_draft, "shots": cmd_shots, "build": cmd_build}[a.cmd](a)
 
 
 if __name__ == "__main__":

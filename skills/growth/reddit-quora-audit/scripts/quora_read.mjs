@@ -2,7 +2,7 @@
 // Read-only. A sign-in wall or CAPTCHA is reported as blocked, never solved.
 const fs = await import("node:fs/promises");
 const JOB = __JOB__;
-const task = await taskSpace("audit-quora");
+const task = await taskSpace(JOB.space || "audit-quora");
 const page = task.page("p1");
 await page.goto(JOB.url, { timeout: 45000 });
 await page.waitForTimeout(5000 + Math.random() * 2000);

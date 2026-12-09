@@ -25,7 +25,7 @@ Everything runs as terminal commands (`python3 scripts/audit.py ...`) on one wor
 4. **Google.** `python3 audit.py google DIR`: one query every 60 to 85 s, so run it in the background and follow `run.log`. It stops on the first CAPTCHA and writes `google/BLOCKED.txt`. Never solve one; wait 30+ minutes, delete nothing, and rerun (it resumes).
 5. **Pick.** `python3 audit.py pick DIR --reddit 20 --quora 12` scores every thread (organic rank on a buyer query, how many queries show it, AI Overview, forum box, brand in title) into `ranked.csv`, `picks.json`, `qpicks.json`. Look at `ranked.csv` and drop off-topic picks from the JSON before reading.
 6. **Read.** `python3 audit.py read DIR reddit`, then `read DIR quora` (background; 40 to 80 s between pages). A CAPTCHA or sign-in wall skips that thread and logs it; two in a row stop that site. `retry DIR` clears skipped threads for a later rerun.
-7. **Drafts.** `python3 audit.py drafts DIR` writes `drafts-todo.json` with each thread's text. Write `drafts.json`: `{"<url>": {"topic": "", "intent": "", "why": "", "draft": ""}}`, or `{"<url>": {"skip": "<reason>"}}` for off-topic, employee, bot or promoted threads. Read the thread first; the draft answers what was asked. Rules, enforced by `build`: starts "(I work with the <Brand> team.)", 2 to 4 sentences, no em or en dash, never "shortlist". Also never knock a competitor and make no claims about the brand's own process or numbers (the brand team checks those).
+7. **Drafts.** `python3 audit.py drafts DIR` writes `drafts-todo.json` with each thread's text. Read each thread, then save one draft per thread with a plain command (no inline scripts or heredocs; those wait for approvals): `python3 audit.py draft DIR "<url>" --topic "..." --intent "..." --why "..." --draft "(I work with the <Brand> team.) ..."`, or `--skip "<reason>"` for off-topic, employee, bot or promoted threads. It refuses a draft that breaks the rules: starts "(I work with the <Brand> team.)", 2 to 4 sentences, no em or en dash, never "shortlist". Also never knock a competitor and make no claims about the brand's own process or numbers (the brand team checks those).
 8. **Screenshots.** `python3 audit.py shots DIR --per-site 5` (brand-naming threads first; write `shots.json` to choose). Open every brand-naming PNG: account chrome hidden, the body in view.
 9. **Build.** `python3 audit.py build DIR`. It refuses until every read thread has a draft or a skip reason and every draft passes. Reddit threads before 2024 are dropped; Quora shows ages ("2y"), listed as shown.
 10. **Report.** The zip, the "Threads naming <Brand>" line per site, what a block skipped, and anything odd (templated praise under different names, an old complaint as the top answer).
@@ -36,6 +36,7 @@ A `thread-scout` lane (template `skills/general/jstack-setup/templates/agents/th
 
 ## Gotchas
 
+- Each job gets its own browser task spaces (`audit-<site>-<job folder>`). If a person holds one (Ego: "You're in control"), `read` stops and says so; hand it back and rerun.
 - Reddit returns 403 to datacenter IPs. Run on a machine with a home or office connection.
 - The Ego profile may be signed in to Google, Reddit or Quora. Reading is fine; click nothing that acts.
 - Keep client names out of this skill and out of committed files.
