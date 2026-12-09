@@ -74,17 +74,21 @@ def cmd_init(a):
     cfg = dict(brand=a.brand, site=a.site, topics=a.topics, cities=a.cities or [], competitors=a.competitors or [],
                created=now())
     save(d / "brand.json", cfg)
-    rank_q, disc_q = [], []
+    # Brand-led first: the threads worth a reply are the ones that name the brand or its rivals.
+    # Topic x city queries only fill what is left (they mostly find "where to buy X in <city>" threads
+    # that name no brand; the 9 Dec tiles audit kept 3 brand threads of 22 when these went first).
+    b = cfg["brand"]; rivals = cfg["competitors"][:5]
+    rank_q = [f"{b} reddit", f"{b} quora", f"{b} reviews reddit", f"{b} reviews quora"]
+    rank_q += [q for x in rivals for q in (f"{b} vs {x} reddit", f"{b} vs {x} quora")]
+    rank_q += [q for t in cfg["topics"] for q in (f"best {t} brand reddit", f"best {t} brand quora")]
+    disc_q = [f'site:reddit.com "{b}"', f'site:quora.com "{b}"']
+    disc_q += [q for t in cfg["topics"] for q in (f'site:reddit.com "{b}" {t}', f'site:quora.com "{b}" {t}')]
     places = cfg["cities"] or [""]
     for t in cfg["topics"]:
         for c in places:
             base = f"{t} {c}".strip()
             rank_q += [f"{base} reddit", f"{base} quora"]
             disc_q += [f"site:reddit.com {base}", f"site:quora.com {base}"]
-    b = cfg["brand"]
-    rank_q += [f"{b} reviews reddit", f"{b} reddit", f"{b} quora"]
-    rank_q += [f"{b} vs {x} reddit" for x in cfg["competitors"][:3]]
-    disc_q += [f'site:reddit.com "{b}"', f'site:quora.com "{b}"']
     queue = [f"{q}\trank" for q in rank_q[: a.max_rank]] + [f"{q}\tdiscovery" for q in disc_q[: a.max_discovery]]
     (d / "google" / "queue.txt").write_text("\n".join(queue) + "\n")
     print(f"init {d}: {len(queue)} Google queries queued (about {len(queue) * 75 // 60} min at human pace).")
@@ -383,6 +387,11 @@ def cmd_build(a):
         kept.sort(key=lambda t: (b not in brands_named(t["alltext"], names), (meta.get(t["url"], {}).get("best") or 99)))
         counts = {n: sum(1 for t in kept if brands_named(t["alltext"], [n])) for n in names}
         skipped = [(t, drafts[t["url"]]["skip"]) for t in allr if drafts[t["url"]].get("skip")]
+        # At most 3 threads that name no brand at all (ours or a rival's): the rest are noise for a brand audit.
+        nobrand = [t for t in kept if not brands_named(t["alltext"], names)]
+        for t in nobrand[3:]:
+            kept.remove(t); skipped.append((t, "names no brand (only the 3 best-ranked of these are kept)"))
+        counts = {n: sum(1 for t in kept if brands_named(t["alltext"], [n])) for n in names}
         L = [f"# {site.capitalize()} scan for {b}, {today}", "",
              f"Threads reviewed in total: {len(allr)}", f"Threads in this file: {len(kept)}",
              f"Threads naming {b}: {counts[b]}",
