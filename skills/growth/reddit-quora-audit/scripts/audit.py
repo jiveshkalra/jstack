@@ -281,6 +281,7 @@ def threads(d):
         out.append(dict(site="reddit", url=u, title=v["title"], where=v.get("sub", ""), date=date,
                         votes=v.get("score", ""), comments=v.get("cc", ""), body=v.get("body", ""),
                         top=[dict(author=c.get("a"), score=c.get("s"), text=c["t"]) for c in cs[:3]],
+                        every=[dict(author=c.get("a"), score=c.get("s"), text=c.get("t") or "") for c in v.get("cs", [])],
                         alltext=v["title"] + " " + v.get("body", "") + " " + " ".join(c.get("t") or "" for c in v.get("cs", []))))
     for u, v in load(d / "qthreads.json", {}).items():
         if "title" not in v: continue
@@ -288,6 +289,7 @@ def threads(d):
         out.append(dict(site="quora", url=u, title=v["title"], where="Quora", date=ans[0]["date"] if ans else "",
                         votes=ans[0]["score"] if ans else "", comments=str(len(ans)), body="",
                         top=[dict(author=x["author"], score=x["score"], text=x["text"]) for x in ans[:3]],
+                        every=[dict(author=x["author"], score=x["score"], text=x["text"]) for x in ans],
                         alltext=v["title"] + " " + (" ".join(x["text"] for x in ans) if ans else v.get("txt", ""))))
     return out
 
@@ -400,6 +402,13 @@ def cmd_build(a):
             if t["top"]:
                 L += ["Top " + ("comments" if site == "reddit" else "answers") + ":", ""]
                 L += [f"> {x['author']} ({x['score'] or '?'}): {x['text'][:300].replace(chr(10), ' ')}" for x in t["top"]] + [""]
+            # A "named: yes" must show its proof: if the quotes above don't contain the brand, quote where it is.
+            shown = t["title"] + " " + t["body"][:400] + " " + " ".join(x["text"][:300] for x in t["top"])
+            if brands_named(t["alltext"], [b]) and not brands_named(shown, [b]):
+                hit = next((x for x in t.get("every", []) if brands_named(x["text"], [b])), None)
+                if hit:
+                    k = re.search(rf"\b{re.escape(b)}\b", hit["text"], re.I).start()
+                    L += [f"Where {b} is named:", "", f"> {hit['author']} ({hit['score'] or '?'}): …{hit['text'][max(0, k - 150):k + 150].replace(chr(10), ' ')}…", ""]
             L += [f"Why {b} should reply: {dr['why']}", "", "Draft reply:", "", dr["draft"].strip(), ""]
         if skipped:
             L += ["## Left out", ""] + [f"- {t['title']} ({t['url']}): {why}" for t, why in skipped] + [""]
