@@ -168,7 +168,9 @@ what to change. The orchestrator then rebuilds, screenshots and looks at every s
 Agents with command approvals (Hermes and similar) flag `python3 -c`, `node -e` and heredoc scripts
 for a human OK that nobody sees, and the step is dropped after a timeout. Write each step as a file in
 `<audit>/scripts/` and run `python3 scripts/<step>.py`. If a site asks for browser permissions (location,
-notifications), don't wait on it: close that page and use the city or store URL from the sitemap instead.
+notifications), don't wait on it: reload the locator and search by city or PIN instead, then read its
+data feed. The roster still comes from the locator feed; the sitemap only counts store pages, which can
+be far fewer than the stores (one tiles brand: 256 store pages, 1,418 stores in its finder).
 
 ## The deck
 
