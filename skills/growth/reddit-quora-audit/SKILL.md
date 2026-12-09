@@ -1,45 +1,41 @@
 ---
 name: reddit-quora-audit
-description: 'Use when asked for a Reddit or Quora thread audit for a brand: real threads, screenshots and honest draft replies, zipped.'
+description: 'Use when asked for a Reddit or Quora thread audit for a brand: Google-ranked threads, screenshots and honest draft replies, zipped.'
 ---
 
 # Reddit and Quora audit
 
-Find real Reddit and Quora threads where people choose, buy or complain about what a brand sells, and hand back one markdown file per site, screenshots and draft replies, zipped. Read-only: never log in, post, vote, comment or follow.
+Find the Reddit and Quora threads Google shows people who search for what a brand sells in the brand's cities, read them, and hand back one markdown file per site, screenshots and draft replies, zipped. Read-only: never sign in, post, vote, comment or follow.
 
-## Output (per site)
+Google is the primary source. Searching inside Reddit or Quora hits a CAPTCHA within a few loads, and what matters is the threads buyers actually see on Google. Threads are then opened one by one by direct URL.
 
-`reddit_<brand>.md` and `quora_<brand>.md`. Header: `# <Site> scan for <Brand>, <date>`, then `Threads reviewed in total`, `Threads in this file`, `Threads naming <Brand>`, `Brand counts`. One block per thread: title, URL, subreddit or space, date, upvotes and comments, topic, intent, brands named, brand named yes/no, post text (exact, about 400 characters), up to 3 top comments or answers (exact, about 300 characters), why the brand should reply, draft reply.
+## Output
 
-Draft rules: start "(I work with the <Brand> team.)", 2 to 4 sentences, no em or en dash, never the word "shortlist", never knock a competitor, no claims about the brand's own process or numbers (the brand team checks those before posting). Put an assertion for these rules in the builder script.
+`out/reddit_<brand>.md`, `out/quora_<brand>.md`, `out/screenshots/` and `out/<brand>_reddit_quora.zip` (with `google_ranked_threads.csv`), copied to `~/Downloads`. Each file opens with threads reviewed, threads in the file, threads naming the brand and brand counts. Each thread has URL, where, date, votes and comments, Google rank and query, topic, intent, brands named, the post (about 400 characters), up to 3 top comments or answers, why the brand should reply, and a draft reply. `build` writes all of it; you write only `drafts.json`.
 
-Also `screenshots/` (3 to 10 per site) and `zip`. Save the zip to `~/Downloads`, never into a repository checkout.
+## Boundary
 
-## Browser setup (do this first)
-
-1. Read the `ego-browser` skill, then run `ego-browser skill` and follow its output; run it again after any `ego-browser upgrade`. If `ego-browser` is not found, follow `~/.agents/skills/ego-browser/references/install.md`.
-2. Work in a fresh directory: `mkdir -p /tmp/audit/out/screenshots`. The scripts read and write `/tmp/audit/` (threads.json, qthreads.json, cands.json, the PNGs). Copy `scripts/` there, edit the `EDIT:` lines (queries, URLs, jobs) and run `ego-browser nodejs < script.mjs`.
-3. Use two named task spaces, `audit-reddit` and `audit-quora` (an empty name errors). The ego browser profile is the user's own and may be signed in to Reddit and Quora. That is fine for reading, but never click vote, follow, answer or comment, and always hide the signed-in chrome before a screenshot.
-4. If a site shows a sign-in wall, a CAPTCHA or a block page, stop that site, tell the user, and use `task.handOff()` for a sign-in. Never solve a CAPTCHA. After a block, wait for a cooldown (at least 30 minutes) and resume at one page a minute or slower.
-5. Leave the task spaces open when done; closing them has errored. Nothing else to clean up.
-
-## Who runs it
-
-A lane that does the audit is a `thread-scout` (template `skills/general/jstack-setup/templates/agents/thread-scout.md`): read-only on the web, writes only under `/tmp/audit/` and `~/Downloads`, never asks the user (it ends its turn with the question and a default), and does the drafting itself because the draft needs the thread text. The coordinating thread owns the reply to the user. Each lane runs about 25 to 40 minutes for 20 reads and 10 screenshots per site, so start it in the background.
+Everything runs as terminal commands (`python3 scripts/audit.py ...`) on one work folder, `~/audits/<brand-slug>/`. The scripts write only there and the zip copy in `~/Downloads`. No installs, no deletes outside that folder, nothing that sends, posts or signs in. If your agent runtime asks for approval on a step, run it as a terminal command instead of an inline code runner.
 
 ## Steps
 
-1. **Understand the brand.** Read its homepage: what it sells, who buys, who competes. Pick 6 to 8 search phrases: the brand name, "<brand> review legit", the category plus "worth it", competitor names, and the common complaint (calls, refund, fraud).
-2. **Search, slowly.** `scripts/reddit_search.mjs` (past year, relevance) and `scripts/quora_search.mjs`. One page load at a time, 40 to 90 s random gaps, a scroll per page. Reddit rate limits after about 13 to 25 rapid loads; human pacing finished 22 reads without a block. Use www.reddit.com, not old.reddit or the JSON endpoints.
-3. **Pick 15 to 22 threads.** Prefer threads naming the brand (sort first), then competitor or category threads at the decision moment. Date 2024 to 2026 only on Reddit. Quora shows ages ("2y", "Jun 11"), not dates: list them as shown and flag anything 3y or older. Drop employee-experience threads, bot answers and promoted answers.
-4. **Read each thread.** `scripts/reddit_read.mjs` (DOM: `shreddit-post` attributes, `[slot="text-body"]`, `shreddit-comment`) and `scripts/quora_read.mjs` plus `scripts/quora_parse.py`. Stdout appears only when the script exits; the script writes JSON as it goes, so check that file for progress.
-5. **Screenshots.** `scripts/reddit_shots.mjs` and `scripts/quora_shot.mjs`: 55 to 80 s gaps. The browser profile may be signed in, so hide the account bar, sidebars, ads and media before capturing (the tidy function does this) and, in long threads, hide comments that do not name a brand. Say so in the reply. Show the brand in view when the thread names it. Open at least the brand-naming PNGs and look at them before you report; the first pass often shows the personal sidebar or leaves the body below the fold.
-6. **Write the files.** Copy the structure in this skill (a Python builder with a per-thread dict of topic, intent, why and draft). Count brands by word-boundary regex, over title, post and shown comments. State what was left out and why, and what is odd (for example, templated positive answers under different names, or an old top answer that is a complaint).
-7. **Zip and report.** `zip -r ~/Downloads/<brand>_reddit_quora.zip *.md screenshots`. Reply with the zip path, the "Threads naming <Brand>" line for each site, caveats, and a ledger.
+1. **Browser.** Read the `ego-browser` skill and run `ego-browser skill`. If it is missing, follow `~/.agents/skills/ego-browser/references/install.md`.
+2. **Brand.** Read the homepage: what it sells, who buys, competitors, cities. Pick 3 to 6 topics in buyer words ("best mattress", "bathroom tiles"), not the brand's jargon.
+3. **Init.** `python3 audit.py init ~/audits/<slug> --brand "<Brand>" --site <url> --topics "<t1>" "<t2>" --cities "<c1>" "<c2>" --competitors "<x1>" "<x2>"`. It queues `<topic> <city> reddit|quora` (counted as rank) and `site:reddit.com|quora.com <topic> <city>` (discovery only: a site: position is not a ranking). Edit `google/queue.txt` if needed; 30 to 45 queries is right.
+4. **Google.** `python3 audit.py google DIR`: one query every 60 to 85 s, so run it in the background and follow `run.log`. It stops on the first CAPTCHA and writes `google/BLOCKED.txt`. Never solve one; wait 30+ minutes, delete nothing, and rerun (it resumes).
+5. **Pick.** `python3 audit.py pick DIR --reddit 20 --quora 12` scores every thread (organic rank on a buyer query, how many queries show it, AI Overview, forum box, brand in title) into `ranked.csv`, `picks.json`, `qpicks.json`. Look at `ranked.csv` and drop off-topic picks from the JSON before reading.
+6. **Read.** `python3 audit.py read DIR reddit`, then `read DIR quora` (background; 40 to 80 s between pages). A CAPTCHA or sign-in wall skips that thread and logs it; two in a row stop that site. `retry DIR` clears skipped threads for a later rerun.
+7. **Drafts.** `python3 audit.py drafts DIR` writes `drafts-todo.json` with each thread's text. Write `drafts.json`: `{"<url>": {"topic": "", "intent": "", "why": "", "draft": ""}}`, or `{"<url>": {"skip": "<reason>"}}` for off-topic, employee, bot or promoted threads. Read the thread first; the draft answers what was asked. Rules, enforced by `build`: starts "(I work with the <Brand> team.)", 2 to 4 sentences, no em or en dash, never "shortlist". Also never knock a competitor and make no claims about the brand's own process or numbers (the brand team checks those).
+8. **Screenshots.** `python3 audit.py shots DIR --per-site 5` (brand-naming threads first; write `shots.json` to choose). Open every brand-naming PNG: account chrome hidden, the body in view.
+9. **Build.** `python3 audit.py build DIR`. It refuses until every read thread has a draft or a skip reason and every draft passes. Reddit threads before 2024 are dropped; Quora shows ages ("2y"), listed as shown.
+10. **Report.** The zip, the "Threads naming <Brand>" line per site, what a block skipped, and anything odd (templated praise under different names, an old complaint as the top answer).
+
+## Who runs it
+
+A `thread-scout` lane (template `skills/general/jstack-setup/templates/agents/thread-scout.md`): read-only on the web, writes only in its work folder and `~/Downloads`, never asks the user (it ends its turn with the question and a default), and writes the drafts itself. A full run is about 45 minutes of Google, 30 of reads and 10 of screenshots.
 
 ## Gotchas
 
-- `ego-browser nodejs < script.mjs`; the task space needs a non-empty name. Run long scripts in the background with `nohup`, then wait with a `while pgrep ...; do sleep 10; done` loop under 10 minutes per call. Foreground `sleep` is blocked.
-- Quora search with a `time=year` filter returns little; plain search finds more. Question pages carry related-question view counts, which are a good traffic signal.
-- Deleting files needs `/usr/bin/trash`, not `rm`.
+- Reddit returns 403 to datacenter IPs. Run on a machine with a home or office connection.
+- The Ego profile may be signed in to Google, Reddit or Quora. Reading is fine; click nothing that acts.
 - Keep client names out of this skill and out of committed files.

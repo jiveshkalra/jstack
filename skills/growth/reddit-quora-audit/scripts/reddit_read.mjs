@@ -1,25 +1,18 @@
+// Reads one Reddit thread by direct URL (JOB.url) into JOB.out. Run by audit.py, which fills __JOB__.
+// Read-only: never clicks vote, join, reply or follow. A CAPTCHA or block page is reported, never solved.
 const fs = await import("node:fs/promises");
-const picks = JSON.parse(await fs.readFile("/tmp/audit/picks.json","utf8"));
-let done = {};
-try { done = JSON.parse(await fs.readFile("/tmp/audit/threads.json","utf8")); } catch {}
+const JOB = __JOB__;
 const task = await taskSpace("audit-reddit");
 const page = task.page("p1");
-for (const u of picks) {
-  if (done[u]) continue;
-  try {
-    await page.goto(u);
-    await page.waitForTimeout(5000); for (let k=0;k<4;k++){ await page.evaluate(()=>window.scrollBy(0, 500+Math.random()*600)); await page.waitForTimeout(2500+Math.random()*3500); }
-    const d = await page.evaluate(()=>{
-      const p=document.querySelector('shreddit-post');
-      if(!p) return null;
-      const cs=[...document.querySelectorAll('shreddit-comment')].map(c=>({a:c.getAttribute('author'),s:c.getAttribute('score'),depth:c.getAttribute('depth'),t:((c.querySelector('[slot="comment"]')||{}).innerText||'')}));
-      return {title:p.getAttribute('post-title'),score:p.getAttribute('score'),cc:p.getAttribute('comment-count'),ts:p.getAttribute('created-timestamp'),sub:p.getAttribute('subreddit-prefixed-name'),author:p.getAttribute('author'),body:((p.querySelector('[slot="text-body"]')||{}).innerText||''),cs};
-    });
-    if(!d){ console.log("NOPOST", u); break; }
-    done[u]=d;
-    console.log("OK", u, d.ts, d.cs.length);
-  } catch(e) { console.log("FAIL", u, String(e.message).slice(0,80)); break; }
-  await fs.writeFile("/tmp/audit/threads.json", JSON.stringify(done,null,1));
-  await page.waitForTimeout(45000+Math.random()*45000);
-}
-console.log("DONE", Object.keys(done).length);
+await page.goto(JOB.url, { timeout: 45000 });
+await page.waitForTimeout(4000 + Math.random() * 2000);
+try { await page.mouse.move(600, 400); for (let k = 0; k < 3; k++) { await page.mouse.wheel(0, 500 + Math.random() * 500); await page.waitForTimeout(1500 + Math.random() * 2500); } } catch (e) {}
+const d = await page.evaluate(() => {
+  const p = document.querySelector("shreddit-post");
+  const head = document.body.innerText.slice(0, 3000);
+  if (!p) return { blocked: true, reason: /captcha|humanity|are you a human|whoa there|blocked/i.test(head) ? "captcha or block page" : "no post on page", pageUrl: location.href, head: head.slice(0, 300) };
+  const cs = [...document.querySelectorAll("shreddit-comment")].map((c) => ({ a: c.getAttribute("author"), s: c.getAttribute("score"), depth: c.getAttribute("depth"), t: (c.querySelector('[slot="comment"]') || {}).innerText || "" }));
+  return { title: p.getAttribute("post-title"), score: p.getAttribute("score"), cc: p.getAttribute("comment-count"), ts: p.getAttribute("created-timestamp"), sub: p.getAttribute("subreddit-prefixed-name"), body: (p.querySelector('[slot="text-body"]') || {}).innerText || "", cs };
+});
+await fs.writeFile(JOB.out, JSON.stringify(d, null, 1));
+console.log(d.blocked ? "BLOCKED" : "OK", JOB.url);

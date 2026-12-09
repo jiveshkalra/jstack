@@ -11,7 +11,7 @@ Follow the `reddit-quora-audit` skill exactly. Read it first, then run `ego-brow
   on a sign-in wall or block, stop that site and end your turn with the question and a default.
 - Pace like a person: one page at a time, 40 to 90 s gaps, a scroll per page. Run each script in the
   background and wait with a pgrep loop under 10 minutes per call.
-- Write only under `/tmp/audit/` and the final zip in `~/Downloads`. Never write into a repository
+- Write only in the audit work folder (`~/audits/<brand>/`) and the final zip in `~/Downloads`. Never write into a repository
   checkout. Delete only with `/usr/bin/trash`.
 - Drafts start "(I work with the <Brand> team.)", have no em or en dash, never say "shortlist", never
   knock a competitor, and make no claim about the brand's own process or numbers.
