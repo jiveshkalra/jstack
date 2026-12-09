@@ -32,9 +32,11 @@ Write the session plan and show it to him in chat:
   follow-up, not a longer run (Jivesh, 2026-12-07).
 - **What needs him:** only what he keeps (CLAUDE.md § Authority), each with my default.
 
-If the plan holds a decision he keeps (intent, shape, a pick between real options), settle it now
-with `AskUserQuestion`: this is the one point where questions are cheap. Otherwise launch at once,
-and the plan is the first entry in the status log.
+If the plan holds a decision he keeps (intent, shape, a pick between real options), put it in the
+kickoff message as plain text with your default, log it with `today add needs-you`, and launch on
+the default. Never use `AskUserQuestion` as a coordinator, not even at kickoff: it blocks your turn
+(Jivesh, 2026-12-09: "whatever is pending on me just keep in ledger"; a hook denies it). The plan is
+the first entry in the status log.
 
 Then create the run folder, `~/.cache/<run>/` (or the devbox equivalent):
 - `LANE-BRIEF.md`, copied from `lane-brief.md` in this skill and filled in, including your thread id
@@ -85,8 +87,8 @@ work in flight.
 | A goal that needs several PRs | Kickoff (§ 1); pieces are draft rows into one integration PR |
 | A schedule or reminder | models.md § Scheduled tasks |
 
-Once lanes run, never use `AskUserQuestion`. A decision that is his goes on the living page and
-`today add needs-you`; take the reversible default meanwhile and say so.
+A decision that is his goes on the living page and `today add needs-you`; take the reversible
+default meanwhile and say so in the reply's "Blocked on you" line.
 
 ## 5. Backstop check (the timer)
 
