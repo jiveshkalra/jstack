@@ -221,6 +221,8 @@ def quora_answers(txt):
         if l.startswith(("Promoted by", "Sponsored by")): promoted = True
         if l == "Follow" and i >= 2 and L[i - 1] == "·" and i + 1 < len(L):
             author = L[i - 2]; j = i + 1; date = ""
+            # Quora shows answers to other questions inline ("Related", then that question): not this thread.
+            if "Related" in L[max(0, i - 6):i - 2]: promoted = True
             while j < len(L) and j < i + 8:
                 x = L[j]
                 if x in ("·", ""): j += 1; continue
@@ -234,8 +236,11 @@ def quora_answers(txt):
             ans.append(dict(author=author, date=date, text=" ".join(body), score=ups, promoted=promoted))
             promoted = False; i = j
         i += 1
-    ans = [x for x in ans if not x["promoted"] and len(x["text"]) > 40]
+    ans = [x for x in ans if not x["promoted"] and not BOT(x["author"]) and len(x["text"]) > 40]
     return ans or quora_answers_signed_out(L)
+
+
+def BOT(author): return author.strip().lower() in ("bot", "assistant", "quora bot")  # Quora's AI answer is not a person
 
 
 AD_RE = re.compile(r"^(Sponsored by|Promoted by|Related questions|Related|Advertisement|Learn More|Sign Up|Apply Now)", re.I)
@@ -252,7 +257,7 @@ def quora_answers_signed_out(L):
             cur.append(l)
     out = []
     for lines, up in blocks:
-        lines = [x for x in lines if x and x not in ("·", "Continue Reading", "(more)") and not x.startswith("… (more)")]
+        lines = [x for x in lines if x and x not in ("·", "Continue Reading", "(more)") and not x.startswith("… (more)") and not re.fullmatch(r"[\d.,]+K?", x)]
         if any(AD_RE.match(x) for x in lines[:3]): continue
         di = next((i for i, x in enumerate(lines) if QDATE.match(x) or re.match(r"^\d+y$|^(Updated )?[A-Z][a-z]{2} \d{1,2}", x)), None)
         if di is None or di == 0: continue
@@ -261,6 +266,7 @@ def quora_answers_signed_out(L):
         name = lambda x: bool(re.fullmatch(r"(Dr\.? )?([A-Z][\w.'-]*)( [A-Z][\w.'-]*){0,3}", x))
         author = lines[di - 1] if name(lines[di - 1]) else (lines[di - 2] if di >= 2 and name(lines[di - 2]) else lines[di - 1])
         m = re.search(r"(\d[\d.]*K?)", up)
+        if BOT(author) or "Bot" in lines[max(0, di - 2):di]: continue
         out.append(dict(author=author, date=lines[di], text=body, score=m.group(1) if m else "", promoted=False))
     return out
 
