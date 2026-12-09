@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# jstack is public: refuse a commit while any file names a client (names come from a private file; see bin/check).
+exec "$(git rev-parse --show-toplevel)/bin/check" --clients

@@ -55,3 +55,9 @@ for s in "$J"/skills/*/*/bin/*; do
     do_ ln -s "$s" "$t"; echo "linked $t"
   fi
 done
+
+# Git hooks for this checkout (.githooks/): pre-commit refuses a commit that names a client (bin/check --clients).
+# Left alone when the checkout already uses another hooks path.
+hp="$(git -C "$J" config --get core.hooksPath || true)"
+if [ -z "$hp" ]; then do_ git -C "$J" config core.hooksPath .githooks; echo "hooks: core.hooksPath = .githooks"
+elif [ "$hp" != ".githooks" ]; then echo "left alone (core.hooksPath is $hp): add .githooks/pre-commit there by hand"; fi

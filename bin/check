@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Checks every skill in jstack (--shared: only the skills in share.txt). Exits non-zero with a fix for each problem.
+# --clients: only the client-name check (run by the pre-commit hook in .githooks/, installed by bin/install).
 set -uo pipefail
 J="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
@@ -7,8 +8,31 @@ SHARED_ONLY=0; [ "${1:-}" = "--shared" ] && SHARED_ONLY=1   # used by bin/export
 shared="$(grep -vE '^(#|$)' "$J/share.txt")"
 err() { echo "FAIL $1"; echo "     fix: $2"; fail=1; }
 
+# jstack is public: no client (or client's rival) name may appear anywhere in it, tracked or new.
+# The names are private, so they live outside the repo, one regex per line (case-insensitive, PCRE).
+# Machines without the file skip the check with a warning.
+CLIENT_NAMES="${JSTACK_CLIENT_NAMES:-$HOME/.agents/private/client-names.txt}"
+check_clients() {
+  if [ ! -f "$CLIENT_NAMES" ]; then
+    echo "warn: $CLIENT_NAMES not found; client-name check skipped (create it: one client name or regex per line)"
+    return
+  fi
+  local pat
+  pat="$(grep -vE '^[[:space:]]*(#|$)' "$CLIENT_NAMES" | sed 's/.*/(?:&)/' | paste -sd'|' -)"
+  [ -n "$pat" ] || return
+  while IFS= read -r hit; do
+    [ -n "$hit" ] || continue
+    err "$(cut -d: -f1,2 <<<"$hit") names a client" "describe it generically, e.g. 'a tiles brand', 'a mattress brand with 57 studios'"
+  done < <(git -C "$J" grep -nIiP --untracked -e "$pat" -- . ':!*.png' ':!*.jpg' ':!*.pdf' 2>/dev/null)
+}
+check_clients
+if [ "${1:-}" = "--clients" ]; then
+  [ $fail -eq 0 ] && echo "ok: no client names"
+  exit $fail
+fi
+
 # Personal or setup-specific text that must not appear in a shared skill (local.md is exempt).
-PERSONAL='Jivesh|Locus|locus-|Reach|Ozone|DAU|devbox|Notion (project|page|database)|~/\.agents|~/\.claude/(models|agents)|/Users/|delegate_task|gpt-6|\b(he|him|his)\b'
+PERSONAL='Jivesh|Locus|locus-|Reach|DAU|devbox|Notion (project|page|database)|~/\.agents|~/\.claude/(models|agents)|/Users/|delegate_task|gpt-6|\b(he|him|his)\b'
 
 names=()
 for d in "$J"/skills/*/*/; do

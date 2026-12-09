@@ -1,0 +1,98 @@
+{
+ "central": {
+  "grade": "verified",
+  "listing_cid": "900000000101",
+  "google_title": "Northwind Home, Central",
+  "google_reviews": 412,
+  "google_phone": "0400 555 101",
+  "website_class": "own"
+ },
+ "old-market": {
+  "grade": "verified",
+  "listing_cid": "900000000102",
+  "google_title": "Northwind Home, Old Market",
+  "google_reviews": 388,
+  "google_phone": "0400 555 602",
+  "website_class": "own"
+ },
+ "harbour-road": {
+  "grade": "verified",
+  "listing_cid": "900000000103",
+  "google_title": "Northwind Home, Harbour Road",
+  "google_reviews": 251,
+  "google_phone": "0400 555 103",
+  "website_class": "home"
+ },
+ "north-park": {
+  "grade": "verified",
+  "listing_cid": "900000000104",
+  "google_title": "Northwind Home, North Park",
+  "google_reviews": 190,
+  "google_phone": "0400 555 604",
+  "website_class": "own"
+ },
+ "station-square": {
+  "grade": "verified",
+  "listing_cid": "900000000105",
+  "google_title": "Northwind Home, Station Square",
+  "google_reviews": 344,
+  "google_phone": "0400 555 605",
+  "website_class": "elsewhere"
+ },
+ "mill-lane": {
+  "grade": "verified",
+  "listing_cid": "900000000106",
+  "google_title": "Northwind Home, Mill Lane",
+  "google_reviews": 120,
+  "google_phone": "0400 555 106",
+  "website_class": "own"
+ },
+ "bayview": {
+  "grade": "verified",
+  "listing_cid": "900000000107",
+  "google_title": "Northwind Home, Bayview",
+  "google_reviews": 96,
+  "google_phone": "0400 555 107",
+  "website_class": "own"
+ },
+ "high-street": {
+  "grade": "verified",
+  "listing_cid": "900000000108",
+  "google_title": "Northwind Home, High Street",
+  "google_reviews": 205,
+  "google_phone": "0400 555 608",
+  "website_class": "home"
+ },
+ "orchard": {
+  "grade": "verified",
+  "listing_cid": "900000000109",
+  "google_title": "Northwind Home, Orchard",
+  "google_reviews": 61,
+  "google_phone": "0400 555 109",
+  "website_class": "own"
+ },
+ "lakeside": {
+  "grade": "verified",
+  "listing_cid": "900000000110",
+  "google_title": "Northwind Home, Lakeside",
+  "google_reviews": 300,
+  "google_phone": "0400 555 610",
+  "website_class": "own"
+ },
+ "west-gate": {
+  "grade": "verified",
+  "listing_cid": "900000000111",
+  "google_title": "Northwind Home, West Gate",
+  "google_reviews": 142,
+  "google_phone": "0400 555 611",
+  "website_class": "home"
+ },
+ "pine-avenue": {
+  "grade": "verified",
+  "listing_cid": "900000000112",
+  "google_title": "Northwind Home, Pine Avenue",
+  "google_reviews": 77,
+  "google_phone": "0400 555 112",
+  "website_class": "own"
+ }
+}

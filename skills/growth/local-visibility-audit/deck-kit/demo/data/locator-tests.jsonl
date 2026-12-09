@@ -1,0 +1,16 @@
+{"type": "city-search", "query": "Riverton", "store_appears": true}
+{"type": "city-search", "query": "Eastport", "store_appears": true}
+{"type": "city-search", "query": "Hillcrest", "store_appears": false}
+{"type": "city-search", "query": "Lakemont", "store_appears": true}
+{"type": "card", "id": "central", "reviews_on_page": 12, "share_link": "right", "page_phone": "0400 555 101"}
+{"type": "card", "id": "old-market", "reviews_on_page": 40, "share_link": "right", "page_phone": "0400 555 102"}
+{"type": "card", "id": "harbour-road", "reviews_on_page": null, "share_link": "right", "page_phone": "0400 555 103"}
+{"type": "card", "id": "north-park", "reviews_on_page": 9, "share_link": "right", "page_phone": "0400 555 104"}
+{"type": "card", "id": "station-square", "reviews_on_page": 25, "share_link": "wrong", "page_phone": "0400 555 105"}
+{"type": "card", "id": "mill-lane", "reviews_on_page": 3, "share_link": "right", "page_phone": "0400 555 106"}
+{"type": "card", "id": "bayview", "reviews_on_page": null, "share_link": "right", "page_phone": "0400 555 999"}
+{"type": "card", "id": "high-street", "reviews_on_page": 18, "share_link": "right", "page_phone": "0400 555 108"}
+{"type": "card", "id": "orchard", "reviews_on_page": 2, "share_link": "wrong", "page_phone": "0400 555 999"}
+{"type": "card", "id": "lakeside", "reviews_on_page": 31, "share_link": "right", "page_phone": "0400 555 110"}
+{"type": "card", "id": "west-gate", "reviews_on_page": 6, "share_link": "wrong", "page_phone": "0400 555 111"}
+{"type": "card", "id": "pine-avenue", "reviews_on_page": 4, "share_link": "right", "page_phone": "0400 555 112"}

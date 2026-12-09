@@ -1,0 +1,13 @@
+id,name,city,phone,lat,lng
+central,"Northwind Home, Central",Riverton,0400 555 101,10.0100,70.0100
+old-market,"Northwind Home, Old Market",Riverton,0400 555 102,10.0200,70.0200
+harbour-road,"Northwind Home, Harbour Road",Riverton,0400 555 103,10.0300,70.0300
+north-park,"Northwind Home, North Park",Riverton,0400 555 104,10.0400,70.0400
+station-square,"Northwind Home, Station Square",Eastport,0400 555 105,10.0500,70.0500
+mill-lane,"Northwind Home, Mill Lane",Eastport,0400 555 106,10.0600,70.0600
+bayview,"Northwind Home, Bayview",Eastport,0400 555 107,10.0700,70.0700
+high-street,"Northwind Home, High Street",Hillcrest,0400 555 108,10.0800,70.0800
+orchard,"Northwind Home, Orchard",Hillcrest,0400 555 109,10.0900,70.0900
+lakeside,"Northwind Home, Lakeside",Lakemont,0400 555 110,10.1000,70.1000
+west-gate,"Northwind Home, West Gate",Lakemont,0400 555 111,10.1100,70.1100
+pine-avenue,"Northwind Home, Pine Avenue",Lakemont,0400 555 112,10.1200,70.1200

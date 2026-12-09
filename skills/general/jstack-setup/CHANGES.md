@@ -111,3 +111,19 @@ and the full re-write.
 function hooks. It loads in new sessions: in one, `/cache-tax` prints the card with
 `guard compact first, then send`.
 
+
+## 2026-12-09-a · agents-md, agent-profiles, setup
+
+**What:** Three changes. (1) The agreement (`templates/AGENTS.md`): regenerable build caches
+(`.next`, `.turbo`, `node_modules`) are deleted directly, never trashed. (2) The `thread-scout`
+profile writes in `~/audits/<brand>/` instead of `/tmp/audit/`. (3) jstack checkouts get a pre-commit
+hook (`.githooks/pre-commit`, set by `bin/install` through `core.hooksPath`) that runs
+`bin/check --clients`: it refuses a commit while any file names a client listed in a private
+names file outside the repo (path at the top of `bin/check`; one name or regex per line; never committed).
+**Why:** Trashed caches filled a disk within a day. The scout's folder now matches the
+reddit-quora-audit skill, which keeps each audit in one work folder. jstack is public, and client
+names had reached it.
+**Apply:** Merge the cache line into the person's AGENTS.md "Operational safety" section and the
+work-folder line into their `thread-scout` profile. Run `bin/install` in the jstack checkout once.
+Maintainers who work on client projects create the private names file; without it the check
+prints a warning and passes.

@@ -1,0 +1,5 @@
+__pycache__/
+deck-kit/index.html
+deck-kit/preview/
+deck-kit/demo/screenshots/
+deck-kit/*.pdf

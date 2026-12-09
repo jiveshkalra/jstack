@@ -1,0 +1,8 @@
+{"engine": "chatgpt", "city": "Riverton", "prompt": "Best furniture store in Riverton", "stores_named": 1}
+{"engine": "gemini", "city": "Riverton", "prompt": "Best furniture store in Riverton", "stores_named": 0}
+{"engine": "chatgpt", "city": "Eastport", "prompt": "Best furniture store in Eastport", "stores_named": 0}
+{"engine": "gemini", "city": "Eastport", "prompt": "Best furniture store in Eastport", "stores_named": 1}
+{"engine": "chatgpt", "city": "Hillcrest", "prompt": "Best furniture store in Hillcrest", "stores_named": 0}
+{"engine": "gemini", "city": "Hillcrest", "prompt": "Best furniture store in Hillcrest", "stores_named": 0}
+{"engine": "chatgpt", "city": "Lakemont", "prompt": "Best furniture store in Lakemont", "stores_named": 2}
+{"engine": "gemini", "city": "Lakemont", "prompt": "Best furniture store in Lakemont", "stores_named": 1}
