@@ -234,7 +234,35 @@ def quora_answers(txt):
             ans.append(dict(author=author, date=date, text=" ".join(body), score=ups, promoted=promoted))
             promoted = False; i = j
         i += 1
-    return [x for x in ans if not x["promoted"] and len(x["text"]) > 40]
+    ans = [x for x in ans if not x["promoted"] and len(x["text"]) > 40]
+    return ans or quora_answers_signed_out(L)
+
+
+AD_RE = re.compile(r"^(Sponsored by|Promoted by|Related questions|Related|Advertisement|Learn More|Sign Up|Apply Now)", re.I)
+
+
+def quora_answers_signed_out(L):
+    """Signed-out Quora: each answer is author, optional credential, age, body, 'Continue Reading', then 'Upvote · N'.
+    Split on the Upvote lines and read each block backwards from its age line."""
+    blocks, cur = [], []
+    for l in L:
+        if l.startswith("Upvote"):
+            blocks.append((cur, l)); cur = []
+        else:
+            cur.append(l)
+    out = []
+    for lines, up in blocks:
+        lines = [x for x in lines if x and x not in ("·", "Continue Reading", "(more)") and not x.startswith("… (more)")]
+        if any(AD_RE.match(x) for x in lines[:3]): continue
+        di = next((i for i, x in enumerate(lines) if QDATE.match(x) or re.match(r"^\d+y$|^(Updated )?[A-Z][a-z]{2} \d{1,2}", x)), None)
+        if di is None or di == 0: continue
+        body = " ".join(x for x in lines[di + 1:] if len(x) > 2)
+        if len(body) < 40: continue
+        name = lambda x: bool(re.fullmatch(r"(Dr\.? )?([A-Z][\w.'-]*)( [A-Z][\w.'-]*){0,3}", x))
+        author = lines[di - 1] if name(lines[di - 1]) else (lines[di - 2] if di >= 2 and name(lines[di - 2]) else lines[di - 1])
+        m = re.search(r"(\d[\d.]*K?)", up)
+        out.append(dict(author=author, date=lines[di], text=body, score=m.group(1) if m else "", promoted=False))
+    return out
 
 
 def threads(d):
@@ -254,7 +282,7 @@ def threads(d):
         out.append(dict(site="quora", url=u, title=v["title"], where="Quora", date=ans[0]["date"] if ans else "",
                         votes=ans[0]["score"] if ans else "", comments=str(len(ans)), body="",
                         top=[dict(author=x["author"], score=x["score"], text=x["text"]) for x in ans[:3]],
-                        alltext=v["title"] + " " + " ".join(x["text"] for x in ans)))
+                        alltext=v["title"] + " " + (" ".join(x["text"] for x in ans) if ans else v.get("txt", ""))))
     return out
 
 
