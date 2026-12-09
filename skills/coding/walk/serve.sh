@@ -15,7 +15,10 @@ free_gb=$(free -g | awk '/^Mem:/{print $7}')
 [ "$free_gb" -ge 6 ] || { echo "only ${free_gb} GB free; wait until 6 GB is free" >&2; exit 2; }
 ss -ltn | grep -q ":$port " && { echo "port $port is already in use" >&2; exit 2; }
 dead=http://127.0.0.1:9
+# AGENT_SANDBOX=true makes the platform's with-product-env treat this server as a sandbox: these explicit values
+# win over the synced .env.local, file-sourced production values are neutralised, and a production URL stops the start.
 systemd-run --user --unit="$unit" --collect -p MemoryMax=6G --working-directory="$repo/$app" --setenv=PATH="$PATH" \
+  --setenv=AGENT_SANDBOX=true \
   --setenv=LOCUS_CLOUD_RUN_WORKER_URL=$dead --setenv=CLOUD_RUN_WORKER_URL=$dead --setenv=REACH_CLOUD_RUN_WORKER_URL=$dead \
   --setenv=REACH_WEB_CLOUD_RUN_WORKER_URL=$dead --setenv=REACH_WORKERS_NOTIFY_URL=$dead --setenv=LOCUS_KEYWORDS_WORKER_URL=$dead \
   --setenv=LOCUS_KEYWORDS_LOCUS_KEYWORDS_WORKER_URL=$dead --setenv=LOCUS_WORKERS_LOCUS_KEYWORDS_WORKER_URL=$dead \
