@@ -187,7 +187,7 @@ def cmd_read(a):
     for u in picks:
         if u in done: continue
         if (d / "STOP").exists(): log(d, "STOP present"); return
-        tmp = d / "read-tmp.json"
+        tmp = d / f"read-tmp-{a.site}.json"  # per site, so the Reddit and Quora reads can run at the same time
         if tmp.exists(): tmp.unlink()
         res = ego("reddit_read.mjs" if reddit else "quora_read.mjs", {"url": u, "out": str(tmp), "space": space(d, a.site)}, 120)
         r = load(tmp, None)
