@@ -39,6 +39,7 @@ const r = await page.evaluate((offset) => {
       continue;
     }
     if (el.getAttribute('role') === 'heading' && !a) {
+      if (!el.getClientRects().length) continue; // collapsed "People also ask" answers carry a hidden "AI Overview" heading
       const t = el.innerText.trim();
       for (const [re, s] of markers) if (re.test(t)) { section = s; break; }
       continue;
