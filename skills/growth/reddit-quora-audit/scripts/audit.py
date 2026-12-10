@@ -112,7 +112,8 @@ def cmd_init(a):
             + [q for al in cfg["aliases"].get(b, []) for x in (f"{al} complaints", f"is {al} legit") for q in (f"{x} reddit", f"{x} quora")] \
             + [q for n in cfg["also"] for q in (f"{n}{at} complaints reddit", f"{n}{at} complaints quora")] \
             + rank_q
-    rank_q += [q for n in cfg["also"] for q in (f"{n}{at} reddit", f"{n}{at} quora")]
+    if cfg["focus"] != "negative":  # in negative focus the --also names get only their complaints searches (weight stays on the brand)
+        rank_q += [q for n in cfg["also"] for q in (f"{n}{at} reddit", f"{n}{at} quora")]
     rank_q += [q for x in rivals for q in (f"{b} vs {x} reddit", f"{b} vs {x} quora")]
     rank_q += [q for t in cfg["topics"] for q in (f"best {t} brand reddit", f"best {t} brand quora")]
     disc_q = [f'site:reddit.com "{b}"', f'site:quora.com "{b}"']
