@@ -38,25 +38,26 @@ See §5 — prefer wrapping them in (a) instead of adding another hand-made job.
    short-circuit above the per-org fan-out — with the `run: () => …` that actually does the work,
    plus `description`, `timezone`, `scheduleCategory`. `/cron-job` matches on `job_type` and
    writes `lastRunAt` / `lastRunStats` back to `locus_global_cron_jobs` (`cron.routes.ts:682-702`).
-3. **Admin visibility**: add the `jobType` to `GLOBAL_ONLY_WORKER_JOB_TYPES` in BOTH
-   `apps/locus-web/lib/trpc/routers/cronJobs.ts:198` and
-   `apps/locus-web/app/dashboard/admin/cron-jobs/page.tsx:58`. Miss either and the job renders as
-   an org-scoped job in the admin UI.
-4. **Deploy locus-workers to prod.** Nothing below works before the new `job_type` is deployed.
-5. **The DB row appears on its own.** `ensureLocusGlobalCronCatalog` (`locus-global-cron.service.ts:72`)
-   inserts every catalog entry with `onConflictDoNothing` on `job_type`. It runs at the start of
-   `listLocusGlobalCronJobs`, `applyLocusGlobalCronJob`, `disableLocusGlobalCronJob`,
-   `runLocusGlobalCronJobNow`, `deleteLocusGlobalCronJob` — not at boot. Opening
-   `/dashboard/admin/cron-jobs` (which calls the catalog query) is enough to create the row.
-   **The row is inserted `is_enabled = false` with `cloud_job_name = NULL`.** A deploy alone
+3. **Admin visibility comes from the catalog.** The admin app (`apps/locus-admin-web`, via
+   `lib/worker.ts`) reads the worker's `GET /internal/cron/admin/catalog` and `/status`
+   (`services/locus-workers/src/routes/cron-admin.routes.ts`). A catalog entry is all it needs; there is
+   no separate list to edit.
+4. **Deploy locus-workers to prod.** Nothing below works before the new `job_type` is deployed. Read it
+   back with `~/.agents/bin/is-live <sha>`, not a release run's head sha.
+5. **The DB row appears on its own.** `ensureLocusGlobalCronCatalog` (`locus-global-cron.service.ts`)
+   inserts every catalog entry with `onConflictDoNothing` on `job_type`, at the start of every catalog
+   call (list, apply, disable, run, delete), not at boot. Opening the cron page in locus-admin-web is
+   enough. **The row is inserted `is_enabled = false` with `cloud_job_name = NULL`.** A deploy alone
    schedules nothing.
-6. **Enable it — human-approved, prod.** Either:
-   - Admin UI: `/dashboard/admin/cron-jobs`, super-admin only, configure the global job and apply
-     (`cronJobs` tRPC → `applyLocusGlobalCronJobViaWorker`, `cronJobs.ts:424`); or
-   - worker route directly:
-     `POST $CLOUD_RUN_WORKER_URL/internal/cron/global/jobs/<jobType>/apply`
-     with `X-Internal-Auth` (or `X-Cron-Api-Key`) and body `{"schedule":"0 3 * * 2","timezone":"UTC"}`
-     (`internal-tasks.routes.ts:196`).
+6. **Enable it (human-approved, prod).** Either:
+   - the cron page in locus-admin-web (super-admin), which calls the route below; or
+   - the worker route directly:
+     `POST <locus-workers URL>/internal/cron/admin/types/<jobType>/apply`
+     with header `X-Cron-Api-Key` (secret `locus-intelligence-cloud-workers-cron-api-key`, held in memory,
+     never printed) and body `{"enable": true}`. Schedule and timezone default to the catalog entry;
+     pass `schedule`/`timezone` only to override. The worker URL is the host of any existing
+     `locus-cron-*` Scheduler job's `httpTarget.uri` (region asia-south1, project geoclarity).
+     `tooling/scripts/keywords-night-window.mjs` (`applyChange`) is a worked example.
 
    `applyLocusGlobalCronJob` (`locus-global-cron.service.ts:100`) creates or updates the Scheduler
    job, resumes it, then sets `schedule`, `timezone`, `cloud_job_name`, `is_enabled = true` on the
