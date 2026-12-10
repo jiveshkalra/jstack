@@ -64,6 +64,14 @@ Read each deploying release back before merging the next deploying PR. Better: d
 several. Long work is stacked and reaches main as one PR (repo `CLAUDE.md`), so there is one CI run
 and one release to wait for, not ten.
 
+When several ready PRs do wait, batch them with `locus pr train <PR...>` (up to 5, one CI run).
+- A train runs for up to 2 hours, so start it on the devbox, in tmux:
+  `ssh locus-devbox 'cd ~/code/locus-platform && tmux new-session -d -s train1 "locus pr train <PRs> --wait-timeout 6600 > ~/.agents/logs/train1.log 2>&1; echo exit=\$? >> ~/.agents/logs/train1.log"'`
+  Restarts of the agent host kill Mac background shells, nohup ones included: three trains died that
+  way on 2026-12-10.
+- Then schedule one check (`schedule_task`, once, about 45 minutes out) that reads the log, and end
+  the turn.
+
 ## Never
 
 Force-push, rebase, add a release-now label, dispatch `release.yml`, migrate by hand, `--force` a
