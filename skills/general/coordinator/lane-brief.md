@@ -52,6 +52,10 @@ Risk: <what could regress> / Check: <how you'll prove it didn't>
 ```
 The coordinator verifies the evidence and answers `go`, `change: …` or `stop: …` in your thread.
 Routine work inside your own lane needs no message. If the send fails, put the message in your final report.
+A lane on another machine than the coordinator (devbox lane, Mac coordinator) cannot message it: the send
+is refused with `capability_denied`. Coordinators: for such lanes, replace this section with "don't send;
+take reversible defaults inside your files, list them in the final report, stop only for out-of-scope files,
+a shared export's behaviour change or the size budget". The coordinator answers in the lane's thread.
 
 ## Report (end of your turn)
 - **Done**, with proof.
