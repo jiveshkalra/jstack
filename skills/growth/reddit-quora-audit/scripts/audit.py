@@ -72,13 +72,17 @@ def cmd_init(a):
     d = Path(a.dir).expanduser(); (d / "google" / "raw").mkdir(parents=True, exist_ok=True)
     (d / "out" / "screenshots").mkdir(parents=True, exist_ok=True)
     cfg = dict(brand=a.brand, site=a.site, topics=a.topics, cities=a.cities or [], competitors=a.competitors or [],
-               created=now())
+               focus=a.focus, created=now())
     save(d / "brand.json", cfg)
     # Brand-led first: the threads worth a reply are the ones that name the brand or its rivals.
     # Topic x city queries only fill what is left (they mostly find "where to buy X in <city>" threads
     # that name no brand; the 9 Dec tiles audit kept 3 brand threads of 22 when these went first).
     b = cfg["brand"]; rivals = cfg["competitors"][:5]
     rank_q = [f"{b} reddit", f"{b} quora", f"{b} reviews reddit", f"{b} reviews quora"]
+    if cfg["focus"] == "negative":
+        # Negative focus: what doubters and unhappy customers search, ahead of everything else.
+        rank_q = [q for x in (f"{b} complaints", f"is {b} legit", f"{b} scam", f"{b} bad experience",
+                              f"{b} worth it", f"{b} problems") for q in (f"{x} reddit", f"{x} quora")] + rank_q
     rank_q += [q for x in rivals for q in (f"{b} vs {x} reddit", f"{b} vs {x} quora")]
     rank_q += [q for t in cfg["topics"] for q in (f"best {t} brand reddit", f"best {t} brand quora")]
     disc_q = [f'site:reddit.com "{b}"', f'site:quora.com "{b}"']
@@ -131,6 +135,9 @@ def cmd_google(a):
 
 
 # ---------------------------------------------------------------- pick
+NEG = re.compile(r"\b(scam|fraud|fake|legit|genuine|complain\w*|worst|bad|avoid|refund|worth|regret|problem\w*|issue\w*|disappoint\w*|cheat\w*|waste)\b", re.I)
+
+
 def cmd_pick(a):
     d = Path(a.dir).expanduser(); cfg = load(d / "brand.json", {})
     names = [cfg.get("brand", "")] + cfg.get("competitors", [])
@@ -154,6 +161,7 @@ def cmd_pick(a):
         e["score"] = ((11 - min(e["best"], 10)) * 5 if e["best"] else 0) + 6 * min(len(e["queries"]), 5) \
             + (10 if e["aio"] else 0) + (6 if e["forum"] else 0) + (15 if cfg.get("brand") in named else 0) \
             + (6 if named and cfg.get("brand") not in named else 0)
+        if cfg.get("focus") == "negative" and NEG.search(e["title"]): e["score"] += 12
         e["named_in_title"] = named
     rows = sorted(agg.values(), key=lambda e: -e["score"])
     with open(d / "ranked.csv", "w", newline="") as f:
@@ -310,7 +318,8 @@ def cmd_drafts(a):
         if t["url"] in drafts: continue
         todo[t["url"]] = dict(title=t["title"], where=t["where"], date=t["date"], brands=brands_named(t["alltext"], names),
                               post=t["body"][:600], top=[x["text"][:300] for x in t["top"]],
-                              fill={"topic": "", "intent": "", "why": "", "draft": "", "skip": ""})
+                              fill={"topic": "", "intent": "", "why": "", "draft": "", "skip": "",
+                                    **({"sentiment": "", "issue": ""} if cfg.get("focus") == "negative" else {})})
     save(d / "drafts-todo.json", todo)
     print(f"{len(todo)} threads need a drafts.json entry: {{url: {{topic, intent, why, draft}}}} or {{url: {{skip: reason}}}}."
           " Read each thread's text (drafts-todo.json) before writing; the draft must answer what was asked.")
@@ -321,7 +330,12 @@ def cmd_draft(a):
     d = Path(a.dir).expanduser(); drafts = load(d / "drafts.json", {})
     known = {t["url"] for t in threads(d)}
     if a.url not in known: sys.exit(f"unknown thread {a.url}: copy the URL from drafts-todo.json")
-    drafts[a.url] = {"skip": a.skip} if a.skip else {"topic": a.topic, "intent": a.intent, "why": a.why, "draft": a.draft}
+    drafts[a.url] = {"skip": a.skip} if a.skip else {"topic": a.topic, "intent": a.intent, "why": a.why, "draft": a.draft,
+                                                     "sentiment": a.sentiment, "issue": a.issue}
+    if not a.skip and load(d / "brand.json", {}).get("focus") == "negative":
+        if not a.sentiment: sys.exit("draft not saved: negative focus needs --sentiment negative|doubt|neutral|positive")
+        if a.sentiment in ("negative", "doubt") and not a.issue:
+            sys.exit("draft not saved: a negative or doubtful thread needs --issue: what is actually wrong, in one plain sentence")
     if not a.skip:
         b = load(d / "brand.json", {})["brand"]
         bad = [label for rule, label in DRAFT_RULES if not rule(a.draft.strip(), b)]
@@ -366,7 +380,8 @@ def cmd_build(a):
     d = Path(a.dir).expanduser(); cfg = load(d / "brand.json", {}); b = cfg["brand"]
     names = [b] + cfg.get("competitors", [])
     drafts = load(d / "drafts.json", {}); meta = load(d / "google-meta.json", {})
-    ts = threads(d)
+    ts = threads(d); neg = cfg.get("focus") == "negative"
+    isneg = lambda t: drafts.get(t["url"], {}).get("sentiment") in ("negative", "doubt")
     missing = [t["url"] for t in ts if t["url"] not in drafts]
     bad = []
     for u, v in drafts.items():
@@ -375,6 +390,8 @@ def cmd_build(a):
             if not rule(v.get("draft", "").strip(), b): bad.append(f"{u}: {label}")
         for k in ("topic", "intent", "why"):
             if not v.get(k): bad.append(f"{u}: missing {k}")
+        if neg and not v.get("sentiment"): bad.append(f"{u}: missing sentiment (negative focus)")
+        if neg and v.get("sentiment") in ("negative", "doubt") and not v.get("issue"): bad.append(f"{u}: missing issue")
     if missing or bad:
         print("BUILD STOPPED. Fix drafts.json:"); [print("  missing:", u) for u in missing]; [print("  ", x) for x in bad]
         sys.exit(1)
@@ -384,7 +401,8 @@ def cmd_build(a):
         kept = [t for t in allr if not drafts[t["url"]].get("skip")]
         if site == "reddit":
             kept = [t for t in kept if not t["date"] or t["date"] >= "2024-01-01"]
-        kept.sort(key=lambda t: (b not in brands_named(t["alltext"], names), (meta.get(t["url"], {}).get("best") or 99)))
+        kept.sort(key=lambda t: (not (neg and isneg(t)), b not in brands_named(t["alltext"], names),
+                                 (meta.get(t["url"], {}).get("best") or 99)))
         counts = {n: sum(1 for t in kept if brands_named(t["alltext"], [n])) for n in names}
         skipped = [(t, drafts[t["url"]]["skip"]) for t in allr if drafts[t["url"]].get("skip")]
         # At most 3 threads that name no brand at all (ours or a rival's): the rest are noise for a brand audit.
@@ -395,7 +413,12 @@ def cmd_build(a):
         L = [f"# {site.capitalize()} scan for {b}, {today}", "",
              f"Threads reviewed in total: {len(allr)}", f"Threads in this file: {len(kept)}",
              f"Threads naming {b}: {counts[b]}",
-             "Brand counts: " + ", ".join(f"{n} {c}" for n, c in counts.items()), "",
+             "Brand counts: " + ", ".join(f"{n} {c}" for n, c in counts.items()), ""]
+        if neg:
+            nn = sum(1 for t in kept if isneg(t))
+            L += [f"Threads speaking badly or doubtfully of {b}: {nn}" + ("" if nn else
+                  f" (none found: no thread we read complains about or doubts {b}; nothing was padded)"), ""]
+        L += [
              "Source: Google results for buyer phrases per topic and city (rank = organic position on a plain query; "
              "site: queries were used only to discover threads). Threads were then read by direct URL, read-only.", ""]
         for i, t in enumerate(kept, 1):
@@ -406,7 +429,9 @@ def cmd_build(a):
                   f"- Upvotes and comments: {t['votes'] or '?'} / {t['comments'] or '?'}", f"- Google: {g}",
                   f"- Topic: {dr['topic']}", f"- Intent: {dr['intent']}",
                   f"- Brands named: {', '.join(brands_named(t['alltext'], names)) or 'none'}",
-                  f"- {b} named: {'yes' if b in brands_named(t['alltext'], names) else 'no'}", ""]
+                  f"- {b} named: {'yes' if b in brands_named(t['alltext'], names) else 'no'}"]
+            if neg: L += [f"- Sentiment about {b}: {dr.get('sentiment')}"] + ([f"- What is actually wrong: {dr['issue']}"] if dr.get("issue") else [])
+            L += [""]
             if t["body"]: L += ["Post:", "", "> " + t["body"][:400].replace("\n", " "), ""]
             if t["top"]:
                 L += ["Top " + ("comments" if site == "reddit" else "answers") + ":", ""]
@@ -440,7 +465,8 @@ def main():
     p = argparse.ArgumentParser(); s = p.add_subparsers(dest="cmd", required=True)
     x = s.add_parser("init"); x.add_argument("dir"); x.add_argument("--brand", required=True); x.add_argument("--site", default="")
     x.add_argument("--topics", nargs="+", required=True); x.add_argument("--cities", nargs="*"); x.add_argument("--competitors", nargs="*")
-    x.add_argument("--max-rank", type=int, default=30); x.add_argument("--max-discovery", type=int, default=12)
+    x.add_argument("--max-rank", type=int, default=30)
+    x.add_argument("--focus", choices=["brand", "negative"], default="brand"); x.add_argument("--max-discovery", type=int, default=12)
     x = s.add_parser("google"); x.add_argument("dir"); x.add_argument("--hl", default="en"); x.add_argument("--gl", default="in")
     x.add_argument("--min-gap", type=float, default=60)
     x = s.add_parser("pick"); x.add_argument("dir"); x.add_argument("--reddit", type=int, default=20); x.add_argument("--quora", type=int, default=12)
@@ -449,6 +475,8 @@ def main():
     x = s.add_parser("drafts"); x.add_argument("dir")
     x = s.add_parser("draft"); x.add_argument("dir"); x.add_argument("url"); x.add_argument("--topic", default="")
     x.add_argument("--intent", default=""); x.add_argument("--why", default=""); x.add_argument("--draft", default=""); x.add_argument("--skip", default="")
+    x.add_argument("--sentiment", choices=["", "negative", "doubt", "neutral", "positive"], default="")
+    x.add_argument("--issue", default="")
     x = s.add_parser("shots"); x.add_argument("dir"); x.add_argument("--per-site", type=int, default=5)
     x = s.add_parser("build"); x.add_argument("dir")
     a = p.parse_args()
