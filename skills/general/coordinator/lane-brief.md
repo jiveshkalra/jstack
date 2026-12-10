@@ -11,6 +11,11 @@ judged by full-data p95"), not an adjective ("fast", "premium").>
 <What lanes may change: structure, data flow, schema, UI. Visible changes are made and shown with
 before/after screenshots; Jivesh switches them on.>
 
+## Size budget
+<About how many changed lines and which files each lane's slice may touch. Over budget: stop and say
+why before writing more. No new docs, helpers, refactors or tests the slice didn't ask for. Codex lanes
+drift big; the coordinator compares `git diff --shortstat` with this before accepting.>
+
 ## Who owns what
 - **<Lane>:** <exclusive files or surfaces>.
 - A fix that needs a file another lane owns goes to the coordinator as a request; don't edit it.
