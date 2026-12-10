@@ -171,6 +171,15 @@ NEG = re.compile(r"\b(scam|fraud|fake|legit|genuine|complain\w*|worst|bad|avoid|
 
 def cmd_pick(a):
     d = Path(a.dir).expanduser(); cfg = load(d / "brand.json", {})
+    if a.add:
+        # A reviewer-checked thread joins the picks as is; earlier picks and reads are kept.
+        for u in a.add:
+            plat, url = canon(u)
+            if plat not in ("reddit", "quora"): sys.exit(f"not a Reddit or Quora thread URL: {u}")
+            f = d / ("picks.json" if plat == "reddit" else "qpicks.json"); cur = load(f, [])
+            if url not in cur: save(f, cur + [url]); print(f"added to {f.name}: {url}")
+            else: print(f"already picked: {url}")
+        return
     names = all_names(cfg)
     agg = {}
     with open(d / "google" / "serp.csv") as f:
@@ -212,6 +221,19 @@ def cmd_pick(a):
     qp += [e["url"] for e in rows if e["platform"] == "quora" and ours(e) and e["url"] not in qp]
     save(d / "picks.json", rp); save(d / "qpicks.json", qp)
     print(f"{len(agg)} unique threads seen on Google; picked {len(rp)} Reddit and {len(qp)} Quora. See ranked.csv.")
+
+
+def cmd_scope(a):
+    """Add own-site aliases or places to an existing job without re-running init (queue and reads are kept)."""
+    d = Path(a.dir).expanduser(); cfg = load(d / "brand.json", None)
+    if cfg is None: sys.exit(f"no brand.json in {d}: run init first")
+    for n, al in parse_aliases(cfg["brand"], a.aliases).items():
+        if n not in in_scope(cfg): sys.exit(f"{n} is not the brand or an --also name: {', '.join(in_scope(cfg))}")
+        cur = cfg.setdefault("aliases", {}).setdefault(n, [])
+        cur += [x for x in al if x not in cur]
+    cfg["place"] = cfg.get("place", []) + [x for x in (a.place or []) if x not in cfg.get("place", [])]
+    save(d / "brand.json", cfg)
+    print(f"aliases: {cfg['aliases']}\nplace: {cfg['place']}\nRerun drafts/build to apply; picks and reads are kept.")
 
 
 # ---------------------------------------------------------------- read
@@ -425,7 +447,7 @@ def cmd_build(a):
     d = Path(a.dir).expanduser(); cfg = load(d / "brand.json", {}); b = cfg["brand"]
     names = all_names(cfg); scope = in_scope(cfg)
     drafts = load(d / "drafts.json", {}); meta = load(d / "google-meta.json", {})
-    ts = threads(d); neg = cfg.get("focus") == "negative"; text_of = {t["url"]: t["alltext"] for t in ts}
+    ts = threads(d); neg = cfg.get("focus") == "negative"; text_of = {t["url"]: t["where"] + " " + t["alltext"] for t in ts}  # a subreddit can name the institution (an own-subreddit alias); counts stay text-only
     isneg = lambda t: drafts.get(t["url"], {}).get("sentiment") in ("negative", "doubt")
     about = lambda t: drafts.get(t["url"], {}).get("about") or b
     old = lambda t: t["site"] == "reddit" and bool(t["date"]) and t["date"] < "2024-01-01"
@@ -556,6 +578,9 @@ def main():
     x = s.add_parser("google"); x.add_argument("dir"); x.add_argument("--hl", default="en"); x.add_argument("--gl", default="in")
     x.add_argument("--min-gap", type=float, default=60)
     x = s.add_parser("pick"); x.add_argument("dir"); x.add_argument("--reddit", type=int, default=20); x.add_argument("--quora", type=int, default=12)
+    x.add_argument("--add", nargs="*", help="thread URLs a reviewer checked: appended to the picks, nothing re-scored")
+    x = s.add_parser("scope"); x.add_argument("dir"); x.add_argument("--aliases", nargs="*", help="as in init: 'Full Name' or 'Name=a|b'")
+    x.add_argument("--place", nargs="*", help="more place names, e.g. a campus locality printed on the institution's own site")
     x = s.add_parser("read"); x.add_argument("dir"); x.add_argument("site", choices=["reddit", "quora"]); x.add_argument("--min-gap", type=float, default=40)
     x = s.add_parser("retry"); x.add_argument("dir")
     x = s.add_parser("drafts"); x.add_argument("dir")
@@ -572,7 +597,7 @@ def main():
     ALIAS.update({cfg["brand"]: al} if isinstance(al, list) else al)  # list = older brand.json
     if cfg.get("place"):
         PLACE.update({n: "|".join(rf"\b{re.escape(p)}\b" for p in cfg["place"]) for n in cfg.get("also", [])})
-    {"init": cmd_init, "google": cmd_google, "pick": cmd_pick, "read": cmd_read, "retry": retry_blocked,
+    {"init": cmd_init, "google": cmd_google, "pick": cmd_pick, "scope": cmd_scope, "read": cmd_read, "retry": retry_blocked,
      "drafts": cmd_drafts, "draft": cmd_draft, "shots": cmd_shots, "build": cmd_build}[a.cmd](a)
 
 
