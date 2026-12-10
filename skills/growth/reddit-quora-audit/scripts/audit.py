@@ -26,6 +26,14 @@ BLOCK_RE = re.compile(r"unusual traffic|not a robot|prove your humanity|are you 
                       r"blocked by network security|request has been blocked", re.I)
 
 
+ALIAS = {}  # brand -> other names people use for it (filled from brand.json in main)
+
+
+def npat(n):
+    """Regex alternation for a name and its aliases, so "Christ Academy" counts as the brand "CAIAS"."""
+    return "|".join(re.escape(x) for x in [n] + ALIAS.get(n, []))
+
+
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:80]
 def now(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 def load(p, default):
@@ -72,17 +80,20 @@ def cmd_init(a):
     d = Path(a.dir).expanduser(); (d / "google" / "raw").mkdir(parents=True, exist_ok=True)
     (d / "out" / "screenshots").mkdir(parents=True, exist_ok=True)
     cfg = dict(brand=a.brand, site=a.site, topics=a.topics, cities=a.cities or [], competitors=a.competitors or [],
-               focus=a.focus, created=now())
+               aliases=a.aliases or [], focus=a.focus, created=now())
     save(d / "brand.json", cfg)
     # Brand-led first: the threads worth a reply are the ones that name the brand or its rivals.
     # Topic x city queries only fill what is left (they mostly find "where to buy X in <city>" threads
     # that name no brand; the 9 Dec tiles audit kept 3 brand threads of 22 when these went first).
     b = cfg["brand"]; rivals = cfg["competitors"][:5]
     rank_q = [f"{b} reddit", f"{b} quora", f"{b} reviews reddit", f"{b} reviews quora"]
+    rank_q += [q for al in cfg["aliases"] for q in (f"{al} reddit", f"{al} quora", f"{al} reviews reddit")]
     if cfg["focus"] == "negative":
         # Negative focus: what doubters and unhappy customers search, ahead of everything else.
         rank_q = [q for x in (f"{b} complaints", f"is {b} legit", f"{b} scam", f"{b} bad experience",
-                              f"{b} worth it", f"{b} problems") for q in (f"{x} reddit", f"{x} quora")] + rank_q
+                              f"{b} worth it", f"{b} problems") for q in (f"{x} reddit", f"{x} quora")] \
+            + [q for al in cfg["aliases"] for x in (f"{al} complaints", f"is {al} legit") for q in (f"{x} reddit", f"{x} quora")] \
+            + rank_q
     rank_q += [q for x in rivals for q in (f"{b} vs {x} reddit", f"{b} vs {x} quora")]
     rank_q += [q for t in cfg["topics"] for q in (f"best {t} brand reddit", f"best {t} brand quora")]
     disc_q = [f'site:reddit.com "{b}"', f'site:quora.com "{b}"']
@@ -157,7 +168,7 @@ def cmd_pick(a):
                 n = int(row["rank"])
                 if e["best"] is None or n < e["best"]: e["best"], e["best_query"] = n, row["query"]
     for e in agg.values():
-        named = [n for n in names if n and re.search(rf"\b{re.escape(n)}\b", e["title"], re.I)]
+        named = brands_named(e["title"], names)
         e["score"] = ((11 - min(e["best"], 10)) * 5 if e["best"] else 0) + 6 * min(len(e["queries"]), 5) \
             + (10 if e["aio"] else 0) + (6 if e["forum"] else 0) + (15 if cfg.get("brand") in named else 0) \
             + (6 if named and cfg.get("brand") not in named else 0)
@@ -306,7 +317,7 @@ def threads(d):
     return out
 
 
-def brands_named(text, names): return [n for n in names if n and re.search(rf"\b{re.escape(n)}\b", text, re.I)]
+def brands_named(text, names): return [n for n in names if n and re.search(rf"\b(?:{npat(n)})\b", text, re.I)]
 
 
 # ---------------------------------------------------------------- drafts
@@ -363,7 +374,7 @@ def cmd_shots(a):
         shots = []
         for site in ("reddit", "quora"):
             for i, t in enumerate([t for t in ts if t["site"] == site][: a.per_site], 1):
-                keep = "|".join(re.escape(n) for n in brands_named(t["alltext"], names)) or None
+                keep = "|".join(npat(n) for n in brands_named(t["alltext"], names)) or None
                 shots.append(dict(file=f"{site}_{i:02d}_{slug(t['title'])[:40]}.png", url=t["url"], site=site, keep=keep))
         save(d / "shots.json", shots)
     for s in shots:
@@ -441,7 +452,7 @@ def cmd_build(a):
             if brands_named(t["alltext"], [b]) and not brands_named(shown, [b]):
                 hit = next((x for x in t.get("every", []) if brands_named(x["text"], [b])), None)
                 if hit:
-                    k = re.search(rf"\b{re.escape(b)}\b", hit["text"], re.I).start()
+                    k = re.search(rf"\b(?:{npat(b)})\b", hit["text"], re.I).start()
                     L += [f"Where {b} is named:", "", f"> {hit['author']} ({hit['score'] or '?'}): …{hit['text'][max(0, k - 150):k + 150].replace(chr(10), ' ')}…", ""]
             L += [f"Why {b} should reply: {dr['why']}", "", "Draft reply:", "", dr["draft"].strip(), ""]
         if skipped:
@@ -466,7 +477,8 @@ def main():
     x = s.add_parser("init"); x.add_argument("dir"); x.add_argument("--brand", required=True); x.add_argument("--site", default="")
     x.add_argument("--topics", nargs="+", required=True); x.add_argument("--cities", nargs="*"); x.add_argument("--competitors", nargs="*")
     x.add_argument("--max-rank", type=int, default=30)
-    x.add_argument("--focus", choices=["brand", "negative"], default="brand"); x.add_argument("--max-discovery", type=int, default=12)
+    x.add_argument("--focus", choices=["brand", "negative"], default="brand")
+    x.add_argument("--aliases", nargs="*", help='other names people use for the brand, e.g. its full name'); x.add_argument("--max-discovery", type=int, default=12)
     x = s.add_parser("google"); x.add_argument("dir"); x.add_argument("--hl", default="en"); x.add_argument("--gl", default="in")
     x.add_argument("--min-gap", type=float, default=60)
     x = s.add_parser("pick"); x.add_argument("dir"); x.add_argument("--reddit", type=int, default=20); x.add_argument("--quora", type=int, default=12)
@@ -480,6 +492,8 @@ def main():
     x = s.add_parser("shots"); x.add_argument("dir"); x.add_argument("--per-site", type=int, default=5)
     x = s.add_parser("build"); x.add_argument("dir")
     a = p.parse_args()
+    cfg = load(Path(a.dir).expanduser() / "brand.json", {})
+    if cfg.get("aliases"): ALIAS[cfg["brand"]] = cfg["aliases"]
     {"init": cmd_init, "google": cmd_google, "pick": cmd_pick, "read": cmd_read, "retry": retry_blocked,
      "drafts": cmd_drafts, "draft": cmd_draft, "shots": cmd_shots, "build": cmd_build}[a.cmd](a)
 
