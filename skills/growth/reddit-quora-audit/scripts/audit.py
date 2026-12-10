@@ -314,12 +314,16 @@ def quora_answers_signed_out(L):
     return out
 
 
+REDDIT_BOTS = {"automoderator", "[deleted]", "[removed]"}  # a mod bot's notice is not a top comment
+
+
 def threads(d):
     out = []
     for u, v in load(d / "threads.json", {}).items():
         if "title" not in v: continue
         date = (v.get("ts") or "")[:10]
-        cs = [c for c in v.get("cs", []) if (c.get("t") or "").strip() and c.get("depth") in ("0", 0, None)]
+        cs = [c for c in v.get("cs", []) if (c.get("t") or "").strip() and c.get("depth") in ("0", 0, None)
+              and (c.get("a") or "").lower() not in REDDIT_BOTS and c["t"].strip() not in ("[deleted]", "[removed]")]
         cs.sort(key=lambda c: -int(c.get("s") or 0) if str(c.get("s") or "0").lstrip("-").isdigit() else 0)
         out.append(dict(site="reddit", url=u, title=v["title"], where=v.get("sub", ""), date=date,
                         votes=v.get("score", ""), comments=v.get("cc", ""), body=v.get("body", ""),
@@ -434,6 +438,14 @@ def cmd_build(a):
         if neg and v.get("sentiment") in ("negative", "doubt") and not brands_named(text_of.get(u, ""), [ab]):
             bad.append(f"{u}: marked {v['sentiment']} about {ab}, but the thread never names {ab} or its aliases"
                        + (" together with its place" if ab in PLACE else "") + " (a similarly named one is not the same): fix --about, or set --sentiment neutral, or --skip")
+    # Drafts are written to each poster: a 5-word phrase in more than 3 drafts is a template, not a reply.
+    grams = {}
+    for u, v in drafts.items():
+        w = re.findall(r"[a-z0-9]+", (v.get("draft") or "").split(")", 1)[-1].lower())
+        for g in {" ".join(w[i:i + 5]) for i in range(len(w) - 4)}: grams.setdefault(g, []).append(u)
+    for g, us in sorted(grams.items(), key=lambda x: -len(x[1])):
+        if len(us) > 3 and not any(g in x for x in bad):
+            bad.append(f'"{g}" repeats in {len(us)} drafts: rewrite them to the poster\'s own detail ({", ".join(us[:4])}...)')
     if missing or bad:
         print("BUILD STOPPED. Fix drafts.json:"); [print("  missing:", u) for u in missing]; [print("  ", x) for x in bad]
         sys.exit(1)
