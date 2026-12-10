@@ -211,7 +211,7 @@ each family, never a pinned version, so the next release is picked up with no ed
 2. Have the person run `/effort high` once in Claude Code; it is remembered.
 3. **Agent profiles.** Link the profiles their role needs (step 4) from the installed
    `jstack-setup/templates/agents/` folder into the `agents` folder of `~/.claude`, so they update with the rest.
-   Each profile sets its own tier: `scout` is `haiku`, low effort; `planner` is `opus`, high; every
+   Each profile sets its own tier: `scout` is `haiku`, low effort; `planner` is `opus`, medium (high only when you ask for it); every
    other profile is `sonnet`, high. Skip any name that already exists there and say so.
 4. Tell the person: for a planning or brainstorming session, switch with `/model opus`, and back
    with `/model sonnet`.

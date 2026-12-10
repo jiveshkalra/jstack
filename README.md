@@ -115,7 +115,7 @@ means editing one row.
 | --- | --- | --- |
 | orchestrator | Claude Fable, else Opus | The thread I talk to: plans, briefs, verifies. No building |
 | scout | Codex `gpt-6-luna` low/medium; Claude Haiku when it needs a Claude tool | Lookups, big reads, long logs, research |
-| planner | Claude Opus, high | Shaping a feature, architecture, cross-cutting code |
+| planner | Claude Opus, medium (high only when you ask) | Shaping a feature, architecture, cross-cutting code |
 | implementer | Claude Sonnet, medium; Luna or Haiku for mechanical edits | Default builder: small fixes, content, docs, minor UI |
 | ui-builder | Claude Opus, plus the `frontend-design` plugin | Every UI build and iteration round |
 | backend-builder | Codex `gpt-6.1-terra` medium; `gpt-6.1-sol` for hard work | Workers, routers, data, migrations, external writes |
@@ -132,7 +132,7 @@ if a reviewer returns an empty or partial round, move one row down and carry the
 | --- | --- | --- | --- |
 | sonnet loop | Claude Sonnet, medium | 2 | Docs, config, small UI |
 | terra loop (default) | Codex `gpt-6.1-terra`, medium | 2; stop after 1 if only nits | Most code changes |
-| opus loop | Claude Opus, high | 3 | Design, UX and architecture judgment |
+| opus loop | Claude Opus, medium | 3 | Design, UX and architecture judgment |
 | sol loop | Codex `gpt-6.1-sol`, medium | 3; up to 5 for security, auth, data loss, concurrency | The riskiest changes |
 
 **Machines.** Heavy work (parallel lanes, builds, typechecks, crawls) runs on a remote devbox; the
@@ -164,7 +164,7 @@ Codex the same tiers are Terra, Luna and Sol. Profiles use the aliases `sonnet`,
 | Profile | Model, effort | Tools | Job |
 | --- | --- | --- | --- |
 | [`scout`](skills/general/jstack-setup/templates/agents/scout.md) | haiku, low | read-only | Find and summarise; never fix |
-| [`planner`](skills/general/jstack-setup/templates/agents/planner.md) | opus, high | all | Brainstorm and plan; the few critical builds |
+| [`planner`](skills/general/jstack-setup/templates/agents/planner.md) | opus, medium | all | Brainstorm and plan; the few critical builds |
 | [`implementer`](skills/general/jstack-setup/templates/agents/implementer.md) | sonnet, high | all | Build one slice or a batch from a brief; stop at a pushed PR |
 | [`ui-builder`](skills/general/jstack-setup/templates/agents/ui-builder.md) | sonnet, high | all | New or design-bearing screens; one finished design, not experiments |
 | [`thread-scout`](skills/general/jstack-setup/templates/agents/thread-scout.md) | sonnet, medium | read-only web | Reddit and Quora thread audit for a brand: screenshots, disclosed draft replies, zip |

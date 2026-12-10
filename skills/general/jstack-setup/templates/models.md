@@ -49,7 +49,7 @@ round, move one row down and carry the findings over.
 | --- | --- | --- | --- |
 | sonnet loop | `sonnet`, medium | 2 | Docs, config, small UI |
 | terra loop (default) | newest Terra, medium | 2 | Most code changes |
-| opus loop | `opus`, high | 3 | Design and architecture judgment |
+| opus loop | `opus`, medium | 3 | Design and architecture judgment |
 | sol loop | newest Sol, medium | 3–5 | Security, auth, data loss, concurrency |
 
 ## Launch
