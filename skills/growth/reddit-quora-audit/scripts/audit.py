@@ -188,7 +188,9 @@ def cmd_pick(a):
                 n = int(row["rank"])
                 if e["best"] is None or n < e["best"]: e["best"], e["best_query"] = n, row["query"]
     for e in agg.values():
-        named = brands_named(e["title"], names)
+        # Google sometimes titles a thread with only its subreddit ("r/Bengaluru"); the URL slug carries the real title.
+        slug = re.sub(r"[_-]+", " ", e["url"].rstrip("/").rsplit("/", 1)[-1])
+        named = brands_named(e["title"] + " " + slug, names)
         e["score"] = ((11 - min(e["best"], 10)) * 5 if e["best"] else 0) + 6 * min(len(e["queries"]), 5) \
             + (10 if e["aio"] else 0) + (6 if e["forum"] else 0) + (15 if cfg.get("brand") in named else 0) \
             + (6 if named and cfg.get("brand") not in named else 0)
@@ -202,8 +204,12 @@ def cmd_pick(a):
                         "y" if e["forum"] else "", e["title"], e["url"]])
     meta = {e["url"]: {k: (sorted(v) if isinstance(v, set) else v) for k, v in e.items()} for e in rows}
     save(d / "google-meta.json", meta)
+    # Brand-first: every thread whose title or URL names the brand is read, even past the cap.
+    ours = lambda e: cfg.get("brand") in e["named_in_title"]
     rp = [e["url"] for e in rows if e["platform"] == "reddit"][: a.reddit]
     qp = [e["url"] for e in rows if e["platform"] == "quora"][: a.quora]
+    rp += [e["url"] for e in rows if e["platform"] == "reddit" and ours(e) and e["url"] not in rp]
+    qp += [e["url"] for e in rows if e["platform"] == "quora" and ours(e) and e["url"] not in qp]
     save(d / "picks.json", rp); save(d / "qpicks.json", qp)
     print(f"{len(agg)} unique threads seen on Google; picked {len(rp)} Reddit and {len(qp)} Quora. See ranked.csv.")
 
@@ -422,13 +428,15 @@ def cmd_build(a):
     ts = threads(d); neg = cfg.get("focus") == "negative"; text_of = {t["url"]: t["alltext"] for t in ts}
     isneg = lambda t: drafts.get(t["url"], {}).get("sentiment") in ("negative", "doubt")
     about = lambda t: drafts.get(t["url"], {}).get("about") or b
+    old = lambda t: t["site"] == "reddit" and bool(t["date"]) and t["date"] < "2024-01-01"
+    old_urls = {t["url"] for t in ts if old(t)}  # too old to reply to: an empty draft is right
     missing = [t["url"] for t in ts if t["url"] not in drafts]
     bad = []
     for u, v in drafts.items():
         if v.get("skip"): continue
         ab = v.get("about") or b
         for rule, label in DRAFT_RULES:
-            if (v.get("draft", "").strip() or ab == b) and not rule(v.get("draft", "").strip(), b): bad.append(f"{u}: {label}")
+            if (v.get("draft", "").strip() or (ab == b and u not in old_urls)) and not rule(v.get("draft", "").strip(), b): bad.append(f"{u}: {label}")
         for k in ("topic", "intent", "why"):
             if not v.get(k): bad.append(f"{u}: missing {k}")
         if neg and not v.get("sentiment"): bad.append(f"{u}: missing sentiment (negative focus)")
@@ -453,13 +461,17 @@ def cmd_build(a):
     for site in ("reddit", "quora"):
         allr = [t for t in ts if t["site"] == site]
         kept = [t for t in allr if not drafts[t["url"]].get("skip")]
-        if site == "reddit":
-            kept = [t for t in kept if not t["date"] or t["date"] >= "2024-01-01"]
+        skipped = [(t, drafts[t["url"]]["skip"]) for t in allr if drafts[t["url"]].get("skip")]
+        # Reddit threads before 2024 are too old to reply to, but one that still ranks is still read by buyers:
+        # never drop it silently. A negative one stays in the file as watch-only; the rest go to Left out with their rank.
+        for t in [t for t in kept if old(t)]:
+            if neg and isneg(t): continue
+            m = meta.get(t["url"], {})
+            kept.remove(t); skipped.append((t, f"posted {t['date']}, before 2024: too old to reply to"
+                                            + (f"; still rank {m['best']} for \"{m['best_query']}\"" if m.get("best") else "")))
         kept.sort(key=lambda t: (not (neg and isneg(t)), scope.index(about(t)) if neg and isneg(t) and about(t) in scope else 0,
                                  b not in brands_named(t["alltext"], names),
                                  (meta.get(t["url"], {}).get("best") or 99)))
-        counts = {n: sum(1 for t in kept if brands_named(t["alltext"], [n])) for n in names}
-        skipped = [(t, drafts[t["url"]]["skip"]) for t in allr if drafts[t["url"]].get("skip")]
         # At most 3 threads that name no brand at all (ours or a rival's): the rest are noise for a brand audit.
         nobrand = [t for t in kept if not brands_named(t["alltext"], names)]
         for t in nobrand[3:]:
@@ -501,15 +513,25 @@ def cmd_build(a):
                 if hit:
                     k = re.search(rf"\b(?:{npat(b)})\b", hit["text"], re.I).start()
                     L += [f"Where {b} is named:", "", f"> {hit['author']} ({hit['score'] or '?'}): …{hit['text'][max(0, k - 150):k + 150].replace(chr(10), ' ')}…", ""]
-            if dr["draft"].strip():
+            if old(t):
+                L += [f"Why it matters: {dr['why']}", "", f"Draft reply: none. Posted {t['date']}, too old to reply to; listed because it still shows on Google.", ""]
+            elif dr["draft"].strip():
                 L += [f"Why {b} should reply: {dr['why']}", "", "Draft reply:", "", dr["draft"].strip(), ""]
             else:
                 L += [f"Why it matters: {dr['why']}", "", f"Draft reply: none. This thread is about {about(t)}, not {b}; listed to watch.", ""]
         if skipped:
             L += ["## Left out", ""] + [f"- {t['title']} ({t['url']}): {why}" for t, why in skipped] + [""]
-        blocked = [u for u, v in load(d / ("threads.json" if site == "reddit" else "qthreads.json"), {}).items() if v.get("blocked")]
-        if blocked:
-            L += ["## Not read (the site showed a CAPTCHA; skipped, never solved)", ""] + [f"- {u}" for u in blocked] + [""]
+        raw = load(d / ("threads.json" if site == "reddit" else "qthreads.json"), {})
+        notread = [(u, "the site showed a CAPTCHA; skipped, never solved" if v.get("blocked") else "the read failed")
+                   for u, v in raw.items() if "title" not in v]
+        if notread:
+            L += ["## Not read", ""] + [f"- {u}: {why}" for u, why in notread] + [""]
+        # Every picked thread is accounted for: in the file, left out with a reason, or not read.
+        shown_urls = {t["url"] for t in kept} | {t["url"] for t, _ in skipped} | {u for u, _ in notread}
+        lost = [u for u in load(d / ("picks.json" if site == "reddit" else "qpicks.json"), []) if u not in shown_urls]
+        if lost:
+            print(f"BUILD STOPPED. {len(lost)} picked {site} threads were never read: run audit.py read {d} {site} first.")
+            [print("  ", u) for u in lost]; sys.exit(1)
         p = out / f"{site}_{slug(b)}.md"; p.write_text("\n".join(L)); files.append(p)
     z = out / f"{slug(b)}_reddit_quora.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
