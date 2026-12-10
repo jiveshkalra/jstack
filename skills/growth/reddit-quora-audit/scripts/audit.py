@@ -38,6 +38,9 @@ def parse_aliases(brand, items):
     return out
 
 
+PLACE = {}  # --also name -> place regex it must appear with (a shared name elsewhere in the world never counts)
+
+
 def in_scope(cfg): return [cfg["brand"]] + cfg.get("also", [])
 def all_names(cfg): return in_scope(cfg) + cfg.get("competitors", [])
 
@@ -93,12 +96,13 @@ def cmd_init(a):
     d = Path(a.dir).expanduser(); (d / "google" / "raw").mkdir(parents=True, exist_ok=True)
     (d / "out" / "screenshots").mkdir(parents=True, exist_ok=True)
     cfg = dict(brand=a.brand, site=a.site, topics=a.topics, cities=a.cities or [], competitors=a.competitors or [],
-               also=a.also or [], aliases=parse_aliases(a.brand, a.aliases), focus=a.focus, created=now())
+               also=a.also or [], place=a.place or [], aliases=parse_aliases(a.brand, a.aliases), focus=a.focus, created=now())
     save(d / "brand.json", cfg)
     # Brand-led first: the threads worth a reply are the ones that name the brand or its rivals.
     # Topic x city queries only fill what is left (they mostly find "where to buy X in <city>" threads
     # that name no brand; the 9 Dec tiles audit kept 3 brand threads of 22 when these went first).
     b = cfg["brand"]; rivals = cfg["competitors"][:5]
+    at = f" {cfg['place'][0]}" if cfg["place"] else ""  # --also names are searched with the place
     rank_q = [f"{b} reddit", f"{b} quora", f"{b} reviews reddit", f"{b} reviews quora"]
     rank_q += [q for al in cfg["aliases"].get(b, []) for q in (f"{al} reddit", f"{al} quora", f"{al} reviews reddit")]
     if cfg["focus"] == "negative":
@@ -106,9 +110,9 @@ def cmd_init(a):
         rank_q = [q for x in (f"{b} complaints", f"is {b} legit", f"{b} scam", f"{b} bad experience",
                               f"{b} worth it", f"{b} problems") for q in (f"{x} reddit", f"{x} quora")] \
             + [q for al in cfg["aliases"].get(b, []) for x in (f"{al} complaints", f"is {al} legit") for q in (f"{x} reddit", f"{x} quora")] \
-            + [q for n in cfg["also"] for x in (f"{n} complaints", f"is {n} worth it") for q in (f"{x} reddit", f"{x} quora")] \
+            + [q for n in cfg["also"] for q in (f"{n}{at} complaints reddit", f"{n}{at} complaints quora")] \
             + rank_q
-    rank_q += [q for n in cfg["also"] for q in (f"{n} reddit", f"{n} quora")]
+    rank_q += [q for n in cfg["also"] for q in (f"{n}{at} reddit", f"{n}{at} quora")]
     rank_q += [q for x in rivals for q in (f"{b} vs {x} reddit", f"{b} vs {x} quora")]
     rank_q += [q for t in cfg["topics"] for q in (f"best {t} brand reddit", f"best {t} brand quora")]
     disc_q = [f'site:reddit.com "{b}"', f'site:quora.com "{b}"']
@@ -332,7 +336,9 @@ def threads(d):
     return out
 
 
-def brands_named(text, names): return [n for n in names if n and re.search(rf"\b(?:{npat(n)})\b", text, re.I)]
+def brands_named(text, names):
+    return [n for n in names if n and re.search(rf"\b(?:{npat(n)})\b", text, re.I)
+            and (n not in PLACE or re.search(PLACE[n], text, re.I))]
 
 
 # ---------------------------------------------------------------- drafts
@@ -426,7 +432,7 @@ def cmd_build(a):
         # A negative is tagged with the institution it is about, and the thread must name that one (or its aliases).
         if neg and v.get("sentiment") in ("negative", "doubt") and not brands_named(text_of.get(u, ""), [ab]):
             bad.append(f"{u}: marked {v['sentiment']} about {ab}, but the thread never names {ab} or its aliases"
-                       " (a similarly named one is not the same): fix --about, or set --sentiment neutral, or --skip")
+                       + (" together with its place" if ab in PLACE else "") + " (a similarly named one is not the same): fix --about, or set --sentiment neutral, or --skip")
     if missing or bad:
         print("BUILD STOPPED. Fix drafts.json:"); [print("  missing:", u) for u in missing]; [print("  ", x) for x in bad]
         sys.exit(1)
@@ -510,7 +516,8 @@ def main():
     x.add_argument("--max-rank", type=int, default=30)
     x.add_argument("--focus", choices=["brand", "negative"], default="brand")
     x.add_argument("--aliases", nargs="*", help="other names from the brand's own site; 'Name=a|b' for an --also name")
-    x.add_argument("--also", nargs="*", help="more names in scope (sister brands or institutions), searched and tagged like the brand"); x.add_argument("--max-discovery", type=int, default=12)
+    x.add_argument("--also", nargs="*", help="more names in scope (sister brands or institutions), searched and tagged like the brand")
+    x.add_argument("--place", nargs="*", help="place names (e.g. a city and its other spelling); an --also name counts only with one"); x.add_argument("--max-discovery", type=int, default=12)
     x = s.add_parser("google"); x.add_argument("dir"); x.add_argument("--hl", default="en"); x.add_argument("--gl", default="in")
     x.add_argument("--min-gap", type=float, default=60)
     x = s.add_parser("pick"); x.add_argument("dir"); x.add_argument("--reddit", type=int, default=20); x.add_argument("--quora", type=int, default=12)
@@ -528,6 +535,8 @@ def main():
     cfg = load(Path(a.dir).expanduser() / "brand.json", {})
     al = cfg.get("aliases") or {}
     ALIAS.update({cfg["brand"]: al} if isinstance(al, list) else al)  # list = older brand.json
+    if cfg.get("place"):
+        PLACE.update({n: "|".join(rf"\b{re.escape(p)}\b" for p in cfg["place"]) for n in cfg.get("also", [])})
     {"init": cmd_init, "google": cmd_google, "pick": cmd_pick, "read": cmd_read, "retry": retry_blocked,
      "drafts": cmd_drafts, "draft": cmd_draft, "shots": cmd_shots, "build": cmd_build}[a.cmd](a)
 
