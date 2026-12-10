@@ -13,7 +13,8 @@ What is here:
 - `deck-kit/`: the deck engine (build.py, render.py, share.py, pdf.sh, shoot.py), template parts and a
   fake-data demo. Start every deck from it (see "Deck kit").
 - `references/briefs/`: one brief per scout lane, with `<placeholders>`. Copy, fill in, send.
-- `scripts/`: `dfs.py` and `gbp_dfs.py` (DataForSEO with a spend cap and ledger), `gbp_match.py`
+- `scripts/`: `dfs_run.py` (the only way to run a DataForSEO step: loads the login from a private env
+  file, enforces the US$1 per-audit cap), `dfs.py` and `gbp_dfs.py` (calls with a spend ledger), `gbp_match.py`
   (listing match grades), `personalisation.py` (how much of each store page is about that store).
 
 Past audits (described generically here; the client folders stay private, outside this repo): a tiles
@@ -99,8 +100,12 @@ brand with about 2,600 dealers (Nov 2026, a stratified sample), a second tiles b
      JSON-LD and microdata, NAP, map, reviews, word count, alt text), third-party store sites,
      PageSpeed on home, locator, store pages, third-party sites and a rival's store page.
    - `BRIEF-dataforseo.md`: listing details and reviews, Maps from the city and at a store, organic,
-     AI answers. Credentials pass process-to-process from the secret store; never printed. Spend log
-     per call (`scripts/dfs.py`, `scripts/gbp_dfs.py`).
+     AI answers. Every billed step runs as `python3 scripts/dfs_run.py <audit-dir> <step.py> [args]`
+     (`gbp_dfs.py`, or a step that does `import dfs`); it reads the login from
+     `~/.config/dataforseo/audit.env` (DFS_LOGIN, DFS_PASSWORD, DFS_CAP; mode 600) into that process
+     only. Never read, print or copy that file, and never call DataForSEO any other way: the runner
+     refuses steps with their own URL or login, a cap above $1, and an audit already at its cap.
+     `python3 scripts/dfs_run.py check <audit-dir>` proves the login (free) and shows balance and spend.
    - `BRIEF-proof.md`: proof chains for every wrong link the finder carries.
 4. **Check lanes every 40 minutes** with a `schedule_task` interval timer; switch it off when done.
 5. **Verify before using.** Open a sample of each scout's screenshots and re-check 2–3 records
