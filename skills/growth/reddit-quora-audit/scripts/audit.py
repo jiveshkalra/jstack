@@ -391,7 +391,7 @@ def cmd_build(a):
     d = Path(a.dir).expanduser(); cfg = load(d / "brand.json", {}); b = cfg["brand"]
     names = [b] + cfg.get("competitors", [])
     drafts = load(d / "drafts.json", {}); meta = load(d / "google-meta.json", {})
-    ts = threads(d); neg = cfg.get("focus") == "negative"
+    ts = threads(d); neg = cfg.get("focus") == "negative"; text_of = {t["url"]: t["alltext"] for t in ts}
     isneg = lambda t: drafts.get(t["url"], {}).get("sentiment") in ("negative", "doubt")
     missing = [t["url"] for t in ts if t["url"] not in drafts]
     bad = []
@@ -403,6 +403,10 @@ def cmd_build(a):
             if not v.get(k): bad.append(f"{u}: missing {k}")
         if neg and not v.get("sentiment"): bad.append(f"{u}: missing sentiment (negative focus)")
         if neg and v.get("sentiment") in ("negative", "doubt") and not v.get("issue"): bad.append(f"{u}: missing issue")
+        # A negative about the brand must name the brand or an alias; a rival with a similar name never counts.
+        if neg and v.get("sentiment") in ("negative", "doubt") and not brands_named(text_of.get(u, ""), [b]):
+            bad.append(f"{u}: marked {v['sentiment']} about {b}, but the thread never names {b} or its aliases"
+                       " (a similarly named rival is not the brand): set --sentiment neutral or --skip")
     if missing or bad:
         print("BUILD STOPPED. Fix drafts.json:"); [print("  missing:", u) for u in missing]; [print("  ", x) for x in bad]
         sys.exit(1)
