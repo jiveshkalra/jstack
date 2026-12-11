@@ -44,7 +44,7 @@ Decide by consequence (CLAUDE.md § Acting):
 | The slice is | Do |
 | --- | --- |
 | Easy to undo, users don't see it | Land it, read production back. |
-| Easy to undo, users see it | Land it hidden (early-access gate or org flag; unlinked for Reach). What cannot hide ships with a `today add live` line saying how to undo it. Jivesh switches it on: `today add needs-you "<screen> ready to switch on"`. |
+| Easy to undo, users see it | Land it hidden (early-access gate or org flag; unlinked for Reach). What cannot hide ships with a line in your reply saying how to undo it. Jivesh switches it on: say "<screen> ready to switch on" in your reply. |
 | Hard to undo, or on the dangerous list | Stop at a ready, unmerged PR and raise it. |
 
 - A row: `locus feature row merge <slug> <id>` merges it into its parent. The integration PR is

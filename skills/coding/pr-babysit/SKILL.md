@@ -50,7 +50,7 @@ In a stack, only the lowest unmerged PR matters.
    check 30 minutes later and stop; if it failed, report the failing step (never retry or migrate
    by hand; the playbook is the repo's `docs/agents/CI-CD.md`); if it succeeded, read production
    back, run `locus feature cleanup <slug>` (dry run first), set the Notion page Status to Done if
-   one was named, add the `~/.agents/bin/today add live` line, and report in under 10 lines.
+   one was named, and report in under 10 lines.
    Then `unwatch_pull_request` and tell him: merged, readback scheduled for <time>.
    A docs-only merge releases nothing; the readback is "main contains the merge commit".
 4. **Reading production back.** A merge is not production. The production tag lags 30 minutes or

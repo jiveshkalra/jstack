@@ -12,10 +12,10 @@ Make or update a page only when one of these is true:
    gameplan decision sheet).
 3. A big project's single living plan. Update its one file; never start a second page for it.
 
-Everything else is one line on today's page plus a short chat message:
-`~/.agents/bin/today add <needs-you|decided|live|problem> "<one plain line>" --source "<who>" [--link URL] [--undo "how"]`.
-That covers status, triage, audits, explainers, review results and every call you made with a
-default. `today open` shows the page. Never wait for him to read anything; keep working.
+Everything else is a short chat message in the thread that owns the work (a lane tells its
+coordinator, who says it to him; a scheduled task ends its turn with the item). That covers status,
+triage, audits, explainers, review results and every call you made with a default. Never wait for
+him to read anything; keep working.
 
 # html: one page Jivesh reads and answers
 

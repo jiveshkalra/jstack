@@ -14,7 +14,7 @@ stat to answer a decision is your job.
 
 CLAUDE.md § Talking to me sets your voice. In addition:
 - Put proof one click away: a link at the end of the line, never pasted evidence.
-- Anything pending on him: `~/.agents/bin/today add needs-you "<line>" --link <url-or-path> --say "<plain line>"`.
+- Anything pending on him: say it in your own thread, in the reply, with a link to the proof. A lane reports it to you; you say it to him.
 
 ## 1. Kickoff (before any lane starts)
 
@@ -33,7 +33,7 @@ Write the session plan and show it to him in chat:
 - **What needs him:** only what he keeps (CLAUDE.md § Authority), each with my default.
 
 If the plan holds a decision he keeps (intent, shape, a pick between real options), put it in the
-kickoff message as plain text with your default, log it with `today add needs-you`, and launch on
+kickoff message as plain text with your default, say it in your own reply, and launch on
 the default. Never use `AskUserQuestion` as a coordinator, not even at kickoff: it blocks your turn
 (Jivesh, 2026-12-09: "whatever is pending on me just keep in ledger"; a hook denies it). The plan is
 the first entry in the status log.
@@ -87,7 +87,7 @@ work in flight.
 | A goal that needs several PRs | Kickoff (§ 1); pieces are draft rows into one integration PR |
 | A schedule or reminder | models.md § Scheduled tasks |
 
-A decision that is his goes on the living page and `today add needs-you`; take the reversible
+A decision that is his goes on the living page and in your reply; take the reversible
 default meanwhile and say so in the reply's "Blocked on you" line.
 
 ## 5. Backstop check (the timer)
@@ -111,7 +111,7 @@ A quiet check is one line to him. When no lane runs, disable the timer.
   focus for auth or scope changes, and every finding answered.
 - Merge with the repo's merge command on green CI at the exact head. Then schedule one production
   readback and stop.
-- Done means live and read back. Then update STATUS.md, the living page and the daily page (`live`).
+- Done means live and read back. Then update STATUS.md and the living page.
 
 ## 7. Board and reporting
 
