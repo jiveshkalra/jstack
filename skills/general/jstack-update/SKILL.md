@@ -35,7 +35,9 @@ Each entry says what changed, why, and how to apply it. Back up every file befor
 - **cache:** `cache-guard` is linked, so the script is already current. Re-run SETUP.md's "Protect
   the prompt cache" step for
   each of their agents: add the hook entries that are missing, change none that exist, and prove
-  each guard as that step says.
+  each guard as that step says. For Claude Code that is `claude-cache-mod`: it installs the
+  compact-when-cold mod if it is missing and otherwise updates it to the newest commit, so run it
+  on every update even when no entry mentions the mod.
 - **hooks, agent-profiles:**
   - `untouched` file: replace it with the new template, then `jstack-changes record` it again.
   - `edited` file: apply only jstack's own change (the printed diff) to their version, show them

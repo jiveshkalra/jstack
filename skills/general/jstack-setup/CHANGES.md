@@ -127,3 +127,18 @@ names had reached it.
 work-folder line into their `thread-scout` profile. Run `bin/install` in the jstack checkout once.
 Maintainers who work on client projects create the private names file; without it the check
 prints a warning and passes.
+
+## 2026-12-11-a · cache, setup
+
+**What:** The compact-when-cold mod is now installed and updated by one script,
+`claude-cache-mod` (in `jstack-setup/bin`), instead of by the steps in prose. It sets
+`CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1`, removes a `CLAUDE_CODE_PLUGIN_DIRS` entry that points at a
+checkout of the mod, adds the mod's marketplace, installs and enables it, turns cache-tax off, and
+prints the proof. The mod itself now also shows its cold-write cost line in T3 Code, and has no
+`version` field, so every pushed commit is an update.
+**Why:** A checkout path in `PLUGIN_DIRS` differs per machine and goes stale; the marketplace
+install loads the same pushed commit everywhere and a re-run updates it. The earlier entry only
+described the install, so machines drifted.
+**Apply:** Claude Code only. Link `jstack-setup/bin/claude-cache-mod` into `~/.jstack/bin` if it is not
+there, then run it (it backs up `settings.json` itself). Prove it: `claude-cache-mod --check` prints
+`in place`, and a new session's `/cache-tax` prints the card. Run it again on every later update.

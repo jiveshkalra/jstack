@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""claude-cache-mod: install, enable and update the compact-when-cold mod for Claude Code.
+
+    claude-cache-mod            install it, or update it to the newest pushed commit; safe to re-run
+    claude-cache-mod --check    only report the state; change nothing (exit 1 if it is not in place)
+
+It makes sure of four things, and prints the proof:
+  1. CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1 is in `env` in ~/.claude/settings.json (mods need it);
+  2. no CLAUDE_CODE_PLUGIN_DIRS entry points at a checkout of the mod (that would load it twice);
+  3. compact-when-cold is installed from its marketplace and enabled, at the newest commit;
+  4. cache-tax is off (with both on, cache-tax pauses the message before the mod can compact).
+The settings file is backed up (settings.json.bak-<stamp>) before any change. New sessions load the mod;
+running ones keep what they started with. Stdlib only.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+REPO = "jiveshkalra/compact-when-cold"
+MARKET = "compact-when-cold"
+PLUGIN = "compact-when-cold@compact-when-cold"
+CACHE_TAX = "cache-tax@claude-code-mods"
+SETTINGS = os.path.expanduser("~/.claude/settings.json")
+CHECK = "--check" in sys.argv[1:]
+
+
+def claude(*args, check=True):
+    # Run from a neutral folder so a project's own settings never change what is installed at user scope.
+    r = subprocess.run(["claude", *args], capture_output=True, text=True, cwd=os.path.expanduser("~"))
+    if check and r.returncode != 0:
+        sys.exit(f"claude {' '.join(args)} failed:\n{(r.stdout + r.stderr).strip()}")
+    return r
+
+
+def plugins():
+    return json.loads(claude("plugin", "list", "--json").stdout)
+
+
+def marketplaces():
+    return json.loads(claude("plugin", "marketplace", "list", "--json").stdout)
+
+
+if not shutil.which("claude"):
+    sys.exit("claude-cache-mod: the claude command is not on PATH; install Claude Code first.")
+
+try:
+    with open(SETTINGS) as f:
+        settings = json.load(f)
+except FileNotFoundError:
+    settings = {}
+
+problems = []
+
+# 1 and 2: the settings file.
+env = settings.setdefault("env", {})
+changed = False
+if env.get("CLAUDE_CODE_ENABLE_FUNCTION_HOOKS") != "1":
+    problems.append("function hooks are off")
+    env["CLAUDE_CODE_ENABLE_FUNCTION_HOOKS"] = "1"
+    changed = True
+dirs = env.get("CLAUDE_CODE_PLUGIN_DIRS", "")
+if "compact-when-cold" in dirs:
+    problems.append("CLAUDE_CODE_PLUGIN_DIRS loads a checkout of the mod")
+    kept = [d for d in dirs.split(os.pathsep) if d and "compact-when-cold" not in d]
+    if kept:
+        env["CLAUDE_CODE_PLUGIN_DIRS"] = os.pathsep.join(kept)
+    else:
+        del env["CLAUDE_CODE_PLUGIN_DIRS"]
+    changed = True
+enabled = settings.get("enabledPlugins", {})
+if enabled.get(CACHE_TAX) is True:
+    problems.append("cache-tax is enabled")
+    enabled[CACHE_TAX] = False
+    changed = True
+
+# 3: the plugin.
+if not any(m["name"] == MARKET for m in marketplaces()):
+    problems.append("the marketplace is not added")
+installed = {p["id"]: p for p in plugins()}
+if PLUGIN not in installed:
+    problems.append("the mod is not installed")
+elif not installed[PLUGIN]["enabled"]:
+    problems.append("the mod is installed but disabled")
+if CACHE_TAX in installed and installed[CACHE_TAX]["enabled"]:
+    problems.append("cache-tax is enabled")
+
+if CHECK:
+    print("not in place: " + "; ".join(sorted(set(problems))) if problems else "in place")
+    sys.exit(1 if problems else 0)
+
+if changed:
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    backup = f"{SETTINGS}.bak-{stamp}"
+    if os.path.exists(SETTINGS):
+        shutil.copy2(SETTINGS, backup)
+        print(f"backed up settings to {backup}")
+    os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+    with open(SETTINGS, "w") as f:
+        json.dump(settings, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+if not any(m["name"] == MARKET for m in marketplaces()):
+    claude("plugin", "marketplace", "add", REPO)
+else:
+    claude("plugin", "marketplace", "update", MARKET)
+if PLUGIN not in installed:
+    claude("plugin", "install", PLUGIN)
+else:
+    claude("plugin", "update", PLUGIN)
+    if not installed[PLUGIN]["enabled"]:
+        claude("plugin", "enable", PLUGIN)
+if CACHE_TAX in installed and installed[CACHE_TAX]["enabled"]:
+    claude("plugin", "disable", CACHE_TAX)
+
+# Proof, read back from the engine and the file, not from what this script meant to do.
+after = {p["id"]: p for p in plugins()}
+with open(SETTINGS) as f:
+    env_after = json.load(f).get("env", {})
+mod = after.get(PLUGIN)
+ok = bool(mod and mod["enabled"]) and env_after.get("CLAUDE_CODE_ENABLE_FUNCTION_HOOKS") == "1" \
+    and not (CACHE_TAX in after and after[CACHE_TAX]["enabled"]) and "compact-when-cold" not in env_after.get("CLAUDE_CODE_PLUGIN_DIRS", "")
+print(f"compact-when-cold: {'enabled at commit ' + mod['version'] if mod and mod['enabled'] else 'NOT enabled'}")
+print(f"CLAUDE_CODE_ENABLE_FUNCTION_HOOKS={env_after.get('CLAUDE_CODE_ENABLE_FUNCTION_HOOKS')}")
+print(f"cache-tax: {'enabled (must be off)' if CACHE_TAX in after and after[CACHE_TAX]['enabled'] else 'off'}")
+print("Start a new Claude Code session to load it; /cache-tax prints its card." if ok else "NOT in place: run with --check for what is missing.")
+sys.exit(0 if ok else 1)

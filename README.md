@@ -194,15 +194,16 @@ three things:
   itself if a ping finds the cache already gone.
 - **Keeps score.** `/cache-tax` shows warm or cold, context size, the cold price and the break-even.
 
-Install, at the prompt of a terminal session:
+`jstack setup` installs it, and `jstack update` keeps it current, through one script:
 
-```
-/plugin install compact-when-cold --marketplace jiveshkalra/compact-when-cold
+```sh
+~/.jstack/bin/claude-cache-mod          # install or update; --check only reports
 ```
 
-Mods need function hooks, which are early access: add
-`"env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" }` to `~/.claude/settings.json`. Turn off
-`cache-tax` if you have it; with both on it pauses the message first.
+It sets `"env": { "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1" }` in `~/.claude/settings.json` (mods need
+function hooks, which are early access), installs the mod from its marketplace
+(`jiveshkalra/compact-when-cold`) and turns `cache-tax` off, since with both on it pauses the
+message first. To do it by hand instead, see the mod's README.
 
 **Other agents.** `jstack setup` installs [`cache-guard`](skills/general/jstack-setup/bin/cache-guard)
 on Codex, Factory Droid, Gemini CLI and Cursor: the same stop-once on a cold, big session, through
