@@ -9,7 +9,7 @@ Jivesh is not watching this thread; your messages go unread until long after you
 from its current state to the end below. Only an explicit "full send" or "full stop" triggers this.
 
 - **Full send**: the `/ship` path to production. Merge, follow the release, read production back,
-  clean up. `/ship` § 5 still applies: a hidden or daily-page change ships; a change that is hard to
+  clean up. `/ship` § 5 still applies: a hidden or reply-reported change ships; a change that is hard to
   undo or on the dangerous list stops at a ready PR.
 - **Full stop** (said by Jivesh, an order): the same work, but stop at a ready, unmerged PR.
 
