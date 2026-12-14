@@ -50,7 +50,7 @@ Decide by consequence (CLAUDE.md § Acting):
 - A row: `locus feature row merge <slug> <id>` merges it into its parent. The integration PR is
   marked ready only when every row has merged.
 - A PR into `main`: `/pr-babysit`. A lane stops at "PR ready, CI started"; the owning thread is
-  woken by `watch_pull_request`, merges with `locus pr merge`, and schedules the readback.
+  woken by `watch_pull_request`, merges with `locus pr train` (or `locus pr merge` for a lone PR), and schedules the readback.
 - Review comments are work: answer each, with evidence where you disagree.
 - Same failure twice: stop, write it down (page **Now** or the report), move on.
 

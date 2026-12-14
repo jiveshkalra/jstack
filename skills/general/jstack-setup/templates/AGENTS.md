@@ -103,6 +103,9 @@ Track these where I can see them (a sheet is fine), and log each when it happens
   main; every other PR of that work is a draft into its branch.
 - **Only the integration PR is marked ready,** once, when everything in it is done, and it merges
   only with green CI on its exact head.
+- **Merge with the train.** When your repo has a merge queue or train, it is the default merge: it
+  batches every ready, green PR into one CI run. Merge a single PR alone only when nothing else
+  waits, and never start a second train while one runs; ask its owner to add your PR.
 
 ## Machines
 
