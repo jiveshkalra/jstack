@@ -49,7 +49,10 @@ Then create the run folder, `~/.cache/<run>/` (or the devbox equivalent):
 Each lane is a `delegate_task` (mode async, model per models.md). The brief:
 - opens with `Role: read and follow <role file>.`, then `Read <run>/LANE-BRIEF.md first.`;
 - gives the lane's name, owned files, `Goal:` and `Done when:`;
-- quotes his words where they matter.
+- quotes his words where they matter;
+- when Jivesh names a reference page or product, attaches a full-page screenshot of it and a
+  section-by-section map of what it does. A URL alone gets a partial copy (2026-12-17: the AI app
+  pages kept the old blocks and copied only Ubersuggest's hero).
 
 A build brief without a "Talk to the coordinator" section (its own, or the LANE-BRIEF it points to)
 is blocked by `workflow_guard.py`. A one-off scout or reviewer doesn't need one.
