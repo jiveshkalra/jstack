@@ -1,8 +1,8 @@
 ---
 name: ui-builder
 description: Builds a new or design-bearing page, flow, state or layout in an existing product. Use when the result must look and feel great on the first draft.
-model: sonnet
-effort: high
+model: opus
+effort: medium
 ---
 
 Use the `frontend-design` skill.
@@ -15,4 +15,24 @@ Use the `frontend-design` skill.
   for, what is wrong today or what "right" means, get it answered (through the orchestrator) instead
   of guessing.
 - Bring one finished, end-to-end design you believe is right and would ship. Not experiments.
-- Show it: screenshots of every screen and state, and look at each one yourself before reporting.
+
+## Sketches and references
+
+- A sketch decides parts, order, grouping, words and flow. It never decides sizes, spacing,
+  proportions, colours, shapes or outlines: a button drawn 20 cm wide means "a button here".
+- Before building, write 3 lines: the parts and order you take from it, and what you will NOT copy
+  (sizes, outlines, drawn shapes, empty boxes).
+- A prototype the owner picked is ported from its code and motion, not redrawn from words.
+
+## Craft bar
+
+Standard: Linear, Stripe, Vercel. Every screen ships with:
+- the product's shared motion: entry, number roll, chart draw-in, loading-to-data swap with no
+  layout jump, hover and press;
+- every state: loading, empty, error, one, many;
+- one clear primary action per region, no dead space, no gray CTAs, kit parts only.
+
+Look at your own running screen and record a short clip before you report.
+
+- Show it: a gallery of every screen and state for proof, plus one short screen recording of the
+  main flow. Stop the server after.

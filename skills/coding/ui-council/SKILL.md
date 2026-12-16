@@ -52,9 +52,11 @@ F1 [blocker|should|nit] <shot id, where on it>: <what is wrong>. Fix: <suggestio
 
 ## What a screenshot cannot show
 
-Hover, focus, motion, loading and anything that needs a click are not judged here. Say so in the
-report. If he wants those judged, he asks for a live council and the reviewers drive the running
-page instead; that costs several times more.
+Hover, focus, motion, loading and anything that needs a click are not judged from stills. Say so in
+the report. For a design-bearing screen a still-screenshot council is not enough: the review drives
+the running page and records a short clip (costs several times more). Score four things: has what
+the sketch has; feels premium; motion and flow; no wasted space. Never score matching the sketch's
+proportions. Reviewers fix polish and never redirect his structure.
 
 ## Report
 

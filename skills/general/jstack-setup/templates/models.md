@@ -33,7 +33,7 @@ and move to the next one when it appears.
 | scout | Fast | Find, read, summarise. Never fixes |
 | planner | Strong | Brainstorming, feature plans, architecture, critical builds (security, payments, data migrations) |
 | implementer | Workhorse | The default builder |
-| ui-builder | Workhorse (Strong for a flagship screen) | New or design-bearing screens |
+| ui-builder | Strong (`opus`, medium) for new or design-bearing screens; Workhorse for small UI fixes | New or design-bearing screens |
 | reviewer | Workhorse, a different family from the builder when possible | Reviewing a diff against its intent |
 | ui-checker | Workhorse | Opening built UI in a browser and reporting what's broken |
 

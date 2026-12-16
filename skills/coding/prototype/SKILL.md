@@ -21,7 +21,9 @@ what is in his head.
 
 Three rules follow, and they outrank everything below:
 1. **His picture leads.** A reference, a sketch or a described layout from him is the starting
-   point. Draw it faithfully first. Your own ideas are offered beside it, never instead of it.
+   point. Draw its structure first: parts, order, grouping and words in grey boxes. His drawn
+   sizes and proportions are accidents of drawing, never copied. Your own ideas are offered beside
+   it, never instead of it.
 2. **Rough before polished.** Nothing is styled until the layout is locked.
 3. **One named change per round.** Never re-roll the whole thing from a reaction.
 
@@ -48,7 +50,8 @@ One self-contained HTML file. Grey boxes, system font, no colour, no icons, no p
 no dev server. Real labels and content shaped like the real data, because lorem ipsum hides whether
 a layout works. Three or four layouts, labelled A to D, each full width, one under the other.
 
-- If he gave a picture: **A is his idea, drawn faithfully.** The others each change one thing about
+- If he gave a picture: **A is his idea, with his structure** (parts, order, grouping, words; grey
+  boxes, so "faithful" means structure only). The others each change one thing about
   the structure (what comes first, how things are grouped, how dense it is), with a one-line reason.
 - If he gave none: each layout starts from a different answer to "what does this person need
   first", stated in one line above it.
@@ -86,7 +89,8 @@ with your own guesses as the options.
 ### 4. Polish the locked layout, once
 
 Only now build it properly: the product's own components and tokens, real states, desktop and
-phone. New or design-bearing screens go through the `ui-builder` role. Before showing it, put it
+phone. The styled build takes its structure from his picture and its look and motion from the kit
+and the `ui-builder` craft bar, never from his drawn proportions. New or design-bearing screens go through the `ui-builder` role. Before showing it, put it
 next to two existing screens of the same product; if it could belong to any product, it is not
 done. Show a screenshot gallery, each shot labelled.
 
