@@ -30,6 +30,9 @@ Standard: Linear, Stripe, Vercel. Every screen ships with:
   layout jump, hover and press;
 - every state: loading, empty, error, one, many;
 - one clear primary action per region and no dead space.
+- sizes from the standard Tailwind scale and kit tokens only (`size-4`, `gap-3`, `text-sm`,
+  `rounded-xl`, `max-w-md`, `bg-primary`). A sketch's measurements are never copied: no bracket
+  values like `w-[37px]` or `text-[13px]`, no inline px.
 
 Before you report, look at your running screen. Show it with a gallery of every screen and state
 plus one short screen recording of the main flow. Stop the server after.
