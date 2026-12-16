@@ -273,6 +273,7 @@ under 50 words, because every description loads into every session.
 | Skill | What it does |
 | --- | --- |
 | `codex-imagegen` | Concept images of a screen, grounded in real references |
+| `make-interfaces-feel-better` | Polish details for built UI: radius, alignment, wrapping, numbers, motion, hit areas (trial, from ECC) |
 | `sit-ui` | Settles a screen's requirement, then brings back one finished design |
 | `stack-diagram` | Architecture diagrams with real logos (HTML, PNG or React) |
 
