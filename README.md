@@ -231,7 +231,7 @@ Counted from my Claude Code sessions (November 2026); Codex sessions aren't coun
 | `coordinator` | 7 | "be my coordinator" | A whole day of work through one thread (see above) |
 | `sit` | 6 | "sit with me on X" | When I can't yet say what I want. The agent reads everything first, asks only what needs me, and leaves a board the build starts from |
 
-Close behind: `ship`, `file-pr`, `pr-babysit`, `prod-cron-job`, `brainstorming`, `sit-ui`,
+Close behind: `ship`, `file-pr`, `pr-babysit`, `prod-cron-job`, `sit-ui`,
 `stack-diagram`. The understanding skills (`restate`, `teach`, `check-in`,
 `wait-what`) are mostly said in plain words rather than invoked, so they don't show in the counts,
 but they're the ones I'd install first.
@@ -246,7 +246,7 @@ Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md`. Descriptio
 under 50 words, because every description loads into every session.
 
 **Shared** (written for anyone): `sit`, `sit-ui`, `restate`, `teach`,
-`check-in`, `wait-what`, `file-pr`, `blast-radius`, `brainstorming`, `stack-diagram`,
+`check-in`, `wait-what`, `file-pr`, `blast-radius`, `stack-diagram`,
 `jstack-setup`.
 
 ### coding
@@ -279,7 +279,6 @@ under 50 words, because every description loads into every session.
 
 | Skill | What it does |
 | --- | --- |
-| `brainstorming` | Explores intent and design before building something new |
 | `check-in` | Mid-task: what's done, pending, happening now and next |
 | `coordinator` | One thread routes all work to builder lanes |
 | `correct` | Turns each repeated mistake from a session into a check |
@@ -349,5 +348,5 @@ nowhere.
 
 `teach` (with how and why), `restate` (with sharpen), `sit` and `blast-radius` build on Lauren Tan's pstack.
 `file-pr`, `council`, `full-send`, `modernize`, `pr-babysit` and `review-loop` are adapted from Theo
-Browne's tstack (MIT, `NOTICE` in each folder). `brainstorming` is from obra/superpowers (MIT).
+Browne's tstack (MIT, `NOTICE` in each folder).
 `stack-diagram` is by caru-ini (MIT). `compact-when-cold` is built on the `cache-tax` plugin by Karan Bansal (MIT).

@@ -148,11 +148,11 @@ there, then run it (it backs up `settings.json` itself). Prove it: `claude-cache
 **What:** A skill stocktake trimmed the set. Merged: `how` and `why` into `teach` (how, why and
 teach modes); `sharpen` into `restate` (sharpen mode); `preview` into `prototype` (preview section,
 and `ui-gallery` now lives in `prototype/bin`); `jstack-update` into `jstack-setup` (UPDATE.md; say
-"jstack update" as before). Retired: `reddit-automation`, `reddit-leads`, `codex-imagegen` and the
-stale jstack copy of `ego-browser` (the Ego app ships the live one). Added on trial:
+"jstack update" as before). Retired: `reddit-automation`, `reddit-leads`, `codex-imagegen`, `brainstorming`
+(`sit` and `gameplan` cover it) and the stale jstack copy of `ego-browser` (the Ego app ships the live one). Added on trial:
 `make-interfaces-feel-better` (design). Skills no longer point at a repo's deleted `docs/agents/`.
 **Why:** Nine fewer skill descriptions load into every session, and no trigger is lost. The retired
 skills could not be followed or contradicted honest-disclosure rules.
-**Apply:** Remove the links to the nine removed skills from each agent's skill folder, repoint a
+**Apply:** Remove the links to the ten removed skills from each agent's skill folder, repoint a
 `ui-gallery` link at `prototype/bin/ui-gallery`, and point any `ego-browser` link at the Ego app's
 copy. Offer `make-interfaces-feel-better` to people with the Design set.

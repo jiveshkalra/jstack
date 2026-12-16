@@ -69,7 +69,6 @@ build, so its context stays on your intent. Never silently upgrade to a more exp
 | Work out a vague feature together, deciding each step yourself | "sit with me on X" | `sit` |
 | The same, for one screen or flow | "sit ui on the X screen" | `sit-ui` |
 | Make a task deeper (what an expert would add) before sending it | "sharpen this" | `restate` |
-| Explore ideas and design before building something new | (starts by itself) | `brainstorming` |
 | Understand how a system or change works | "how does X work" | `teach` |
 | Know why something was built a certain way | "why does X work this way" | `teach` |
 | Really learn a system or change, how and why together | "teach me X" | `teach` |
@@ -93,5 +92,5 @@ build, so its context stays on your intent. Never silently upgrade to a more exp
 - When an agent repeats a mistake, fix the setup (a check, then a skill line), not just the output.
 
 Credits: `teach` (with its how and why modes), `restate` (with sharpen), `sit` and `blast-radius` build on Lauren Tan's
-pstack; `file-pr` is from Theo Browne's tstack (MIT); `brainstorming` from obra/superpowers (MIT);
+pstack; `file-pr` is from Theo Browne's tstack (MIT);
 `stack-diagram` from caru-ini (MIT).

@@ -9,6 +9,5 @@ check-in
 wait-what
 file-pr
 blast-radius
-brainstorming
 stack-diagram
 jstack-setup

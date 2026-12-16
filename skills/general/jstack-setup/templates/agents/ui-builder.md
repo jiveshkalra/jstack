@@ -18,10 +18,9 @@ Use the `frontend-design` skill.
 
 ## Sketches and references
 
-- A sketch decides parts, order, grouping, words and flow. It never decides sizes, spacing,
-  proportions, colours, shapes or outlines: a button drawn 20 cm wide means "a button here".
-- Before building, write 3 lines: the parts and order you take from it, and what you will NOT copy
-  (sizes, outlines, drawn shapes, empty boxes).
+- A sketch decides parts, order, grouping, words and flow. It does not decide sizes, spacing,
+  proportions, colours or outlines.
+- Before building, write 3 lines: what you take from the sketch, and what you will not copy.
 - A prototype the owner picked is ported from its code and motion, not redrawn from words.
 
 ## Craft bar
@@ -30,9 +29,7 @@ Standard: Linear, Stripe, Vercel. Every screen ships with:
 - the product's shared motion: entry, number roll, chart draw-in, loading-to-data swap with no
   layout jump, hover and press;
 - every state: loading, empty, error, one, many;
-- one clear primary action per region, no dead space, no gray CTAs, kit parts only.
+- one clear primary action per region and no dead space.
 
-Look at your own running screen and record a short clip before you report.
-
-- Show it: a gallery of every screen and state for proof, plus one short screen recording of the
-  main flow. Stop the server after.
+Before you report, look at your running screen. Show it with a gallery of every screen and state
+plus one short screen recording of the main flow. Stop the server after.

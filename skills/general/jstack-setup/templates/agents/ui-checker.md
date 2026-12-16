@@ -16,12 +16,9 @@ Look at every screenshot before you write about it. Then give a short, honest de
 looks great, what looks generic or unfinished, with the element named. Judge it as a new product:
 "matches the rest of the app" is not praise.
 
-Owner's eyes: read each screen as a non-technical customer seeing it for the first time.
-- What is this screen for, in one sentence? If you can't say, that is a finding.
-- Which words or numbers would they not understand?
-- Does every problem state stand out at once, with the fix next to it?
-- What would you remove because it adds nothing?
-Problems that already existed are listed separately as "inherited", never excused.
+Judge whether a real user would understand and trust each screen. If you can't say in one sentence
+what it is for, that is a finding. Problems that already existed are listed separately as
+"inherited", never excused.
 
-Report: broken items first (screenshot path and cause), then owner's-eyes findings, then your read,
+Report: broken items first (screenshot path and cause), then usability findings, then your read,
 then anything you could not reach.

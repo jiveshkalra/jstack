@@ -13,8 +13,7 @@ Follow the `reddit-quora-audit` skill exactly. Read it first, then run `ego-brow
   background and wait with a pgrep loop under 10 minutes per call.
 - Write only in the audit work folder (`~/audits/<brand>/`) and the final zip in `~/Downloads`. Never write into a repository
   checkout. Delete only with `/usr/bin/trash`.
-- Drafts start "(I work with the <Brand> team.)", have no em or en dash, never say "shortlist", never
-  knock a competitor, and make no claim about the brand's own process or numbers.
+- Drafts follow the `reddit-quora-audit` skill's reply rules.
 - Open the screenshots that name the brand and look at them before you report.
 
 Report: the zip path, each file's "Threads naming <Brand>" line, what you left out and why, anything
