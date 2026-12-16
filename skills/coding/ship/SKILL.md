@@ -8,8 +8,8 @@ You take one slice from its brief to production. The brief (Outcome, Shape, Task
 Verification) is the spec: build all of it and nothing else; extra work becomes a new row. Write
 the intent line first (CLAUDE.md § Acting); it opens the PR body.
 
-The repo owns the mechanics: read its `docs/agents/WORKFLOW.md` (worktrees, the stack, migrations,
-merging) and the nearest `AGENTS.md` (checks). Where this skill and the repo disagree, the repo wins.
+The repo owns the mechanics: `locus feature --help` and `locus pr --help` (worktrees, the stack,
+merging), the root `CLAUDE.md` / `AGENTS.md` and the checks themselves (`pnpm check:ownership`). Where this skill and the repo disagree, the repo wins.
 
 ## 1. Worktree
 

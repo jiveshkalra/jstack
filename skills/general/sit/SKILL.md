@@ -11,7 +11,7 @@ the decisions that need the user, settles them as fast as the user can answer, a
 the build starts from. Throwaway prototypes are allowed here; production code is not. Built on
 Lauren Tan's (pstack) method: plan through code, not documents.
 
-Skills named in backticks (`restate`, `teach`, `sharpen`, `sit-ui`) are companions in this stack.
+Skills named in backticks (`restate`, `teach`, `sit-ui`) are companions in this stack.
 When one is missing, do that part by hand.
 
 ## Why this exists
@@ -51,7 +51,7 @@ Before asking anything, work out what this problem needs:
 - List every open decision with your default, and mark who settles it: **the user** (taste,
   product, money), a **query** (data or code an agent can read), or a **prototype** (something they
   must see or feel). Add what a top specialist would decide that the user did not ask about
-  (`sharpen`).
+  (`restate`'s sharpen mode).
 - Send read-only scouts on every query decision now, in parallel, and record their answers.
 
 Then show the user the board: the problem in your words, the parts of the system they need to see

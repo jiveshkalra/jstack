@@ -1,6 +1,6 @@
 ---
 name: restate
-description: 'Use when the user says "restate", "reframe" or "in your own words", or hands over a problem and asks what you think it is. Says it back with the expert words for it.'
+description: 'Use when the user says "restate", "reframe", "in your own words" or "sharpen", or hands over a problem and asks what you think it is. Says it back with expert words, or deepens a task prompt.'
 ---
 
 Adapted from pstack's `in-your-own-words` and `reframe` (Lauren Tan).
@@ -41,3 +41,18 @@ Rules:
 - Outside deep mode, give no links: never cite from memory.
 - If you cannot fill a line, say so plainly; that gap is the first thing to settle.
 - Stop and wait for their correction. On a correction, restate again in full.
+
+## Sharpen mode ("sharpen", "sharpen this")
+
+Adapted from pstack's `sharpen`. The user wants a deeper version of a task, not a bigger one. Skip
+the two parts above. Before rewriting the task, do four things:
+
+1. Say what a top professional in this field would do here that they are not asking for.
+2. Name the rawest material that professional would start from instead of what has already been
+   digested.
+3. Name the specific methods and tools they would use.
+4. Say what, other than you or the user, would show the result is right.
+
+Then rewrite their prompt to ask for exactly that. The rewritten prompt asks the agent to prototype
+or measure any choice an experiment can settle and recommend from what it observed. Product and
+preference choices no experiment can settle stay with the user.

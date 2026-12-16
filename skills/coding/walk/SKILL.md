@@ -18,8 +18,8 @@ A walk opens pages the way a customer does and fails if one breaks. Each page is
 
 Products: `reach` (`reach-web`, sandbox `--product reach`), `locus` (`locus-web`, `--product locus`), `visibility` (`locus-visibility`, `--product keywords`).
 
-1. Work in a `locus feature` worktree, never the shared checkout. Give it a sandbox: `locus feature db add <slug> --product <p> --env-sync`.
-   - Visibility also needs its dev Clerk keys in the worktree root `.env` (`LOCUS_VISIBILITY_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `LOCUS_VISIBILITY_CLERK_SECRET_KEY`), then `pnpm env:sync locus-visibility`. See `docs/agents/access.md`.
+1. Work in a `locus feature` worktree, never the shared checkout. Give it a sandbox: `locus feature db add <slug> --product <p>`, then `locus feature env sync <slug>`.
+   - Visibility also needs its dev Clerk keys in the worktree root `.env` (`LOCUS_VISIBILITY_NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `LOCUS_VISIBILITY_CLERK_SECRET_KEY`), then `pnpm env:sync locus-visibility`.
    - Check: `pnpm check:dev-env reach-web -- check-local-dev-env` (or `locus-visibility`).
 2. Start the server: `~/.agents/skills/walk/serve.sh start <product> "$PWD"`. It checks free memory (6 GB), caps the server at 6 GB, points every worker URL at a dead address, and checks rule zero. One server at a time.
 3. Set up the test user, once per fresh sandbox (and again after anything re-runs the demo seed):

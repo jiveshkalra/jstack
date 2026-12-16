@@ -1,6 +1,6 @@
 # Connections: the data each role's agent needs
 
-Setup offers the connections for the person's role; `jstack-update` keeps them current. Offer, never
+Setup offers the connections for the person's role; "jstack update" (UPDATE.md) keeps them current. Offer, never
 install unasked. A team can add its own servers in `local.md` next to the skill's `SKILL.md`.
 
 **Easiest first.** Prefer a hosted server the person signs in to with their normal account. Anything
@@ -26,7 +26,7 @@ People on old versions are the usual reason "it isn't working". So:
   globally installed copy, so every start runs the newest release.
 - Plugins update with `claude plugin marketplace update` then `claude plugin update <plugin>` (Codex:
   its plugin update command).
-- `jstack-update` lists each agent's servers (`claude mcp list`, `codex mcp list`), fixes any whose
+- "jstack update" (UPDATE.md) lists each agent's servers (`claude mcp list`, `codex mcp list`), fixes any whose
   address or command differs from this table, and says which ones need a fresh sign-in.
 
 ## Sending stays with the person

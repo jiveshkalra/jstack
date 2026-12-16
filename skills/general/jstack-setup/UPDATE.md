@@ -1,7 +1,3 @@
----
-name: jstack-update
-description: 'Use when the user says "jstack update", "update jstack" or "update my setup": apply what changed in jstack (skills, hooks, servers, the agreement, routing, cache guard).'
----
 
 # jstack update
 

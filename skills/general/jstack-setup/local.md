@@ -26,5 +26,5 @@ Both sign in with the person's Locus account (OAuth); there is no API key.
 | Locus Intelligence (GBP and Ads) | `claude mcp add --transport http locus https://app.locus-intelligence.com/api/mcp`, then `/mcp` to sign in | `codex mcp add locus --url https://app.locus-intelligence.com/api/mcp`, then `codex mcp login locus` |
 | Locus Desk | `claude mcp add --transport http locus-desk https://desk.locus-intelligence.com/api/mcp`, then `/mcp` | `codex mcp add locus-desk --url https://desk.locus-intelligence.com/api/mcp`, then `codex mcp login locus-desk` |
 
-Both are hosted, so they update themselves; `jstack-update` only checks the address is still this
+Both are hosted, so they update themselves; "jstack update" (UPDATE.md) only checks the address is still this
 one. Sources: `apps/locus-web/mcp-public/SETUP.md` and the Desk docs page "AI connections".

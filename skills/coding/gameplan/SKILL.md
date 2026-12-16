@@ -24,7 +24,7 @@ If $ARGUMENTS is a Notion URL, read the page and resume from **Now**.
    conclusions, not the files.
 4. **Show the plan early**, while he can still correct the vision.
    - Visual or behavioural: plan by building. A quick working prototype or 2–3 real variants in the
-     product's own code (`prototype` or `preview` skill), with sandbox data. No long document.
+     product's own code (`prototype` skill, including its preview mode), with sandbox data. No long document.
    - Otherwise a short plan: the outcome in production, the slices in order, the data shape, and
      your default for every decision.
    - Name the bigger version: what would make this a big win and what comes next.

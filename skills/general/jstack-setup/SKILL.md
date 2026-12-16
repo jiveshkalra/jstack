@@ -1,6 +1,6 @@
 ---
 name: jstack-setup
-description: 'Use when the user says "jstack setup", "set me up", "which skill should I use", or asks what a jstack skill is for or why the stack works this way.'
+description: 'Use when the user says "jstack setup", "set me up", "jstack update", "update my setup", "which skill should I use", or asks what a jstack skill is for or why the stack works this way.'
 ---
 
 # jstack setup
@@ -8,8 +8,12 @@ description: 'Use when the user says "jstack setup", "set me up", "which skill s
 You are the guide to this stack for a person, not an agent at work. Answer their question, give
 them the words to type, and point to the file the answer came from. Do not start the work itself.
 
+If they say "jstack update", "update jstack" or "update my setup", follow [UPDATE.md](UPDATE.md):
+it applies what changed in jstack (skills, hooks, servers, the agreement, routing, cache guard).
+
 If the need is unclear, ask one question card with these options, then answer only that part:
 - Get set up
+- Update my setup
 - Understand the philosophy
 - Pick a skill for a situation
 - Make the stack my own
@@ -20,7 +24,7 @@ If the need is unclear, ask one question card with these options, then answer on
    types, screens), the pick between real options, and anything hard to undo. Agents own building,
    checking and proof. Most skills here exist to protect that split.
 2. **Understanding before building.** Most bad output comes from a misunderstood request, not a weak
-   model. `restate`, `sit` and `sharpen` spend minutes up front to save hours of re-rolls.
+   model. `restate`, `sit` and sharpen spend minutes up front to save hours of re-rolls.
 3. **Proof, not self-report.** "Done" comes with the command or screenshot that proves it, from the
    real system.
 4. **Systems over goals.** When output is not good enough, fix the part of the setup that let it
@@ -34,8 +38,8 @@ When they want to be set up, or to re-check their setup, follow [SETUP.md](SETUP
 It is safe to run again: each step checks what is there and adds only what is missing. It installs
 the skills for every agent they use, writes their own `AGENTS.md`, `models.md` and charter, adds the
 starter hooks, protects the prompt cache on each agent, and records all of it in
-`~/.jstack/state.json`. When jstack changes later, they say **"jstack update"** (the
-`jstack-update` skill), which applies only what is new.
+`~/.jstack/state.json`. When jstack changes later, they say **"jstack update"**
+([UPDATE.md](UPDATE.md)), which applies only what is new.
 
 The pieces, briefly:
 - `AGENTS.md`: the working agreement (authority, when to act alone, proof, how to talk to you).
@@ -64,10 +68,10 @@ build, so its context stays on your intent. Never silently upgrade to a more exp
 | Check the agent understood you, and learn the expert words for it | "restate" or "reframe" | `restate` |
 | Work out a vague feature together, deciding each step yourself | "sit with me on X" | `sit` |
 | The same, for one screen or flow | "sit ui on the X screen" | `sit-ui` |
-| Make a task deeper (what an expert would add) before sending it | "sharpen this" | `sharpen` |
+| Make a task deeper (what an expert would add) before sending it | "sharpen this" | `restate` |
 | Explore ideas and design before building something new | (starts by itself) | `brainstorming` |
-| Understand how a system or change works | "how does X work" | `how` |
-| Know why something was built a certain way | "why does X work this way" | `why` |
+| Understand how a system or change works | "how does X work" | `teach` |
+| Know why something was built a certain way | "why does X work this way" | `teach` |
 | Really learn a system or change, how and why together | "teach me X" | `teach` |
 | Hear where the agent is, mid-task | "check in" | `check-in` |
 | Get the last message re-explained plainly | "wait what" | `wait-what` |
@@ -75,7 +79,7 @@ build, so its context stays on your intent. Never silently upgrade to a more exp
 | Open a clear, short pull request | "file a PR" | `file-pr` |
 | A tech-stack or architecture diagram with real logos | "draw the stack" | `stack-diagram` |
 
-**A typical flow:** `restate` → `sit` (if the intent is still vague) → `sharpen` → build →
+**A typical flow:** `restate` → `sit` (if the intent is still vague) → "sharpen" → build →
 `check-in` while it runs → `blast-radius` for shared code → `file-pr`.
 
 ## Make the stack your own
@@ -88,6 +92,6 @@ build, so its context stays on your intent. Never silently upgrade to a more exp
   skill. A rule only in prose is not a rule.
 - When an agent repeats a mistake, fix the setup (a check, then a skill line), not just the output.
 
-Credits: `how`, `why`, `teach`, `restate`, `sharpen`, `sit` and `blast-radius` build on Lauren Tan's
+Credits: `teach` (with its how and why modes), `restate` (with sharpen), `sit` and `blast-radius` build on Lauren Tan's
 pstack; `file-pr` is from Theo Browne's tstack (MIT); `brainstorming` from obra/superpowers (MIT);
 `stack-diagram` from caru-ini (MIT).

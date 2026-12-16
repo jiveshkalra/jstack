@@ -24,7 +24,7 @@ their job, not for a developer by default.
 
 Then tell them in three lines what you are about to install, and go.
 
-Save the answers, so `jstack-update` never asks again (the script is in this skill's `bin/`; step
+Save the answers, so "jstack update" ([UPDATE.md](UPDATE.md)) never asks again (the script is in this skill's `bin/`; step
 3 puts it on the path):
 
 ```sh
@@ -39,10 +39,10 @@ Install **Everyone** plus their role's set. Offer the rest by name; don't instal
 
 | Set | Skills |
 | --- | --- |
-| Everyone | `jstack-setup`, `restate`, `sit`, `sharpen`, `check-in`, `wait-what`, `how`, `why`, `teach`, `html` |
-| Developer | `file-pr`, `blast-radius`, `review-loop`, `pr-babysit`, `full-send`, `modernize`, `brainstorming`, `preview`, `stack-diagram` |
-| Design | `sit-ui`, `prototype`, `preview`, `stack-diagram`, `brainstorming`, `codex-imagegen` |
-| Growth, SEO, marketing | `local-visibility-audit`, `reddit-automation`, `reddit-leads`, `customer-email`, `ego-browser` |
+| Everyone | `jstack-setup`, `restate`, `sit`, `check-in`, `wait-what`, `teach`, `html` |
+| Developer | `file-pr`, `blast-radius`, `review-loop`, `pr-babysit`, `full-send`, `modernize`, `brainstorming`, `prototype`, `stack-diagram` |
+| Design | `sit-ui`, `prototype`, `make-interfaces-feel-better`, `stack-diagram`, `brainstorming` |
+| Growth, SEO, marketing | `local-visibility-audit`, `reddit-quora-audit`, `customer-email`; `ego-browser` comes with the Ego app |
 
 `gameplan`, `ship`, `coordinator`, `handoff`, `walk`, `prod-cron-job` and the council skills are
 tuned to the author's own team, repo and tools. Install them only for that team.
@@ -107,7 +107,7 @@ still needs its own link.
 Some skills and the cache guard call small scripts in a `bin/` folder inside the skill. Link each
 one into `~/.jstack/bin` (`ln -s <installed skill>/bin/<script> ~/.jstack/bin/<script>`); the skill
 folders update in place, so the links stay current. Make them executable and add `~/.jstack/bin`
-to the person's `PATH` in their shell profile. `sit-ui` uses `ui-live`, `preview` uses
+to the person's `PATH` in their shell profile. `sit-ui` uses `ui-live`, `prototype` uses
 `ui-gallery`; skill text that names a script by path in another bin folder means this folder.
 
 ## 4. Write their AGENTS.md, models.md and charter.md
@@ -135,7 +135,7 @@ jstack-changes record "$HOME/.claude/models.md" models.md
 ```
 
 The agreement is theirs to shape by talking to their agent ("add a rule that...", "drop the PR
-section"). jstack's later changes arrive through `jstack-update` as proposals, never overwrites.
+section"). jstack's later changes arrive through "jstack update" as proposals, never overwrites.
 
 Fill in every `<angle bracket>` by asking, one question at a time, then adapt the template to the
 role:
@@ -305,7 +305,7 @@ prints nothing (a new session is never stopped).
    Sonnet with Opus for planning, and that "which skill should I use" is always a question they can
    ask. Suggest: "when you correct an agent twice, ask it for a hook".
 
-Last, mark everything in `CHANGES.md` as handled, so the first `jstack-update` starts from here:
+Last, mark everything in `CHANGES.md` as handled, so the first "jstack update" starts from here:
 `jstack-changes applied <newest entry id>` (the newest `## yyyy-mm-dd-x` heading).
 
 ## Optional extras

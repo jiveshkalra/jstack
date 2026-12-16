@@ -48,7 +48,7 @@ In a stack, only the lowest unmerged PR matters.
    `bindToCurrentThread: true`, and a prompt that names the PR, the merge commit, the slug and what
    to do: check the `release.yml` run for that commit; if it is still running, schedule one more
    check 30 minutes later and stop; if it failed, report the failing step (never retry or migrate
-   by hand; the playbook is the repo's `docs/agents/CI-CD.md`); if it succeeded, read production
+   by hand); if it succeeded, read production
    back, run `locus feature cleanup <slug>` (dry run first), set the Notion page Status to Done if
    one was named, and report in under 10 lines.
    Then `unwatch_pull_request` and tell him: merged, readback scheduled for <time>.

@@ -92,7 +92,7 @@ Track these where I can see them (a sheet is fine), and log each when it happens
 - No `any`, cast-only fixes, broad catches or unexplained retries.
 - No tests unless asked, or unless one is the smallest proof of a high-risk regression. Focused
   checks while iterating; whole-repo checks belong to CI.
-- Show visual work early (`preview` skill): a gallery of screenshots of every screen and state, not
+- Show visual work early (`prototype` skill, preview mode): a gallery of screenshots of every screen and state, not
   a description.
 
 ## Pull requests

@@ -232,7 +232,7 @@ Counted from my Claude Code sessions (November 2026); Codex sessions aren't coun
 | `sit` | 6 | "sit with me on X" | When I can't yet say what I want. The agent reads everything first, asks only what needs me, and leaves a board the build starts from |
 
 Close behind: `ship`, `file-pr`, `pr-babysit`, `prod-cron-job`, `brainstorming`, `sit-ui`,
-`stack-diagram`. The understanding skills (`restate`, `how`, `why`, `teach`, `check-in`,
+`stack-diagram`. The understanding skills (`restate`, `teach`, `check-in`,
 `wait-what`) are mostly said in plain words rather than invoked, so they don't show in the counts,
 but they're the ones I'd install first.
 
@@ -245,7 +245,7 @@ but they're the ones I'd install first.
 Each skill is a folder `skills/<category>/<name>/` with a `SKILL.md`. Descriptions are trigger cues
 under 50 words, because every description loads into every session.
 
-**Shared** (written for anyone): `sit`, `sit-ui`, `restate`, `teach`, `how`, `why`, `sharpen`,
+**Shared** (written for anyone): `sit`, `sit-ui`, `restate`, `teach`,
 `check-in`, `wait-what`, `file-pr`, `blast-radius`, `brainstorming`, `stack-diagram`,
 `jstack-setup`.
 
@@ -260,9 +260,8 @@ under 50 words, because every description loads into every session.
 | `gameplan` | Plans a feature: journey, data, slices, proof |
 | `modernize` | Rebases an old PR onto current main |
 | `pr-babysit` | Lands a ready PR without anyone watching CI |
-| `preview` | Builds the real thing with dummy data so it can be seen early |
 | `prod-cron-job` | Adds or checks a production cron job (scheduler plus DB row) |
-| `prototype` | Work out a screen together: rough layouts in minutes, you steer, polish once, handoff pack. Also versions of one piece to flip through |
+| `prototype` | Work out a screen together: rough layouts in minutes, you steer, polish once, handoff pack. Also versions of one piece to flip through, and "preview": the real page with dummy data |
 | `review-loop` | "<model> loop": one reviewer model, rounds until it approves |
 | `ship` | One slice or small fix from brief to production with proof |
 | `ui-council` | Screenshots every screen, the council scores them, fix and repeat |
@@ -272,7 +271,6 @@ under 50 words, because every description loads into every session.
 
 | Skill | What it does |
 | --- | --- |
-| `codex-imagegen` | Concept images of a screen, grounded in real references |
 | `make-interfaces-feel-better` | Polish details for built UI: radius, alignment, wrapping, numbers, motion, hit areas (trial, from ECC) |
 | `sit-ui` | Settles a screen's requirement, then brings back one finished design |
 | `stack-diagram` | Architecture diagrams with real logos (HTML, PNG or React) |
@@ -285,13 +283,11 @@ under 50 words, because every description loads into every session.
 | `check-in` | Mid-task: what's done, pending, happening now and next |
 | `coordinator` | One thread routes all work to builder lanes |
 | `correct` | Turns each repeated mistake from a session into a check |
-| `ego-browser` | Drives the user's signed-in browser |
 | `handoff` | Makes the project page true before a session stops |
-| `how` / `why` / `teach` | How a system works; why it was built that way; both together |
+| `teach` | How a system works, why it was built that way, or both together |
 | `html` | A decision or plan as one HTML page |
-| `jstack-setup` | The guide to this stack, with templates |
-| `restate` | Says the request back before starting |
-| `sharpen` | Makes a task deeper, not bigger, and rewrites its prompt |
+| `jstack-setup` | The guide to this stack, with templates; "jstack update" applies what changed |
+| `restate` | Says the request back before starting; "sharpen" deepens a task prompt |
 | `sit` | Works out a vague feature together; the user makes each decision |
 | `wait-what` | Re-explains the last message plainly |
 
@@ -302,8 +298,6 @@ under 50 words, because every description loads into every session.
 | `reddit-quora-audit` | Reddit and Quora thread audit for a brand: files, screenshots, draft replies, zip |
 | `customer-email` | Emails a product sends to customers (welcome, trial, upgrade, re-engagement) |
 | `local-visibility-audit` | Local SEO, maps and AI-visibility audit of a multi-location brand |
-| `reddit-automation` | Finds Reddit threads to reply to; drafts honest, disclosed replies |
-| `reddit-leads` | B2B leads from Reddit, scored by intent |
 
 ## Checks instead of rules
 
@@ -348,13 +342,12 @@ skills that exist in `~/.codex/skills`) are links into it, so an edit here is li
 - **Removing:** a removed skill goes everywhere: this repo, the live folders, the devbox, and any
   reference in the global files and hooks. A stale note is followed as faithfully as a current one.
 
-`ego-browser` and `codex-imagegen` are also maintained elsewhere (the Ego app and Codex), so the live
-copy may move ahead of this one. `archive/ux-skills-2026-11-27/` holds 18 retired UX skills, linked
+`ego-browser` comes from the Ego app (`~/.local/share/ego/ego-skills`), not this repo. `archive/ux-skills-2026-11-27/` holds 18 retired UX skills, linked
 nowhere.
 
 ## Credits
 
-`how`, `why`, `teach`, `restate`, `sharpen`, `sit` and `blast-radius` build on Lauren Tan's pstack.
+`teach` (with how and why), `restate` (with sharpen), `sit` and `blast-radius` build on Lauren Tan's pstack.
 `file-pr`, `council`, `full-send`, `modernize`, `pr-babysit` and `review-loop` are adapted from Theo
 Browne's tstack (MIT, `NOTICE` in each folder). `brainstorming` is from obra/superpowers (MIT).
 `stack-diagram` is by caru-ini (MIT). `compact-when-cold` is built on the `cache-tax` plugin by Karan Bansal (MIT).

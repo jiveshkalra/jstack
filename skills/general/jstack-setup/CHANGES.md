@@ -1,6 +1,6 @@
 # What changed in jstack
 
-`jstack-update` reads this file. Each entry is one change a person's machine may need, newest last.
+"jstack update" (`jstack-setup` UPDATE.md) reads this file. Each entry is one change a person's machine may need, newest last.
 Skills update by themselves; everything else here (hooks, the agreement file, routing, servers,
 the cache guard) is copied or merged into the person's own files, so it needs an entry.
 
@@ -57,7 +57,7 @@ conversation at full price; on a long session that is dollars per message.
 
 ## 2026-12-02-e · setup
 
-**What:** Setup is now a skill that can be run again (`jstack-setup`), with `jstack-update` to apply
+**What:** Setup is now a skill that can be run again (`jstack-setup`), with "jstack update" (`jstack-setup` UPDATE.md) to apply
 what changed. Setup keeps a record in `~/.jstack/state.json`.
 **Why:** So every later change reaches the person without re-installing.
 **Apply:** If `~/.jstack/state.json` does not exist, the person set up before this: ask their role
@@ -142,3 +142,17 @@ described the install, so machines drifted.
 **Apply:** Claude Code only. Link `jstack-setup/bin/claude-cache-mod` into `~/.jstack/bin` if it is not
 there, then run it (it backs up `settings.json` itself). Prove it: `claude-cache-mod --check` prints
 `in place`, and a new session's `/cache-tax` prints the card. Run it again on every later update.
+
+## 2026-12-16-a · skills
+
+**What:** A skill stocktake trimmed the set. Merged: `how` and `why` into `teach` (how, why and
+teach modes); `sharpen` into `restate` (sharpen mode); `preview` into `prototype` (preview section,
+and `ui-gallery` now lives in `prototype/bin`); `jstack-update` into `jstack-setup` (UPDATE.md; say
+"jstack update" as before). Retired: `reddit-automation`, `reddit-leads`, `codex-imagegen` and the
+stale jstack copy of `ego-browser` (the Ego app ships the live one). Added on trial:
+`make-interfaces-feel-better` (design). Skills no longer point at a repo's deleted `docs/agents/`.
+**Why:** Nine fewer skill descriptions load into every session, and no trigger is lost. The retired
+skills could not be followed or contradicted honest-disclosure rules.
+**Apply:** Remove the links to the nine removed skills from each agent's skill folder, repoint a
+`ui-gallery` link at `prototype/bin/ui-gallery`, and point any `ego-browser` link at the Ego app's
+copy. Offer `make-interfaces-feel-better` to people with the Design set.
