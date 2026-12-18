@@ -40,7 +40,7 @@ Install **Everyone** plus their role's set. Offer the rest by name; don't instal
 | Set | Skills |
 | --- | --- |
 | Everyone | `jstack-setup`, `restate`, `sit`, `check-in`, `wait-what`, `teach`, `html` |
-| Developer | `file-pr`, `blast-radius`, `review-loop`, `pr-babysit`, `full-send`, `modernize`, `prototype`, `stack-diagram` |
+| Developer | `file-pr`, `catch-up`, `blast-radius`, `review-loop`, `pr-babysit`, `full-send`, `modernize`, `prototype`, `stack-diagram` |
 | Design | `sit-ui`, `prototype`, `make-interfaces-feel-better`, `stack-diagram` |
 | Growth, SEO, marketing | `local-visibility-audit`, `reddit-quora-audit`, `customer-email`; `ego-browser` comes with the Ego app |
 

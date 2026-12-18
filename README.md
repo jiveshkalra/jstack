@@ -254,6 +254,7 @@ under 50 words, because every description loads into every session.
 | Skill | What it does |
 | --- | --- |
 | `blast-radius` | What else a change could break, before touching shared code |
+| `catch-up` | "catch me up" on an old thread: drop the work if it is done, or rebase it and explain it in plain English |
 | `council` | Two blind reviewers score the work; every finding is fixed, up to 3 rounds |
 | `file-pr` | A concise, clear pull request |
 | `full-send` | "full send" finishes unattended through production; "full stop" stops at a ready PR |
@@ -347,6 +348,6 @@ nowhere.
 ## Credits
 
 `teach` (with how and why), `restate` (with sharpen), `sit` and `blast-radius` build on Lauren Tan's pstack.
-`file-pr`, `council`, `full-send`, `modernize`, `pr-babysit` and `review-loop` are adapted from Theo
+`file-pr`, `catch-up`, `council`, `full-send`, `modernize`, `pr-babysit` and `review-loop` are adapted from Theo
 Browne's tstack (MIT, `NOTICE` in each folder).
 `stack-diagram` is by caru-ini (MIT). `compact-when-cold` is built on the `cache-tax` plugin by Karan Bansal (MIT).

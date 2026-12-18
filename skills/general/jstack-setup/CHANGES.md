@@ -156,3 +156,12 @@ skills could not be followed or contradicted honest-disclosure rules.
 **Apply:** Remove the links to the ten removed skills from each agent's skill folder, repoint a
 `ui-gallery` link at `prototype/bin/ui-gallery`, and point any `ego-browser` link at the Ego app's
 copy. Offer `make-interfaces-feel-better` to people with the Design set.
+
+## 2026-12-19-a · skills
+
+**What:** Added `catch-up` (coding): on "catch up" or "catch me up" it checks whether an old thread's
+work is still needed, then either closes it cleanly (DROP) or rebases it and explains it in plain
+English (CONTINUE). Adapted from Theo Browne's tstack, made self-contained.
+**Why:** Cold threads were being resumed by reading transcripts; this gives one verdict and one next step.
+**Apply:** Offer it to people with the Developer set; the daily update installs it for everyone who
+tracks the whole repo.
